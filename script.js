@@ -1,17 +1,1 @@
-const langToggle=document.getElementById("langToggle");
-const menuToggle=document.getElementById("menuToggle");
-const nav=document.getElementById("mainNav");
-let currentLang="en";
-function setLanguage(lang){
-  currentLang=lang;
-  document.documentElement.lang=lang;
-  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.querySelectorAll("[data-en][data-ar]").forEach(el=>{
-    el.innerHTML=el.dataset[lang];
-  });
-  langToggle.textContent=lang==="en"?"العربية":"English";
-}
-langToggle.addEventListener("click",()=>setLanguage(currentLang==="en"?"ar":"en"));
-menuToggle.addEventListener("click",()=>nav.classList.toggle("open"));
-nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>nav.classList.remove("open")));
-document.getElementById("year").textContent=new Date().getFullYear();
+const dict={en:{home:"Home",about:"About Us",programs:"Programs",courses:"Courses",instructors:"Instructors",success:"Student Success",contact:"Contact Us",login:"♙ Student Login",hero:"Your Success in Law<br>Begins with the <em>Right Foundation</em>",desc:"Specialized legal education for Cairo University English Section Law Students.",explore:"Explore Our Courses　›",register:"♙ Register Now",f1:"Premier Legal Education",f2:"Expert Instructors",f3:"Flexible Learning",f4:"Comprehensive Support",programTitle:"Our Academic Programs",programSub:"Complete Legal Education Across All Academic Years",y1:"First Year",y2:"Second Year",y3:"Third Year",y4:"Fourth Year",why:"Why CENTER JUST?"},ar:{home:"الرئيسية",about:"من نحن",programs:"البرامج الدراسية",courses:"الكورسات",instructors:"المحاضرون",success:"نجاح الطلاب",contact:"تواصل معنا",login:"♙ دخول الطلاب",hero:"نجاحك في دراسة القانون<br>يبدأ من <em>التأسيس الصحيح</em>",desc:"تعليم قانوني متخصص لطلاب كلية الحقوق – قسم اللغة الإنجليزية بجامعة القاهرة.",explore:"استكشف الكورسات　›",register:"♙ سجل الآن",f1:"تعليم قانوني متميز",f2:"محاضرون خبراء",f3:"تعلم مرن",f4:"دعم تعليمي متكامل",programTitle:"برامجنا الأكاديمية",programSub:"تعليم قانوني متكامل عبر جميع السنوات الدراسية",y1:"الفرقة الأولى",y2:"الفرقة الثانية",y3:"الفرقة الثالثة",y4:"الفرقة الرابعة",why:"لماذا CENTER JUST؟"}};let lang="en";document.getElementById("lang").onclick=()=>{lang=lang==="en"?"ar":"en";document.documentElement.lang=lang;document.body.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data]").forEach(e=>{if(dict[lang][e.getAttribute("data")])e.innerHTML=dict[lang][e.getAttribute("data")];});document.getElementById("lang").textContent=lang==="en"?"عربي":"English";};document.getElementById("menu").onclick=()=>document.getElementById("nav").classList.toggle("open");document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>document.getElementById("nav").classList.remove("open"));document.getElementById("year").textContent=new Date().getFullYear();
