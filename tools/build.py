@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # The one place to change the address shown on every page and used by the forms.
-EMAIL = "centerjust4u@gmail.com"
+EMAIL = "info@centerjust.com"
 # Digits only, with the country code, such as 201xxxxxxxxx. While empty, no WhatsApp button or link appears.
 WHATSAPP = "201097123654"
 SITE = "https://centerjust.com/"
@@ -93,7 +93,7 @@ def page(file, title, title_ar, description, main):
   <meta property="og:image" content="{SITE}center-just-new-logo.jpg">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   {T("a", "Skip to content", "انتقل إلى المحتوى", 'class="skip" href="#main"')}
@@ -136,7 +136,7 @@ def page(file, title, title_ar, description, main):
     </div>
     <div class="wrap legal"><bdi>© <span id="year">2026</span> CENTER JUST</bdi> {T("span", "All rights reserved.", "جميع الحقوق محفوظة.")}</div>
   </footer>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
 """
