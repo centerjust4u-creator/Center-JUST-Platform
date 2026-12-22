@@ -48,7 +48,7 @@ GitHub runs the same tests on MySQL, MariaDB and PostgreSQL after every change.
 
 ## Put it online
 
-Hostinger web hosting with MySQL is the chosen home. It has not been done yet; the exact steps depend on the plan.
+https://centerjust.com runs on Hostinger web hosting with MySQL.
 
 What it needs, on any PHP hosting:
 - PHP 8.3 or newer and an empty MySQL database.
@@ -59,6 +59,7 @@ What it needs, on any PHP hosting:
 - `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files and photos. Include it in the backups. Nothing in it is public.
 - PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails and hands in exams whose time is over.
+- `DB_PERSISTENT=true` on Hostinger, which refuses more than 20 new database connections per second. Without it, visitors get an error page when many come at once.
 
 A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
 
