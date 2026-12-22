@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /** One sitting of an exam by one student, and its result. All times are the server's. */
@@ -116,7 +117,7 @@ class ExamAttempt extends Model
             if ($this->submitted_at === null || $this->cancelled_at !== null) {
                 throw ValidationException::withMessages(['marks' => __('Only a handed-in exam can be marked.')]);
             }
-            foreach ($this->answers()->with('examQuestion')->whereKey(array_keys($marks))->get() as $answer) {
+            foreach ($this->answers()->with('examQuestion')->whereKey(array_filter(array_keys($marks), Str::isUuid(...)))->get() as $answer) {
                 ['marks' => $given, 'feedback' => $comment] = $marks[$answer->id];
                 $given = blank($given) ? null : round((float) $given, 2);
                 if ($given !== null && ($given < 0 || $given > $answer->examQuestion->marks)) {
@@ -166,7 +167,7 @@ class ExamAttempt extends Model
     /** @param array<string, mixed> $answers */
     private function store(array $answers): void
     {
-        foreach ($this->answers()->with('examQuestion')->whereKey(array_keys($answers))->get() as $answer) {
+        foreach ($this->answers()->with('examQuestion')->whereKey(array_filter(array_keys($answers), Str::isUuid(...)))->get() as $answer) {
             $sent = (array) $answers[$answer->id];
             $answer->update([
                 'response' => $answer->examQuestion->clean($sent['response'] ?? null),
