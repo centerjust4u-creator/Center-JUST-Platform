@@ -73,6 +73,8 @@ class AccountTest extends TestCase
             ->assertSessionHasErrors(['phone', 'academic_year_id', 'password']);
         $this->assertSame(0, User::count());
 
+        $this->post('/register', $this->form(['email' => 'student@gmailcom']))->assertSessionHasErrors('email');
+
         $this->post('/register?lang=ar', $this->form(['email' => '']));
         $this->get('/register')->assertSee('من فضلك أكمل خانة البريد الإلكتروني.');
     }

@@ -33,7 +33,7 @@ class ContactController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc,filter', 'max:255'],
             'phone' => ['required', 'string', new PhoneNumber],
             'topic' => ['required', Rule::enum(InquiryTopic::class)->only(InquiryTopic::forContactForm())],
             'academic_year_id' => ['nullable', 'uuid', Rule::exists(AcademicYear::class, 'id')],

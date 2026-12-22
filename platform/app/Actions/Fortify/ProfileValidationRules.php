@@ -14,7 +14,7 @@ trait ProfileValidationRules
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($existing)],
+            'email' => ['required', 'string', 'email:rfc,filter', 'max:255', Rule::unique(User::class)->ignore($existing)],
             'phone' => ['required', 'string', new PhoneNumber],
         ];
     }
