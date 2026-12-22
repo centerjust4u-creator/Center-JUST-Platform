@@ -1,6 +1,7 @@
 # The test copy on the owner's Hostinger VPS. Not for real students: its emails are caught, not sent.
 # Made for Hostinger's Docker Manager, which cannot build images: "setup" downloads the code instead.
 # Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN (as name:password).
+# The caught emails are at https://SITE_HOST/test-inbox/
 # To update: change VERSION and deploy again. The database stays.
 name: center-just-test
 
@@ -82,11 +83,12 @@ services:
     environment:
       MP_UI_AUTH: ${INBOX_LOGIN:?}
       MP_MAX_MESSAGES: 500
+      MP_WEBROOT: /test-inbox
 
   web:
     image: caddy:2
     restart: unless-stopped
-    ports: ["80:80", "443:443", "8025:8025"]
+    ports: ["80:80", "443:443"]
     environment:
       SITE_HOST: ${SITE_HOST:?}
     volumes: [certificates:/data]
@@ -99,10 +101,8 @@ configs:
     content: |
       {$$SITE_HOST} {
         header X-Robots-Tag "noindex, nofollow"
+        reverse_proxy /test-inbox* inbox:8025
         reverse_proxy app:8080
-      }
-      {$$SITE_HOST}:8025 {
-        reverse_proxy inbox:8025
       }
 
 volumes:
