@@ -2,8 +2,10 @@
 
 namespace App\Filament\Teach\Widgets;
 
+use App\Enums\AttemptState;
 use App\Filament\Resources\CourseContent\CourseContentResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
+use App\Filament\Resources\ExamResults\ExamResultResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lecture;
@@ -35,6 +37,10 @@ class TeachingOverview extends StatsOverviewWidget
             Stat::make(__('Students studying now'), $students->unique('student_id')->count())
                 ->description(__('Average progress: :percent%', ['percent' => (int) round($students->avg(fn (Enrollment $record) => $record->percent()) ?? 0)]))
                 ->icon(Heroicon::OutlinedAcademicCap)->url(EnrollmentResource::getUrl()),
+            ...(ExamResultResource::canViewAny() ? [Stat::make(__('Papers to mark'), $waiting = ExamResultResource::getEloquentQuery()->waitingForMarks()->count())
+                ->description($waiting ? __('Open them and give the marks') : __('Everything is marked'))
+                ->icon(Heroicon::OutlinedCheckBadge)->color($waiting ? 'warning' : 'success')
+                ->url(ExamResultResource::getUrl('index', $waiting ? ['filters' => ['state' => ['value' => AttemptState::WaitingForMarks->value]]] : []))] : []),
         ];
     }
 }

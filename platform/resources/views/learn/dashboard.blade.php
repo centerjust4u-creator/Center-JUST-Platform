@@ -24,6 +24,22 @@
         @endforeach
       </div>
     </section>
+    @if ($exams->isNotEmpty() || $results->isNotEmpty())
+      <div class="two">
+        <section class="panel">
+          <div class="section-head"><h2>{{ __('Coming exams') }}</h2><a class="text-link" href="{{ route('learn.exams') }}">{{ __('See all') }}</a></div>
+          <ul class="items">
+            @forelse ($exams as $exam)<x-exam-row :exam="$exam"/>@empty<li class="none">{{ __('No exam is planned for you now.') }}</li>@endforelse
+          </ul>
+        </section>
+        <section class="panel">
+          <div class="section-head"><h2>{{ __('Newest results') }}</h2><a class="text-link" href="{{ route('learn.results') }}">{{ __('See all') }}</a></div>
+          <ul class="items">
+            @forelse ($results as $attempt)<x-attempt-row :attempt="$attempt"/>@empty<li class="none">{{ __('No results are out yet.') }}</li>@endforelse
+          </ul>
+        </section>
+      </div>
+    @endif
     <div class="two">
       <section class="panel">
         <div class="section-head"><h2>{{ __('Newest lectures') }}</h2><a class="text-link" href="{{ route('learn.lectures') }}">{{ __('See all') }}</a></div>

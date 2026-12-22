@@ -15,6 +15,11 @@ class Topic extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $topic) => ExamRule::deleteOfDrafts('topic_id', $topic->getKey()));
+    }
+
     public function chapter(): BelongsTo
     {
         return $this->belongsTo(Chapter::class);

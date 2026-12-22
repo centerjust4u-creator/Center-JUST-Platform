@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ExamController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LearningFileController;
 use App\Http\Controllers\VideoUploadController;
@@ -46,6 +47,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/lectures/{lecture}/complete', 'complete')->name('learn.complete');
         Route::get('/materials', 'materials')->name('learn.materials');
         Route::get('/progress', 'progress')->name('learn.progress');
+    });
+    Route::controller(ExamController::class)->prefix('learn')->group(function () {
+        Route::get('/exams', 'index')->name('learn.exams');
+        Route::get('/exams/{exam}', 'show')->name('learn.exam');
+        Route::post('/exams/{exam}/start', 'start')->middleware('throttle:20,1,exam-start')->name('learn.exam.start');
+        Route::get('/exams/{exam}/preview', 'preview')->name('learn.exam.preview');
+        Route::get('/attempts/{attempt}', 'attempt')->name('learn.attempt');
+        Route::post('/attempts/{attempt}/save', 'save')->middleware('throttle:120,1,exam-save')->name('learn.attempt.save');
+        Route::post('/attempts/{attempt}/submit', 'submit')->middleware('throttle:30,1,exam-submit')->name('learn.attempt.submit');
+        Route::get('/results', 'results')->name('learn.results');
     });
     Route::controller(LearningFileController::class)->group(function () {
         Route::get('/learn/lectures/{lecture}/video', 'video')->name('learn.video');

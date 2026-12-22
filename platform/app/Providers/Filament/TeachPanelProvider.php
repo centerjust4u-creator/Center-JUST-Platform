@@ -2,8 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\ExamAnalysis;
 use App\Filament\Resources\CourseContent\CourseContentResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
+use App\Filament\Resources\ExamResults\ExamResultResource;
+use App\Filament\Resources\Exams\ExamResource;
+use App\Filament\Resources\Questions\QuestionResource;
 use App\Filament\Support\PanelLook;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
@@ -17,8 +21,8 @@ class TeachPanelProvider extends PanelProvider
         return PanelLook::apply($panel)
             ->id('teach')
             ->path('teach')
-            ->resources([CourseContentResource::class, EnrollmentResource::class])
+            ->resources([CourseContentResource::class, EnrollmentResource::class, QuestionResource::class, ExamResource::class, ExamResultResource::class])
             ->discoverWidgets(in: app_path('Filament/Teach/Widgets'), for: 'App\\Filament\\Teach\\Widgets')
-            ->pages([Dashboard::class]);
+            ->pages([Dashboard::class, ExamAnalysis::class]);
     }
 }

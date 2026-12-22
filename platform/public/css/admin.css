@@ -49,3 +49,33 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 .cj-upload progress::-moz-progress-bar{background:#10365c}
 .cj-good{color:#2c6b3a;font-weight:600}
 .cj-bad{color:#b3261e;font-weight:600}
+
+/* Marking a paper. */
+.cj-answer{display:grid;gap:12px;font-size:15px}
+.cj-question{font-weight:600;font-size:16px;white-space:pre-line}
+.cj-lines,.answer-text{white-space:pre-line;overflow-wrap:anywhere}
+.answer-text{padding:12px 14px;background:#f7f6f1;border-radius:8px}
+.answer-none{color:#4d5d72;font-style:italic}
+.cj-small{font-size:13px;color:#4d5d72}
+.answer-choices{display:grid;gap:6px}
+.answer-choices li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:8px 12px;border:1px solid #e2ddcf;border-radius:8px}
+.answer-choices li>span{flex:1 1 60%}
+.answer-choices .right{background:#eef5ee;border-color:#9dbf9d}.answer-choices .right strong{color:#2c6b3a}
+.answer-choices .wrong{background:#fbeeed;border-color:#dda19c}.answer-choices .wrong strong{color:#b3261e}
+
+/* The analysis of results. */
+.cj-analysis{display:grid;gap:28px}
+.cj-analysis h2{font-size:18px;font-weight:700;margin-bottom:10px}
+.cj-analysis .cj-changes{background:#fff}
+.cj-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.cj-figures div{background:#fff;border:1px solid #e2ddcf;border-radius:10px;padding:16px 18px}
+.cj-figures dt{font-size:14px;color:#4d5d72}
+.cj-figures dd{font-size:28px;font-weight:700;color:#071b36}
+.cj-changes .cj-bar-cell{width:38%;min-width:150px}
+.cj-bar{display:flex;align-items:center;gap:10px}
+.cj-bar b{min-width:3.6em;font-weight:600}
+.cj-bar progress{appearance:none;flex:1;min-width:0;height:10px;border:0;border-radius:4px;background:#ece8dc;overflow:hidden}
+.cj-bar progress::-webkit-progress-bar{background:#ece8dc}
+.cj-bar progress::-webkit-progress-value{background:#10365c}
+.cj-bar progress::-moz-progress-bar{background:#10365c}
+.cj-empty{padding:28px;text-align:center;color:#4d5d72;background:#fff;border:1px solid #e2ddcf;border-radius:10px}

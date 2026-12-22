@@ -18,7 +18,10 @@ class Chapter extends Model
 
     protected static function booted(): void
     {
-        static::deleting(fn (self $chapter) => $chapter->topics()->get()->each->delete());
+        static::deleting(function (self $chapter) {
+            ExamRule::deleteOfDrafts('chapter_id', $chapter->getKey());
+            $chapter->topics()->get()->each->delete();
+        });
     }
 
     public function subject(): BelongsTo

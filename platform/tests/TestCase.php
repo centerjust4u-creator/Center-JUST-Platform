@@ -2,12 +2,15 @@
 
 namespace Tests;
 
+use App\Enums\QuestionType;
 use App\Enums\Role;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Exam;
 use App\Models\Instructor;
 use App\Models\Lecture;
+use App\Models\Question;
 use App\Models\Subscription;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -58,6 +61,38 @@ abstract class TestCase extends BaseTestCase
         Enrollment::give($user->student, $course ?? $this->course(), Subscription::today()->subDays(30), $until, $user);
 
         return $user;
+    }
+
+    /** A published question of the course's subject, worth 2 marks. */
+    protected function question(QuestionType $type, array $details = [], ?Course $course = null): Question
+    {
+        $options = match ($type) {
+            QuestionType::MultipleChoice => [['text_en' => 'Legislation', 'text_ar' => 'التشريع', 'is_correct' => true], ['text_en' => 'A newspaper'], ['text_en' => 'A novel']],
+            QuestionType::MultipleSelect => [['text_en' => 'Offer', 'is_correct' => true], ['text_en' => 'Verdict'], ['text_en' => 'Acceptance', 'is_correct' => true]],
+            QuestionType::TrueFalse => Question::trueFalse(true),
+            QuestionType::ShortAnswer => [['text_en' => 'The claimant', 'is_correct' => true]],
+            QuestionType::Matching => [['text_en' => 'Offer', 'match_en' => 'A proposal'], ['text_en' => 'Acceptance', 'match_en' => 'An agreement']],
+            QuestionType::Essay => [],
+        };
+
+        return (new Question)->write([
+            'subject_id' => ($course ?? $this->course())->subject_id, 'type' => $type, 'difficulty' => 'medium', 'marks' => 2, 'status' => 'published',
+            'text_en' => 'Question '.$type->value, 'explanation_en' => 'Why it is correct', ...$details,
+        ], $options, $details['topics'] ?? []);
+    }
+
+    /** @param list<QuestionType> $types one question of each */
+    protected function exam(array $types, array $details = [], bool $publish = true, ?Course $course = null): Exam
+    {
+        $exam = Exam::create(['course_id' => ($course ?? $this->course())->id, 'title_en' => 'Midterm', 'title_ar' => 'امتحان نصف الفصل', 'duration_minutes' => 60, ...$details]);
+        foreach ($types as $position => $type) {
+            $exam->questions()->create(['question_id' => $this->question($type, course: $course)->id, 'marks' => 2, 'position' => $position]);
+        }
+        if ($publish) {
+            $exam->publish();
+        }
+
+        return $exam;
     }
 
     protected function staff(Role $role): User

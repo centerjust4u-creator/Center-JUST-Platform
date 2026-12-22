@@ -23,7 +23,14 @@ Learning portal (Phase 3), in English and Arabic:
 - Administrators, at `/admin`: the same for every course, instructor photos, the space videos use, and who may open which course until when.
 - A course opens for a student only when a member of staff opens it. Every video and file request is checked on the server.
 
-Not built yet: exams (4), payments (5), announcements and reports (6).
+Question bank and exams (Phase 4), in English and Arabic:
+- Question bank: six types of questions, in one language or both, with search, filters, copies, archive and Excel import and export.
+- Exams: questions chosen by hand or drawn at random by chapter, topic, difficulty and marks, with duration, dates, attempts and passing score. Publishing an exam freezes its questions.
+- Students: a clock kept by the server, saving while they work, going on after a lost connection, and handing in by itself when the time is over.
+- Marking: automatic where possible; essays, and short answers that are not on the list, wait for a person. Every mark given is recorded.
+- Results and correct answers appear only when the exam's settings allow it. Analysis by exam, subject, chapter, topic, student and month.
+
+Not built yet: payments (5), announcements and reports (6).
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
@@ -32,7 +39,7 @@ Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 3. `php artisan key:generate`
 4. `php artisan migrate --seed` creates the tables, the roles, the four years and the eight courses. It is safe to run again.
 5. `php artisan admin:create` creates the owner's account.
-6. `php artisan serve`, and in a second window `php artisan schedule:work`, which sends the emails.
+6. `php artisan serve`, and in a second window `php artisan schedule:work`, which sends the emails and hands in exams whose time is over.
    With `MAIL_MAILER=log` they are written to `storage/logs/laravel.log` instead of being sent.
 
 ## Test it
@@ -51,7 +58,7 @@ What it needs, on any PHP hosting:
 - `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
 - `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files and photos. Include it in the backups. Nothing in it is public.
 - PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
-- A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
+- A cron job that runs `php artisan schedule:run` every minute, which sends the emails and hands in exams whose time is over.
 
 A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
 
@@ -59,6 +66,9 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Enums/Role.php`: who may do what.
 - `app/Filament`: the administration pages, one folder for each.
 - `app/Filament/Teach`: the instructors' dashboard. Their other pages are shared with the administration.
+- `app/Exams`: the Excel files of the question bank, and the results analysis.
+- `app/Models/ExamAttempt.php`: starting, saving, handing in and marking one paper.
+- `public/js/exam.js`: the exam page in the browser. The server keeps the time and has the last word.
 - `app/Http/Controllers/LearningFileController.php`: the only way out for private files.
 - `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.

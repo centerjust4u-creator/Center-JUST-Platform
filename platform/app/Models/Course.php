@@ -101,6 +101,11 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    public function exams(): HasMany
+    {
+        return $this->hasMany(Exam::class);
+    }
+
     public function instructors(): BelongsToMany
     {
         return $this->belongsToMany(Instructor::class, 'instructor_assignments')->using(InstructorAssignment::class);

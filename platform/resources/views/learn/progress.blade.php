@@ -14,6 +14,26 @@
         @endforeach
       </ul>
     </section>
+    @if ($results->isNotEmpty())
+      <section class="panel">
+        <h2>{{ __('Your exam results over time') }}</h2>
+        @foreach ($results as $attempts)
+          <h3 class="group">{{ $attempts->first()->exam->course->text('title') }}</h3>
+          <ul class="items">
+            @foreach ($attempts as $attempt)
+              <li class="with-meter">
+                <h3><a href="{{ route('learn.attempt', $attempt) }}">{{ $attempt->exam->text('title') }}</a></h3>
+                <div class="meter">
+                  <progress max="100" value="{{ $attempt->percent }}" aria-label="{{ __('Score') }}"></progress>
+                  <span>{{ $attempt->submitted_at->timezone(config('app.display_timezone'))->translatedFormat('j F Y') }}</span>
+                </div>
+                <strong>{{ round($attempt->percent) }}%</strong>
+              </li>
+            @endforeach
+          </ul>
+        @endforeach
+      </section>
+    @endif
     <section class="panel">
       <h2>{{ __('Lectures you completed') }}</h2>
       <ul class="items">

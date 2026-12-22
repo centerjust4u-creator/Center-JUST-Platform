@@ -25,7 +25,8 @@ enum Permission: string
     case ViewAuditLog = 'view-audit-log';
 
     /**
-     * Permissions that open at least one administration page. The others wait for their pages in later phases.
+     * Permissions that let someone into the administration pages. The ones for lectures, questions and exams are not here,
+     * because instructors have them too and use their own pages. The others wait for their pages in later phases.
      *
      * @return list<self>
      */

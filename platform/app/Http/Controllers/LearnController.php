@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Exam;
 use App\Models\Lecture;
 use App\Models\LectureProgress;
 use App\Models\Material;
@@ -33,6 +34,10 @@ class LearnController extends Controller
         return view('learn.dashboard', [
             'student' => $student,
             'enrollments' => $open,
+            'exams' => Exam::published()->whereIn('course_id', $courses)->where(fn ($query) => $query->whereNull('closes_at')->orWhere('closes_at', '>', now()))
+                ->with(['course', 'attempts' => fn ($query) => $query->counted()->where('student_id', $student->id)])->orderBy('opens_at')->get()
+                ->filter(fn (Exam $exam) => $exam->attempts->count() < $exam->attempts_allowed || $exam->attempts->contains->isRunning())->take(5),
+            'results' => $student->examAttempts()->released()->with('exam.course')->latest('submitted_at')->limit(5)->get(),
             'continue' => $student->progress()->whereNull('completed_at')
                 ->whereHas('lecture', fn ($query) => $query->open()->whereIn('course_id', $courses))
                 ->with('lecture.course')->latest('updated_at')->first(),
@@ -87,6 +92,7 @@ class LearnController extends Controller
 
         return view('learn.progress', [
             'enrollments' => $this->enrollments($student),
+            'results' => $student->examAttempts()->released()->with('exam.course')->oldest('submitted_at')->get()->groupBy('exam.course_id'),
             'done' => $student->progress()->whereNotNull('completed_at')->with('lecture.course')->latest('completed_at')->limit(20)->get(),
         ]);
     }

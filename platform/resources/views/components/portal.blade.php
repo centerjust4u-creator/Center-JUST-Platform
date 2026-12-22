@@ -9,6 +9,8 @@
         ['learn.courses', 'book', __('My Courses'), ['learn.courses', 'learn.course']],
         ['learn.lectures', 'play', __('Video Lectures'), ['learn.lectures', 'learn.lecture']],
         ['learn.materials', 'file', __('Study Materials'), ['learn.materials']],
+        ['learn.exams', 'check', __('Online Exams'), ['learn.exams', 'learn.exam']],
+        ['learn.results', 'award', __('My Results'), ['learn.results', 'learn.attempt']],
         ['learn.progress', 'chart', __('My Progress'), ['learn.progress']],
         ['account', 'user', __('My Account'), []],
         ['contact', 'chat', __('Help'), []],
