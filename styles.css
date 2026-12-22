@@ -37,6 +37,11 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .outline{border-color:var(--gold);color:#fff}.outline:hover{background:#ffffff1a}
 .dark{background:var(--navy);color:#fff}.dark:hover{background:var(--blue)}
 .plain{background:transparent;border-color:#8793a3}.plain:hover{border-color:var(--navy)}
+.gmail,.whatsapp{background:var(--navy);color:#fff}.gmail:hover,.whatsapp:hover{background:var(--blue)}
+.app{background:transparent;border-color:#8793a3}.app:hover{border-color:var(--navy)}
+.whatsapp~.gmail{background:transparent;color:inherit;border-color:#8793a3}.whatsapp~.gmail:hover{border-color:var(--navy)}
+/* Phones open the Gmail app through "Use my email app"; Gmail's web page does not work well there. */
+@media(hover:none) and (pointer:coarse){.gmail{display:none}.gmail:first-child+.app{background:var(--navy);color:#fff}}
 .buttons{display:flex;flex-wrap:wrap;gap:12px}
 
 /* Header */

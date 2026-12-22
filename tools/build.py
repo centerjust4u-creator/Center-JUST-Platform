@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The one place to change the address shown on every page and used by the forms.
 EMAIL = "centerjust4u@gmail.com"
+# Digits only, with the country code, such as 201xxxxxxxxx. While empty, no WhatsApp button or link appears.
+WHATSAPP = "201097123654"
 SITE = "https://centerjust.com/"
 
 
@@ -78,7 +80,7 @@ def page(file, title, title_ar, description, main):
     full_ar = "CENTER JUST | مركز التعليم القانوني" if file == "index.html" else f"{title_ar} | CENTER JUST"
     login_here = ' aria-current="page"' if file == "student-login.html" else ""
     html = f"""<!doctype html>
-<html lang="en" dir="ltr" data-title-ar="{full_ar}" data-email="{EMAIL}">
+<html lang="en" dir="ltr" data-title-ar="{full_ar}" data-email="{EMAIL}" data-whatsapp="{WHATSAPP}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -91,7 +93,7 @@ def page(file, title, title_ar, description, main):
   <meta property="og:image" content="{SITE}center-just-new-logo.jpg">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   {T("a", "Skip to content", "انتقل إلى المحتوى", 'class="skip" href="#main"')}
@@ -127,14 +129,14 @@ def page(file, title, title_ar, description, main):
         {nav_links()}
       </nav>
       <div class="footer-contact">
-        <a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a>
+        {whatsapp_link()}<a href="mailto:{EMAIL}"><bdi>{EMAIL}</bdi></a>
         {T("a", "Student Login", "دخول الطلاب", 'href="student-login.html"')}
         {T("a", "Register Now", "سجل الآن", 'href="register.html"')}
       </div>
     </div>
     <div class="wrap legal"><bdi>© <span id="year">2026</span> CENTER JUST</bdi> {T("span", "All rights reserved.", "جميع الحقوق محفوظة.")}</div>
   </footer>
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
 """
@@ -240,13 +242,26 @@ NAME = field("name", "Full name", "الاسم بالكامل", '<input id="name"
 PHONE = field("phone", "Phone number", "رقم الهاتف", '<input id="phone" type="tel" dir="ltr" autocomplete="tel" required data-check="phone" aria-describedby="phone-error">', ("Please enter a valid phone number.", "من فضلك اكتب رقم هاتف صحيحاً."))
 
 
+def whatsapp_button():
+    if not WHATSAPP:
+        return ""
+    return T("button", "Send by WhatsApp", "الإرسال عبر WhatsApp", 'class="button whatsapp" type="submit" value="whatsapp"') + "\n              "
+
+
+def whatsapp_link():
+    if not WHATSAPP:
+        return ""
+    return f'<a href="https://wa.me/{WHATSAPP}">WhatsApp</a>\n        '
+
+
 def form(subject_en, subject_ar, fields):
     return f"""        <form id="form" novalidate data-subject="{subject_en}" data-subject-ar="{subject_ar}">
 {fields}          <div class="wide">
-            {T("p", "Your email app opens with the message ready. Press send there to reach us.", "يفتح تطبيق البريد لديك والرسالة جاهزة. اضغط إرسال هناك لتصلنا.", 'class="note"')}
+            {T("p", "Choose how to send. Your message will be ready, and you press Send there.", "اختر طريقة الإرسال. ستجد رسالتك جاهزة، ثم اضغط إرسال هناك.", 'class="note"')}
             <div class="buttons">
-              {T("button", "Continue in email", "المتابعة عبر البريد", 'class="button dark" type="submit"')}
-              {T("button", "Copy message instead", "نسخ الرسالة بدلاً من ذلك", 'class="button plain" type="button" id="copy"')}
+              {whatsapp_button()}{T("button", "Open in Gmail", "الفتح في Gmail", 'class="button gmail" type="submit" value="gmail"')}
+              {T("button", "Use my email app", "استخدام تطبيق البريد", 'class="button app" type="submit" value="app"')}
+              {T("button", "Copy message", "نسخ الرسالة", 'class="button plain" type="button" id="copy"')}
             </div>
             <p class="status" id="status" role="status"></p>
           </div>
