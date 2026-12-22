@@ -1,0 +1,80 @@
+# The test copy on the owner's Hostinger VPS. Not for real students: its emails are caught, not sent.
+# Made for Coolify, which runs on that server: it creates the SERVICE_ passwords and handles the web addresses.
+# In Coolify: Base Directory /platform, Docker Compose Location /test-server/compose.yaml.
+# Set there: SITE_URL (https://...), and one address for app (port 8080) and one for inbox (port 8025).
+
+x-app: &app
+  image: center-just-platform
+  restart: unless-stopped
+  environment: &settings
+    APP_NAME: CENTER JUST
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: base64:${SERVICE_REALBASE64_32_APPKEY}
+    APP_URL: ${SITE_URL:?}
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: mariadb
+    DB_HOST: db
+    DB_DATABASE: center_just
+    DB_USERNAME: center_just
+    DB_PASSWORD: ${SERVICE_PASSWORD_64_DATABASE}
+    SESSION_DRIVER: database
+    SESSION_SECURE_COOKIE: "true"
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: smtp
+    MAIL_HOST: inbox
+    MAIL_PORT: 1025
+    MAIL_FROM_ADDRESS: info@centerjust.com
+    MAIL_FROM_NAME: CENTER JUST
+    TRUSTED_PROXIES: "*"
+    PHP_OPCACHE_ENABLE: 1
+    SHOW_WELCOME_MESSAGE: "false"
+
+services:
+  setup:
+    <<: *app
+    build:
+      context: .
+      dockerfile: test-server/Dockerfile
+    restart: "no"
+    exclude_from_hc: true
+    command: php artisan migrate --seed --force
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  background:
+    <<: *app
+    command: php artisan schedule:work
+    healthcheck: { disable: true }
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: center_just
+      MARIADB_USER: center_just
+      MARIADB_PASSWORD: ${SERVICE_PASSWORD_64_DATABASE}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: [database:/var/lib/mysql]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      retries: 30
+
+  inbox:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    environment:
+      MP_UI_AUTH: owner:${SERVICE_PASSWORD_64_INBOX}
+      MP_MAX_MESSAGES: 500
+
+volumes:
+  database:

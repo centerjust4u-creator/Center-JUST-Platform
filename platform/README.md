@@ -28,12 +28,15 @@ GitHub runs the same tests on MySQL, MariaDB and PostgreSQL after every change.
 ## Put it online
 
 Hostinger web hosting with MySQL is the chosen home. It has not been done yet; the exact steps depend on the plan.
+
 What it needs, on any PHP hosting:
 - PHP 8.3 or newer and an empty MySQL database.
 - The domain pointed at the `public` folder, with everything else out of public reach.
 - In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and the `DB_` and `MAIL_` lines.
 - `php artisan migrate --seed --force`, now and after each update.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
+
+A test copy for the existing Hostinger VPS is described in `test-server/compose.yaml`. It runs beside whatever else Coolify runs there, and its emails go to a private inbox page instead of real people.
 
 ## Where things are
 - `app/Enums/Role.php`: who may do what.
