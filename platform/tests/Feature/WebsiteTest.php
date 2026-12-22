@@ -95,6 +95,12 @@ class WebsiteTest extends TestCase
         $this->assertSame(8, Course::count());
     }
 
+    public function test_visitors_see_the_contact_details(): void
+    {
+        $this->get('/contact')->assertSee('centerjust4u@gmail.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
+        $this->get('/?lang=ar')->assertSee('واتساب');
+    }
+
     public function test_pages_carry_security_headers(): void
     {
         config(['app.debug' => false]);

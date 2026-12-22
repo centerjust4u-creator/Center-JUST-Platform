@@ -8,6 +8,7 @@
           <p>{{ __('Tell us your year and subject so we can give you a useful answer. You can also write to us directly:') }}</p>
           <a class="mail" href="mailto:{{ $contactEmail }}"><x-icon name="mail"/><bdi>{{ $contactEmail }}</bdi></a>
         @endif
+        <x-whatsapp class="mail"><x-icon name="chat"/></x-whatsapp>
         <p>{{ __('Ready to join a course?') }}</p>
         <a class="text-link" href="{{ route('register') }}">{{ __('Go to registration') }}</a>
       </div>
