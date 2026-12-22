@@ -18,7 +18,8 @@
       <div lang="ar" dir="rtl">
         <p><strong>{{ $title_ar }}</strong><br>{{ $text_ar }}</p>
       </div>
-      <div class="buttons"><a class="button gold" href="{{ url('/') }}">Home | الرئيسية</a></div>
+      {{ $slot }}
+      <div class="buttons"><a @class(['button', 'gold' => $slot->isEmpty(), 'outline' => $slot->isNotEmpty()]) href="{{ url('/') }}">Home | الرئيسية</a></div>
     </div>
   </main>
 </body>

@@ -154,6 +154,15 @@ class AdministrationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_student_at_the_door_can_change_to_another_account(): void
+    {
+        $student = $this->student();
+        $this->actingAs($student)->get('/admin')->assertForbidden()->assertSee($student->email)->assertSee('Use another account');
+        $this->post('/switch-account')->assertRedirect('/login');
+        $this->assertGuest();
+        $this->post('/login', ['email' => $this->staff(Role::SuperAdministrator)->email, 'password' => 'correct-password'])->assertRedirect('/admin');
+    }
+
     public function test_staff_go_to_the_administration_pages_after_signing_in(): void
     {
         $this->post('/login', ['email' => $this->staff(Role::SupportStaff)->email, 'password' => 'correct-password'])->assertRedirect('/admin');
