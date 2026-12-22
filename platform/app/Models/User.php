@@ -8,6 +8,7 @@ use App\Models\Concerns\RecordsChanges;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -69,7 +70,26 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     /** Deactivated accounts are signed out by the BlockDeactivatedUsers middleware. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->isStaff() && $this->canAny(Permission::opensAdministration());
+        return $panel->getId() === 'teach'
+            ? $this->teaches()
+            : $this->isStaff() && $this->canAny(Permission::opensAdministration());
+    }
+
+    /** An instructor whose sign-in is connected to a profile, so that we know which courses are theirs. */
+    public function teaches(): bool
+    {
+        return $this->isStaff() && $this->instructor !== null && $this->can(Permission::ManageLearningContent);
+    }
+
+    /** The first page after signing in. */
+    public function homeUrl(): string
+    {
+        return match (true) {
+            $this->canAccessPanel(Filament::getPanel('admin')) => route('filament.admin.pages.dashboard'),
+            $this->canAccessPanel(Filament::getPanel('teach')) => route('filament.teach.pages.dashboard'),
+            $this->student !== null => route('learn'),
+            default => route('account'),
+        };
     }
 
     /** Saves changed details. A new email address must be confirmed again. */

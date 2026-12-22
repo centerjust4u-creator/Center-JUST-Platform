@@ -4,10 +4,12 @@ namespace App\Filament\Widgets;
 
 use App\Enums\CourseStatus;
 use App\Filament\Resources\Courses\CourseResource;
+use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Instructors\InstructorResource;
 use App\Filament\Resources\Students\StudentResource;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Inquiry;
 use App\Models\Instructor;
 use App\Models\Student;
@@ -37,6 +39,11 @@ class Overview extends StatsOverviewWidget
             $stats[] = Stat::make(__('Students'), Student::count())
                 ->description(__(':count joined in the last 7 days', ['count' => Student::where('created_at', '>=', now()->subDays(7))->count()]))
                 ->icon(Heroicon::OutlinedUsers)->url(StudentResource::getUrl());
+        }
+        if (EnrollmentResource::canViewAny()) {
+            $stats[] = Stat::make(__('Students with an open course'), Enrollment::active()->distinct()->count('student_id'))
+                ->description(__('See who can open which course'))
+                ->icon(Heroicon::OutlinedAcademicCap)->url(EnrollmentResource::getUrl());
         }
         if (CourseResource::canViewAny()) {
             $incomplete = Course::incomplete()->count();

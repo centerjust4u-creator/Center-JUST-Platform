@@ -49,7 +49,7 @@ enum Permission: string
             self::ManageUsers => __('Add staff and choose their roles'),
             self::ManagePermissions => __('Change what each role may do'),
             self::ViewStudents => __('See the student list and details'),
-            self::ManageStudents => __('Add, change and deactivate students'),
+            self::ManageStudents => __('Add, change and deactivate students, and open courses for them'),
             self::ManageInstructors => __('Manage instructor profiles'),
             self::ManageAcademicStructure => __('Manage academic years, subjects, chapters and topics'),
             self::ManageCourses => __('Manage all courses, prices and publication'),

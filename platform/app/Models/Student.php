@@ -24,6 +24,22 @@ class Student extends Model
         return $this->hasMany(Inquiry::class, 'user_id', 'user_id');
     }
 
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function progress(): HasMany
+    {
+        return $this->hasMany(LectureProgress::class);
+    }
+
+    /** Whether the student can open the lectures and materials of a course today. */
+    public function canStudy(Course $course): bool
+    {
+        return $this->enrollments()->open()->where('course_id', $course->getKey())->exists();
+    }
+
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);

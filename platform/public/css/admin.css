@@ -35,3 +35,17 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
   .fi-topbar .cj-logo img:first-child{height:34px}
   .fi-topbar .cj-logo img:last-child{height:14px}
 }
+
+/* Uploading a lecture video. */
+.cj-upload{display:grid;gap:10px;font-size:14px}
+.cj-upload-button{display:grid;place-items:center;min-height:96px;padding:16px;border:2px dashed #8793a3;border-radius:10px;font-weight:600;color:#10365c;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.cj-upload-button:hover{background:#f7f6f1}
+.cj-upload-button:focus-within{outline:3px solid #e9bf5b;outline-offset:2px}
+.cj-upload-button.busy{cursor:default;border-style:solid}
+.cj-upload-button input{position:absolute;opacity:0;width:1px;height:1px}
+.cj-upload progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;background:#e7e2d4;overflow:hidden}
+.cj-upload progress::-webkit-progress-bar{background:#e7e2d4}
+.cj-upload progress::-webkit-progress-value{background:#10365c}
+.cj-upload progress::-moz-progress-bar{background:#10365c}
+.cj-good{color:#2c6b3a;font-weight:600}
+.cj-bad{color:#b3261e;font-weight:600}

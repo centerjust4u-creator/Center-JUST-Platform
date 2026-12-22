@@ -53,10 +53,15 @@
         @else
           <section>
             <h2>{{ __('Staff account') }}</h2>
-            @if ($user->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
+            @php($panel = fn (string $id) => $user->canAccessPanel(\Filament\Facades\Filament::getPanel($id)))
+            @if ($panel('teach'))
+              <p>{{ __('Add lectures and study materials to your courses, and see how your students are doing.') }}</p>
+              <a class="button dark" href="{{ route('filament.teach.pages.dashboard') }}">{{ __('Open my teaching pages') }}</a>
+            @endif
+            @if ($panel('admin'))
               <p>{{ __('Manage courses, students and requests in the administration pages.') }}</p>
               <a class="button dark" href="{{ route('filament.admin.pages.dashboard') }}">{{ __('Open the administration pages') }}</a>
-            @else
+            @elseif (! $panel('teach'))
               <p>{{ __('Your account is ready. The pages for your role are not open yet.') }}</p>
             @endif
           </section>

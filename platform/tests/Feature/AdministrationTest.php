@@ -10,10 +10,12 @@ use App\Filament\Resources\AcademicYears\AcademicYearResource;
 use App\Filament\Resources\AcademicYears\Pages\ManageAcademicYears;
 use App\Filament\Resources\AuditLogs\AuditLogResource;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
+use App\Filament\Resources\CourseContent\CourseContentResource;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Courses\Pages\CreateCourse;
 use App\Filament\Resources\Courses\Pages\EditCourse;
 use App\Filament\Resources\Courses\Pages\ListCourses;
+use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Inquiries\Pages\ListInquiries;
 use App\Filament\Resources\Inquiries\Pages\ViewInquiry;
@@ -33,15 +35,18 @@ use App\Filament\Resources\Subjects\Pages\CreateSubject;
 use App\Filament\Resources\Subjects\Pages\EditSubject;
 use App\Filament\Resources\Subjects\RelationManagers\ChaptersRelationManager;
 use App\Filament\Resources\Subjects\SubjectResource;
+use App\Filament\Resources\VideoAssets\VideoAssetResource;
 use App\Filament\Support\Fields;
 use App\Models\AcademicYear;
 use App\Models\AuditLog;
 use App\Models\Chapter;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Inquiry;
 use App\Models\Instructor;
 use App\Models\Student;
 use App\Models\Subject;
+use App\Models\Subscription;
 use App\Models\Topic;
 use App\Models\User;
 use App\Notifications\AccountReady;
@@ -98,6 +103,11 @@ class AdministrationTest extends TestCase
             'courses' => CourseResource::getUrl(),
             'new course' => CourseResource::getUrl('create'),
             'change course' => CourseResource::getUrl('edit', ['record' => Course::first()]),
+            'content' => CourseContentResource::getUrl(),
+            'course content' => CourseContentResource::getUrl('view', ['record' => Course::first()]),
+            'videos' => VideoAssetResource::getUrl(),
+            'course access' => EnrollmentResource::getUrl(),
+            'one access' => EnrollmentResource::getUrl('view', ['record' => Enrollment::give($request->user->student, Course::first(), Subscription::today(), null, $request->user)]),
             'instructors' => InstructorResource::getUrl(),
             'new instructor' => InstructorResource::getUrl('create'),
             'change instructor' => InstructorResource::getUrl('edit', ['record' => $instructor]),
@@ -124,17 +134,18 @@ class AdministrationTest extends TestCase
     public function test_each_role_opens_only_its_own_pages(): void
     {
         $pages = $this->pages();
-        $teaching = ['dashboard', 'years', 'subjects', 'new subject', 'change subject', 'courses', 'new course', 'change course'];
+        $teaching = ['dashboard', 'years', 'subjects', 'new subject', 'change subject', 'courses', 'new course', 'change course', 'content', 'course content', 'videos'];
         $allowed = [
             Role::AcademicAdministrator->value => $teaching,
-            Role::SupportStaff->value => ['dashboard', 'requests', 'request', 'students', 'student'],
+            Role::SupportStaff->value => ['dashboard', 'requests', 'request', 'students', 'student', 'course access', 'one access'],
             Role::Instructor->value => [],
             Role::FinancialStaff->value => [],
         ];
         foreach ($allowed as $role => $names) {
             $this->flushSession()->actingAs($this->staff(Role::from($role)));
             foreach ($pages as $name => $url) {
-                $this->assertSame(in_array($name, $names, true) ? 200 : 403, $this->get($url)->status(), "$role / $name");
+                // 404 is a refusal too: the page looks as if it did not exist.
+                $this->assertContains($this->get($url)->status(), in_array($name, $names, true) ? [200] : [403, 404], "$role / $name");
             }
         }
         $this->flushSession()->actingAs($this->student());

@@ -3,13 +3,13 @@
 # Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN and ADMIN_LOGIN (as name:password).
 # ADMIN_LOGIN is the first Super Administrator, with an email address as name. An existing account keeps its password.
 # The caught emails are at https://SITE_HOST/test-inbox/
-# To update: change VERSION and deploy again. The database and the caught emails stay.
+# To update: change VERSION and deploy again. The database, the uploaded files and the caught emails stay.
 name: center-just-test
 
 x-app: &app
   image: webdevops/php-apache:8.4
   restart: unless-stopped
-  volumes: [site:/app]
+  volumes: [site:/app, uploads:/uploads]
   environment: &settings
     VERSION: ${VERSION:?}
     WEB_DOCUMENT_ROOT: /app/public
@@ -34,6 +34,9 @@ x-app: &app
     MAIL_FROM_ADDRESS: info@centerjust.com
     MAIL_FROM_NAME: CENTER JUST
     TRUSTED_PROXIES: "*"
+    UPLOADS_PATH: /uploads
+    PHP_UPLOAD_MAX_FILESIZE: 64M
+    PHP_POST_MAX_SIZE: 64M
 
 services:
   setup:
@@ -48,7 +51,7 @@ services:
       - |
         curl -fsSL --retry 5 -o /tmp/code.tar.gz "https://codeload.github.com/centerjust4u-creator/Center-JUST-Platform/tar.gz/$$VERSION"
         find /app -mindepth 1 -delete
-        chown application: /app
+        chown application: /app /uploads
         cd /app
         gosu application tar xzf /tmp/code.tar.gz --strip-components=2 --wildcards '*/platform'
         gosu application composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
@@ -121,5 +124,6 @@ configs:
 volumes:
   site:
   database:
+  uploads:
   emails:
   certificates:

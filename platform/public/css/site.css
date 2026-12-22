@@ -271,3 +271,4 @@ footer a:hover{color:var(--gold-light)}
   .access-card.wide-card form.main{grid-template-columns:1fr}
   .access-card .button{width:100%}
 }
+.people .photo{width:112px;height:112px;object-fit:cover;border-radius:50%;margin-bottom:16px}

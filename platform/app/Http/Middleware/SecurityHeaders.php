@@ -20,13 +20,14 @@ class SecurityHeaders
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
         }
         // Laravel's own error page for developers needs inline scripts, so it is exempt.
-        if (! config('app.debug')) {
-            // The administration pages are built with Filament, which writes scripts and styles inside the page.
-            $inline = $request->is('admin', 'admin/*')
-                ? " script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';"
-                : '';
+        if (! config('app.debug') && ! $response->headers->has('Content-Security-Policy')) {
+            // The administration and instructor pages are built with Filament, which writes scripts and styles inside the page.
+            $panel = $request->is('admin', 'admin/*', 'teach', 'teach/*');
+            $inline = $panel ? " script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';" : '';
+            // A chosen file is previewed, measured and resized inside the browser before it is sent.
+            $files = $panel ? " img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:;" : " img-src 'self' data:;";
             $response->headers->set('Content-Security-Policy',
-                "default-src 'self';{$inline} img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+                "default-src 'self';{$inline}{$files} object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
         }
 
         return $response;
