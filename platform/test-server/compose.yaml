@@ -1,16 +1,18 @@
 # The test copy on the owner's Hostinger VPS. Not for real students: its emails are caught, not sent.
 # Made for Hostinger's Docker Manager, which cannot build images: "setup" downloads the code instead.
-# Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN (as name:password).
+# Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN and ADMIN_LOGIN (as name:password).
+# ADMIN_LOGIN is the first Super Administrator, with an email address as name. An existing account keeps its password.
 # The caught emails are at https://SITE_HOST/test-inbox/
 # To update: change VERSION and deploy again. The database and the caught emails stay.
 name: center-just-test
 
 x-app: &app
-  image: serversideup/php:8.4-frankenphp
+  image: webdevops/php-apache:8.4
   restart: unless-stopped
-  volumes: [code:/var/www/html]
-  environment:
+  volumes: [site:/app]
+  environment: &settings
     VERSION: ${VERSION:?}
+    WEB_DOCUMENT_ROOT: /app/public
     APP_NAME: CENTER JUST
     APP_ENV: production
     APP_DEBUG: "false"
@@ -32,22 +34,32 @@ x-app: &app
     MAIL_FROM_ADDRESS: info@centerjust.com
     MAIL_FROM_NAME: CENTER JUST
     TRUSTED_PROXIES: "*"
-    PHP_OPCACHE_ENABLE: 1
-    SHOW_WELCOME_MESSAGE: "false"
 
 services:
   setup:
     <<: *app
     restart: "no"
+    environment:
+      <<: *settings
+      ADMIN_LOGIN: ${ADMIN_LOGIN:?}
     command:
       - bash
       - -ec
       - |
         curl -fsSL --retry 5 -o /tmp/code.tar.gz "https://codeload.github.com/centerjust4u-creator/Center-JUST-Platform/tar.gz/$$VERSION"
-        find . -mindepth 1 -delete
-        tar xzf /tmp/code.tar.gz --strip-components=2 --wildcards '*/platform'
-        composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-        php artisan migrate --seed --force
+        find /app -mindepth 1 -delete
+        chown application: /app
+        cd /app
+        gosu application tar xzf /tmp/code.tar.gz --strip-components=2 --wildcards '*/platform'
+        gosu application composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+        gosu application php artisan migrate --seed --force
+        gosu application php artisan tinker --execute='
+          [$$email, $$password] = explode(":", getenv("ADMIN_LOGIN"), 2);
+          $$user = App\Models\User::firstOrNew(["email" => $$email], ["name" => "Center JUST", "locale" => "en", "password" => $$password]);
+          $$user->email_verified_at ??= now();
+          $$user->save();
+          $$user->assignRole("super-administrator");
+        '
     depends_on:
       db: { condition: service_healthy }
 
@@ -58,8 +70,7 @@ services:
 
   background:
     <<: *app
-    command: php artisan schedule:work
-    healthcheck: { disable: true }
+    command: gosu application php /app/artisan schedule:work
     depends_on:
       setup: { condition: service_completed_successfully }
 
@@ -104,11 +115,11 @@ configs:
       {$$SITE_HOST} {
         header X-Robots-Tag "noindex, nofollow"
         reverse_proxy /test-inbox* inbox:8025
-        reverse_proxy app:8080
+        reverse_proxy app:80
       }
 
 volumes:
-  code:
+  site:
   database:
   emails:
   certificates:
