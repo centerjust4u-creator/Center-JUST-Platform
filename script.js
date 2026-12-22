@@ -2,7 +2,7 @@
    Every English text in the pages carries its Arabic version in data-ar.
    The pages are written by tools/build.py; wording is changed there. */
 (() => {
-  const EMAIL = "info@centerjust.com";
+  const EMAIL = document.documentElement.dataset.email;
   const $ = (selector) => document.querySelector(selector);
   const all = (selector) => [...document.querySelectorAll(selector)];
   const root = document.documentElement;
