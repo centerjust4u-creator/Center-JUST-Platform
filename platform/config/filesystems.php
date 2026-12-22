@@ -47,6 +47,14 @@ return [
             'report' => false,
         ],
 
+        // Study files, videos kept on this server and instructor photos. Never reachable by a direct address.
+        // Put it outside the code folder where an update replaces that folder.
+        'uploads' => [
+            'driver' => 'local',
+            'root' => env('UPLOADS_PATH') ?: storage_path('app/private/uploads'),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

@@ -5,6 +5,7 @@
       <div class="wrap people">
         @foreach ($instructors as $instructor)
           <article>
+            @if ($instructor->photo_path)<img class="photo" src="{{ $instructor->photoUrl() }}" width="600" height="600" loading="lazy" alt="{{ $instructor->text('name') }}">@endif
             <h2>{{ $instructor->text('name') }}</h2>
             <p>{{ $instructor->text('bio') }}</p>
             @foreach ($instructor->courses as $course)

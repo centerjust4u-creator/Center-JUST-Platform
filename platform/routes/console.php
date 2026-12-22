@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\VideoAsset;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -8,3 +9,4 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::call(fn () => Artisan::call('queue:work --stop-when-empty --tries=5 --backoff=60 --max-time=50'))
     ->name('send-waiting-emails')->everyMinute()->withoutOverlapping(5);
 Schedule::call(fn () => Artisan::call('auth:clear-resets'))->name('clear-old-password-links')->daily();
+Schedule::call(fn () => VideoAsset::deleteAbandoned())->name('delete-unfinished-videos')->daily();

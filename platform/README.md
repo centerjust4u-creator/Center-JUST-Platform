@@ -17,7 +17,13 @@ Administration pages at `/admin` (Phase 2), in English and Arabic:
 - Staff, roles and permissions, contact details, and the record of who changed what.
 - Each role sees only its own pages. New staff and students choose their own password from an email.
 
-Not built yet: instructor photos, course sections, lectures and materials (3), exams (4), payments (5), announcements and reports (6).
+Learning portal (Phase 3), in English and Arabic:
+- Students, at `/learn`: dashboard, courses, video lectures, study materials and progress. A video goes on where it stopped.
+- Instructors, at `/teach`: lectures, videos and materials of their own courses, and the progress of their students.
+- Administrators, at `/admin`: the same for every course, instructor photos, the space videos use, and who may open which course until when.
+- A course opens for a student only when a member of staff opens it. Every video and file request is checked on the server.
+
+Not built yet: exams (4), payments (5), announcements and reports (6).
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
@@ -43,6 +49,8 @@ What it needs, on any PHP hosting:
 - In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and the `DB_` and `MAIL_` lines.
 - `php artisan migrate --seed --force`, now and after each update.
 - `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
+- `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files and photos. Include it in the backups. Nothing in it is public.
+- PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
 
 A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
@@ -50,6 +58,8 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 ## Where things are
 - `app/Enums/Role.php`: who may do what.
 - `app/Filament`: the administration pages, one folder for each.
+- `app/Filament/Teach`: the instructors' dashboard. Their other pages are shared with the administration.
+- `app/Http/Controllers/LearningFileController.php`: the only way out for private files.
 - `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.

@@ -5,11 +5,17 @@ namespace App\Filament\Support;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\VideoStatus;
 use App\Models\AuditLog;
+use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Student;
+use App\Models\Subscription;
 use App\Models\User;
+use App\Models\VideoAsset;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role as RoleModel;
 
@@ -46,6 +52,12 @@ class AuditText
             'Chapter' => __('Chapter'),
             'Topic' => __('Topic'),
             'Course' => __('Course'),
+            'CourseSection' => __('Section'),
+            'Lecture' => __('Lecture'),
+            'Material' => __('Study material'),
+            'VideoAsset' => __('Video'),
+            'Enrollment' => __('Course access'),
+            'Subscription' => __('Period of access'),
             'Inquiry' => __('Request or message'),
             'Setting' => __('Contact details'),
             'Role' => __('Role'),
@@ -70,6 +82,9 @@ class AuditText
             'starts_on' => __('Start date'), 'ends_on' => __('End date'), 'status' => __('Publication'),
             'is_enrollment_open' => __('Registration is open'), 'is_featured' => __('Show on the home page'),
             'handled_at' => __('Answered on'), 'handled_by' => __('Answered by'), 'staff_note' => __('Our private note'),
+            'course_id' => __('Course'), 'course_section_id' => __('Section'), 'lecture_id' => __('Lecture'), 'video_asset_id' => __('Video'),
+            'available_from' => __('Opens on'), 'can_download' => __('Students may download it'), 'path' => __('File'), 'file_name' => __('File name'),
+            'size_bytes' => __('Size'), 'photo_path' => __('Photo'), 'stopped_at' => __('Stopped on'), 'stopped_by' => __('Stopped by'),
             'value' => __('Value'), 'roles' => __('Roles'), 'instructor' => __('Instructor'),
             'permissions-added' => __('Permissions given'), 'permissions-removed' => __('Permissions taken away'),
         ];
@@ -117,12 +132,19 @@ class AuditText
             $field === 'roles' => collect($value)->map(fn ($name) => Role::tryFrom($name)?->label() ?? $name)->join(__(', ')),
             str_starts_with($field, 'permissions-') => collect($value)->map(fn ($name) => Permission::tryFrom($name)?->label() ?? $name)->join(__(', ')),
             str_starts_with($field, 'is_') => $value ? __('Yes') : __('No'),
+            in_array($field, ['path', 'photo_path'], true) => __('A file'),
+            $field === 'size_bytes' => Number::fileSize((int) $value, 1),
+            $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
             $field === 'status' => CourseStatus::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'locale' => $value === 'ar' ? 'العربية' : 'English',
             $field === 'academic_year_id' => self::nameOf('AcademicYear', $value) ?? $value,
+            $field === 'course_id' => self::nameOf('Course', $value) ?? $value,
+            $field === 'course_section_id' => self::nameOf('CourseSection', $value) ?? $value,
+            $field === 'lecture_id' => self::nameOf('Lecture', $value) ?? $value,
+            $field === 'video_asset_id' => self::nameOf('VideoAsset', $value) ?? $value,
             $field === 'subject_id' => self::nameOf('Subject', $value) ?? $value,
-            in_array($field, ['user_id', 'handled_by'], true) => self::nameOf('User', $value) ?? $value,
-            str_ends_with($field, '_at') => CarbonImmutable::parse($value, 'UTC')->timezone(config('app.display_timezone'))->translatedFormat('j F Y, g:i a'),
+            in_array($field, ['user_id', 'handled_by', 'stopped_by'], true) => self::nameOf('User', $value) ?? $value,
+            str_ends_with($field, '_at'), $field === 'available_from' => CarbonImmutable::parse($value, 'UTC')->timezone(config('app.display_timezone'))->translatedFormat('j F Y, g:i a'),
             str_ends_with($field, '_on') => CarbonImmutable::parse($value)->translatedFormat('j F Y'),
             is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
             default => (string) $value,
@@ -140,7 +162,10 @@ class AuditText
                 $record instanceof RoleModel => Role::tryFrom($record->name)?->label(),
                 $record instanceof User => $record->name,
                 $record instanceof Student => User::find($record->user_id)?->name,
-                $type === 'Course' => $record->text('title'),
+                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material'], true) => $record->text('title'),
+                $record instanceof VideoAsset => $record->title,
+                $record instanceof Enrollment => User::find(Student::find($record->student_id)?->user_id)?->name.' - '.Course::find($record->course_id)?->text('title'),
+                $record instanceof Subscription => self::nameOf('Enrollment', $record->enrollment_id),
                 $type === 'Inquiry' => $record->name,
                 $type === 'Setting' => match ($record->key) {
                     'contact_email' => __('Email address'),

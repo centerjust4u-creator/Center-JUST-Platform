@@ -84,7 +84,7 @@ class AccountTest extends TestCase
         $user = $this->student();
         $this->post('/login', ['email' => $user->email, 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post('/login', ['email' => strtoupper($user->email), 'password' => 'correct-password'])->assertRedirect('/account');
+        $this->post('/login', ['email' => strtoupper($user->email), 'password' => 'correct-password'])->assertRedirect('/learn');
         $this->assertAuthenticatedAs($user);
         $this->assertDatabaseHas(AuditLog::class, ['action' => 'signed-in', 'user_id' => $user->id]);
         $this->post('/logout')->assertRedirect('/');

@@ -2,6 +2,7 @@
 (() => {
   const nav = document.getElementById("nav");
   const menu = document.getElementById("menu");
+  if (!menu) return;
   const setMenu = (open) => {
     nav.classList.toggle("open", open);
     menu.setAttribute("aria-expanded", String(open));

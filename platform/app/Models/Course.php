@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CourseStatus;
+use App\Enums\Permission;
 use App\Models\Concerns\Bilingual;
 use App\Models\Concerns\HasPosition;
 use App\Models\Concerns\HasSlug;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
@@ -64,6 +66,39 @@ class Course extends Model
     public function subject(): BelongsTo
     {
         return $this->belongsTo(Subject::class);
+    }
+
+    /** The courses whose lectures and materials this person may change. CoursePolicy::manageContent says the same for one course. */
+    public function scopeManageableBy(Builder $query, User $user): void
+    {
+        if (! $user->can(Permission::ManageCourses)) {
+            $query->taughtBy($user);
+        }
+    }
+
+    public function scopeTaughtBy(Builder $query, User $user): void
+    {
+        $query->whereHas('instructors', fn (Builder $query) => $query->where('user_id', $user->getKey()));
+    }
+
+    public function sections(): HasMany
+    {
+        return $this->hasMany(CourseSection::class)->orderBy('position');
+    }
+
+    public function lectures(): HasMany
+    {
+        return $this->hasMany(Lecture::class);
+    }
+
+    public function materials(): HasMany
+    {
+        return $this->hasMany(Material::class)->orderBy('position');
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
     }
 
     public function instructors(): BelongsToMany

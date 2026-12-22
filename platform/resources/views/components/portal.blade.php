@@ -1,0 +1,58 @@
+@props(['title', 'intro' => null])
+{{-- The frame of the learning portal. --}}
+@php
+    $other = app()->getLocale() === 'ar' ? 'en' : 'ar';
+    $file = fn (string $path) => asset($path).'?v='.filemtime(public_path($path));
+    $user = auth()->user();
+    $links = $user->student ? [
+        ['learn', 'home', __('Dashboard'), ['learn']],
+        ['learn.courses', 'book', __('My Courses'), ['learn.courses', 'learn.course']],
+        ['learn.lectures', 'play', __('Video Lectures'), ['learn.lectures', 'learn.lecture']],
+        ['learn.materials', 'file', __('Study Materials'), ['learn.materials']],
+        ['learn.progress', 'chart', __('My Progress'), ['learn.progress']],
+        ['account', 'user', __('My Account'), []],
+        ['contact', 'chat', __('Help'), []],
+    ] : [];
+@endphp
+<x-page :title="$title" private>
+  <x-slot:head>
+    <link rel="stylesheet" href="{{ $file('css/learn.css') }}">
+    <script src="{{ $file('js/learn.js') }}" defer></script>
+  </x-slot:head>
+  <a class="skip" href="#main">{{ __('Skip to content') }}</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="{{ $user->student ? route('learn') : $user->homeUrl() }}">
+        <img class="brand-emblem" src="{{ asset('assets/logo-emblem.webp') }}" width="300" height="189" alt="">
+        <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
+      </a>
+      <div class="actions">
+        <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
+        <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
+        @if ($links)
+          <button class="menu" id="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="{{ __('Menu') }}"><x-icon name="menu"/><x-icon name="close"/></button>
+        @endif
+      </div>
+    </div>
+  </header>
+  <div @class(['portal', 'wrap', 'no-menu' => ! $links])>
+    @if ($links)
+      <nav id="nav" class="portal-nav" aria-label="{{ __('Learning portal') }}">
+        @foreach ($links as [$route, $icon, $label, $active])
+          <a href="{{ route($route) }}" @if ($active && request()->routeIs($active)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}</a>
+        @endforeach
+        <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
+      </nav>
+    @endif
+    <main id="main">
+      @unless ($user->student)
+        <p class="notice">{{ __('You are looking at this page as a member of staff. Students with access see the same content.') }} <a class="text-link" href="{{ $user->homeUrl() }}">{{ __('Back to my pages') }}</a></p>
+      @endunless
+      <div class="portal-title">
+        <h1>{{ $title }}</h1>
+        @if ($intro)<p>{{ $intro }}</p>@endif
+      </div>
+      {{ $slot }}
+    </main>
+  </div>
+</x-page>

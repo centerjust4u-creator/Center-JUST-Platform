@@ -5,11 +5,13 @@ namespace App\Filament\Resources\Instructors;
 use App\Enums\Role;
 use App\Filament\Support\AdminMenu;
 use App\Filament\Support\Fields;
+use App\Filament\Support\Uploads;
 use App\Models\Course;
 use App\Models\Instructor;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -30,7 +32,7 @@ class InstructorResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = AdminMenu::Teaching;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     public static function getModelLabel(): string
     {
@@ -63,6 +65,16 @@ class InstructorResource extends Resource
             Section::make(__('Profile on the website'))->columns(2)->components([
                 ...Fields::names('name', __('English name'), __('Arabic name')),
                 ...Fields::texts('bio', __('About the instructor, in English'), __('About the instructor, in Arabic')),
+                FileUpload::make('photo_path')->label(__('Photo'))->columnSpanFull()
+                    ->disk('uploads')->directory('instructors')->visibility('private')
+                    ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(min(10 * 1024, Uploads::materialKilobytes()))
+                    ->imageEditor()->imageEditorAspectRatioOptions(['1:1'])
+                    ->automaticallyCropImagesToAspectRatio()->imageAspectRatio('1:1')
+                    ->automaticallyResizeImagesMode('cover')->automaticallyResizeImagesToWidth('600')->automaticallyResizeImagesToHeight('600')
+                    ->preventFilePathTampering()
+                    ->getUploadedFileUsing(fn (?Instructor $record, string $file) => $record?->photo_path === $file
+                        ? ['name' => basename($file), 'size' => 0, 'type' => null, 'url' => $record->photoUrl()] : null)
+                    ->helperText(__('A clear picture of the face. It is cut to a square.')),
                 Toggle::make('is_published')->label(__('Show on the website'))->default(false)->columnSpanFull(),
             ]),
             Section::make(__('Courses and sign-in'))->columns(2)->components([

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Inquiries\Pages;
 
 use App\Filament\Resources\Inquiries\InquiryResource;
+use App\Filament\Support\AccessActions;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewInquiry extends ViewRecord
@@ -22,6 +23,7 @@ class ViewInquiry extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            AccessActions::giveRequested(),
             InquiryResource::whatsappAction(),
             InquiryResource::emailAction(),
             InquiryResource::noteAction(),
