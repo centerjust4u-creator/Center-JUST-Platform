@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-title-ar="تواصل معنا | CENTER JUST" data-email="centerjust4u@gmail.com">
+<html lang="en" dir="ltr" data-title-ar="تواصل معنا | CENTER JUST" data-email="centerjust4u@gmail.com" data-whatsapp="201097123654">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://centerjust.com/center-just-new-logo.jpg">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip" href="#main" data-ar="انتقل إلى المحتوى">Skip to content</a>
@@ -68,10 +68,12 @@
           <div class="field wide"><label for="course" data-ar="الكورس (اختياري)">Course (optional)</label><select id="course"><option value="" data-ar="لم أقرر بعد">Not sure yet</option><option value="political-studies" data-year="1" data-ar="الدراسات السياسية">Political Studies</option><option value="anglo-american-law" data-year="1" data-ar="القانون الأنجلو أمريكي">Anglo-American Law</option><option value="international-organizations" data-year="1" data-ar="المنظمات الدولية">International Organizations</option><option value="international-law" data-year="2" data-ar="القانون الدولي">International Law</option><option value="economic-legislation" data-year="2" data-ar="التشريعات الاقتصادية">Economic Legislation</option><option value="money-banking" data-year="2" data-ar="النقود والبنوك">Money &amp; Banking</option><option value="ai-law" data-year="2" data-ar="الذكاء الاصطناعي والقانون">AI &amp; Law</option><option value="legal-training" data-year="4" data-ar="التدريب القانوني">Legal Training</option></select></div>
           <div class="field wide"><label for="message" data-ar="رسالتك">Your message</label><textarea id="message" rows="5" required data-check="filled" aria-describedby="message-error"></textarea><p class="error" id="message-error" hidden data-ar="من فضلك اكتب رسالتك.">Please write your message.</p></div>
           <div class="wide">
-            <p class="note" data-ar="يفتح تطبيق البريد لديك والرسالة جاهزة. اضغط إرسال هناك لتصلنا.">Your email app opens with the message ready. Press send there to reach us.</p>
+            <p class="note" data-ar="اختر طريقة الإرسال. ستجد رسالتك جاهزة، ثم اضغط إرسال هناك.">Choose how to send. Your message will be ready, and you press Send there.</p>
             <div class="buttons">
-              <button class="button dark" type="submit" data-ar="المتابعة عبر البريد">Continue in email</button>
-              <button class="button plain" type="button" id="copy" data-ar="نسخ الرسالة بدلاً من ذلك">Copy message instead</button>
+              <button class="button whatsapp" type="submit" value="whatsapp" data-ar="الإرسال عبر WhatsApp">Send by WhatsApp</button>
+              <button class="button gmail" type="submit" value="gmail" data-ar="الفتح في Gmail">Open in Gmail</button>
+              <button class="button app" type="submit" value="app" data-ar="استخدام تطبيق البريد">Use my email app</button>
+              <button class="button plain" type="button" id="copy" data-ar="نسخ الرسالة">Copy message</button>
             </div>
             <p class="status" id="status" role="status"></p>
           </div>
@@ -93,6 +95,7 @@
         <a href="contact.html" data-ar="تواصل معنا">Contact Us</a>
       </nav>
       <div class="footer-contact">
+        <a href="https://wa.me/201097123654">WhatsApp</a>
         <a href="mailto:centerjust4u@gmail.com"><bdi>centerjust4u@gmail.com</bdi></a>
         <a href="student-login.html" data-ar="دخول الطلاب">Student Login</a>
         <a href="register.html" data-ar="سجل الآن">Register Now</a>
@@ -100,6 +103,6 @@
     </div>
     <div class="wrap legal"><bdi>© <span id="year">2026</span> CENTER JUST</bdi> <span data-ar="جميع الحقوق محفوظة.">All rights reserved.</span></div>
   </footer>
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

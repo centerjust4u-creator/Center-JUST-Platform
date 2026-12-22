@@ -15,9 +15,17 @@
   ];
   const titles = { en: document.title, ar: root.dataset.titleAr };
   const messages = {
-    opened: {
-      en: "Your email app should open now. If it does not, use “Copy message instead”.",
-      ar: "من المفترض أن يفتح تطبيق البريد الآن. إذا لم يفتح، استخدم «نسخ الرسالة بدلاً من ذلك».",
+    whatsapp: {
+      en: "WhatsApp is opening. Your message is sent only when you press Send there.",
+      ar: "يتم فتح WhatsApp. لا تُرسل رسالتك إلا عندما تضغط إرسال هناك.",
+    },
+    gmail: {
+      en: "Gmail is opening in a new tab. Your message is sent only when you press Send there.",
+      ar: "يتم فتح Gmail في نافذة جديدة. لا تُرسل رسالتك إلا عندما تضغط إرسال هناك.",
+    },
+    app: {
+      en: "Your email app should open now. Your message is sent only when you press Send there. If nothing opens, choose another button.",
+      ar: "من المفترض أن يفتح تطبيق البريد الآن. لا تُرسل رسالتك إلا عندما تضغط إرسال هناك. إذا لم يفتح شيء، اختر زراً آخر.",
     },
     copied: {
       en: `Copied. Paste it into an email to ${EMAIL}.`,
@@ -156,13 +164,21 @@
       })
       .join("\r\n");
 
+    const openTab = (url) => { if (!window.open(url, "_blank")) location.href = url; };
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       showStatus("");
       if (!formIsValid()) return;
-      const subject = `${lang === "en" ? form.dataset.subject : form.dataset.subjectAr} - ${valueOf($("#name"))}`;
-      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildMessage())}`;
-      showStatus("opened");
+      /* Pressing Enter picks the first button, which may be one that phones do not show. */
+      const button = event.submitter;
+      const way = button && button.offsetParent ? button.value : "app";
+      const name = lang === "en" ? form.dataset.subject : form.dataset.subjectAr;
+      const subject = encodeURIComponent(`${name} - ${valueOf($("#name"))}`);
+      const body = encodeURIComponent(buildMessage());
+      if (way === "whatsapp") openTab(`https://wa.me/${root.dataset.whatsapp}?text=${body}`);
+      else if (way === "gmail") openTab(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${subject}&body=${body}`);
+      else location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+      showStatus(way);
     });
 
     $("#copy").addEventListener("click", async () => {

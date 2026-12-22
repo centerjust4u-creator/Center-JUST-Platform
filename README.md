@@ -19,7 +19,8 @@ Student accounts, payments and exams are not part of it; they belong to the late
 Upload everything except `README.md` and `tools` into `public_html`, keeping the `assets` folder as it is.
 
 ## Behaviour to know
-- The forms open the visitor's own email app, addressed to the `EMAIL` set at the top of `tools/build.py`. The site itself does not send or store anything.
+- The forms open Gmail (computers) or the visitor's email app, with the message ready, addressed to the `EMAIL` set at the top of `tools/build.py`. The site itself does not send or store anything.
+- The WhatsApp button and footer link use the `WHATSAPP` number set in the same place. Leave it empty to hide both.
 - Student Login explains that accounts are not open yet. It does not link to `learn.centerjust.com`.
 - Add `?lang=ar` to an address to open it in Arabic.
 
