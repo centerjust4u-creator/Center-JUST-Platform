@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\CourseStatus;
 use App\Models\Concerns\Bilingual;
+use App\Models\Concerns\HasPosition;
+use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsChanges;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Course extends Model
 {
-    use Bilingual, HasUuids, RecordsChanges;
+    use Bilingual, HasPosition, HasSlug, HasUuids, RecordsChanges;
 
     protected $guarded = [];
 
@@ -42,6 +44,13 @@ class Course extends Model
             ->orderBy('position');
     }
 
+    /** Courses still missing something a student needs to know before joining. */
+    public function scopeIncomplete(Builder $query): void
+    {
+        $query->where('status', '!=', CourseStatus::Archived)->where(fn (Builder $query) => $query
+            ->whereNull('price_egp')->orWhereNull('starts_on')->orWhereDoesntHave('instructors'));
+    }
+
     public function isPublic(): bool
     {
         return $this->status === CourseStatus::Published && $this->academicYear->is_active;
@@ -59,6 +68,6 @@ class Course extends Model
 
     public function instructors(): BelongsToMany
     {
-        return $this->belongsToMany(Instructor::class, 'instructor_assignments');
+        return $this->belongsToMany(Instructor::class, 'instructor_assignments')->using(InstructorAssignment::class);
     }
 }

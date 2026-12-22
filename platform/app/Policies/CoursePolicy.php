@@ -9,6 +9,22 @@ use App\Models\User;
 /** The super administrator is allowed everything before these rules are asked. */
 class CoursePolicy
 {
+    /** The list of courses in the administration pages. */
+    public function viewAny(User $user): bool
+    {
+        return $user->can(Permission::ManageCourses);
+    }
+
+    public function create(User $user): bool
+    {
+        return $user->can(Permission::ManageCourses);
+    }
+
+    public function reorder(User $user): bool
+    {
+        return $user->can(Permission::ManageCourses);
+    }
+
     public function view(?User $user, Course $course): bool
     {
         return $course->isPublic() || ($user && $this->manageContent($user, $course));

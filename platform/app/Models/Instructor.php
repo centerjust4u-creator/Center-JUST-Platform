@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Bilingual;
+use App\Models\Concerns\HasPosition;
 use App\Models\Concerns\RecordsChanges;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Instructor extends Model
 {
-    use Bilingual, HasUuids, RecordsChanges;
+    use Bilingual, HasPosition, HasUuids, RecordsChanges;
 
     protected $guarded = [];
 
@@ -33,6 +34,6 @@ class Instructor extends Model
 
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(Course::class, 'instructor_assignments');
+        return $this->belongsToMany(Course::class, 'instructor_assignments')->using(InstructorAssignment::class);
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Models\User;
+use App\Policies\RolePolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Verified;
@@ -18,6 +19,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Events\RoleAttachedEvent;
 use Spatie\Permission\Events\RoleDetachedEvent;
+use Spatie\Permission\Models\Role as RoleModel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,7 +34,16 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('components.layout', fn ($view) => $view->with('contactEmail', Setting::read('contact_email')));
 
+        Gate::policy(RoleModel::class, RolePolicy::class);
+
         $this->recordAccountEvents();
+
+        // The link was sent to this address, so using it confirms the address.
+        Event::listen(function (PasswordReset $event) {
+            if (! $event->user->hasVerifiedEmail()) {
+                $event->user->markEmailAsVerified();
+            }
+        });
     }
 
     private function recordAccountEvents(): void
@@ -46,7 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
     private function recordRoles(string $action, Model $user, mixed $roles): void
     {
-        $names = \Spatie\Permission\Models\Role::whereKey(collect($roles)->map(
+        $names = RoleModel::whereKey(collect($roles)->map(
             fn ($role) => $role instanceof Model ? $role->getKey() : $role
         ))->pluck('name');
         AuditLog::record($action, $user, ['roles' => $names->all()]);

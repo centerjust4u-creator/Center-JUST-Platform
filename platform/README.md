@@ -2,14 +2,22 @@
 
 The Laravel application that will replace the static website in the folder above. Until then the two do not touch each other.
 
-## What works now (Phase 1, foundation)
+## What works now
+
+Foundation (Phase 1):
 - All public pages in English and Arabic, filled from the database.
 - Student accounts: registration, email confirmation, sign-in, forgotten password, personal details, language choice.
 - A student can ask for a place in a course. The request is saved and emailed to the center. It never opens access by itself.
 - The contact form saves each message and emails it to the center.
 - Six roles with their permissions, checked on the server, and a permanent record of important changes.
 
-Not built yet: administration screens (Phase 2), lectures and materials (3), exams (4), payments (5), announcements and reports (6).
+Administration pages at `/admin` (Phase 2), in English and Arabic:
+- Dashboard, course requests and messages, students.
+- Academic years, subjects with chapters and topics, courses, instructors.
+- Staff, roles and permissions, contact details, and the record of who changed what.
+- Each role sees only its own pages. New staff and students choose their own password from an email.
+
+Not built yet: instructor photos, course sections, lectures and materials (3), exams (4), payments (5), announcements and reports (6).
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
@@ -34,12 +42,15 @@ What it needs, on any PHP hosting:
 - The domain pointed at the `public` folder, with everything else out of public reach.
 - In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and the `DB_` and `MAIL_` lines.
 - `php artisan migrate --seed --force`, now and after each update.
+- `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
 
 A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
 
 ## Where things are
 - `app/Enums/Role.php`: who may do what.
+- `app/Filament`: the administration pages, one folder for each.
+- `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.
 - `resources/views`: the pages.

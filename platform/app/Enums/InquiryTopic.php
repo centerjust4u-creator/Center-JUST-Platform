@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum InquiryTopic: string
+use Filament\Support\Contracts\HasLabel;
+
+enum InquiryTopic: string implements HasLabel
 {
     case Course = 'course';
     case Instructor = 'instructor';
@@ -26,5 +28,10 @@ enum InquiryTopic: string
             self::Other => 'Something else',
             self::PlaceRequest => 'Request for a place in a course',
         });
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

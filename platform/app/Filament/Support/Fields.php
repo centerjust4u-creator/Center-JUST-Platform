@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Filament\Support;
+
+use App\Models\User;
+use App\Rules\PhoneNumber;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Tables\Columns\TextColumn;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+/** Form fields and table columns used on more than one page. */
+class Fields
+{
+    /** @return array{TextInput, TextInput} */
+    public static function names(string $field, string $english, string $arabic): array
+    {
+        return [
+            TextInput::make($field.'_en')->label($english)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'ltr', 'lang' => 'en']),
+            TextInput::make($field.'_ar')->label($arabic)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
+        ];
+    }
+
+    /** @return array{Textarea, Textarea} */
+    public static function texts(string $field, string $english, string $arabic, int $max = 5000): array
+    {
+        return [
+            Textarea::make($field.'_en')->label($english)->rows(4)->maxLength($max)->extraInputAttributes(['dir' => 'ltr', 'lang' => 'en']),
+            Textarea::make($field.'_ar')->label($arabic)->rows(4)->maxLength($max)->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
+        ];
+    }
+
+    /** A name in the reader's language, found by typing it in either language. */
+    public static function nameColumn(string $label, string $field = 'name'): TextColumn
+    {
+        return TextColumn::make($field.'_'.app()->getLocale())->label($label)->weight('medium')->wrap()
+            ->state(fn (Model $record) => $record->text($field))
+            ->searchable([$field.'_en', $field.'_ar'])->sortable();
+    }
+
+    /** @return array{TextInput, TextInput, TextInput} */
+    public static function person(): array
+    {
+        $lower = fn (?string $state) => $state === null ? null : Str::lower(trim($state));
+        $digits = fn (?string $state) => $state === null ? null : PhoneNumber::latinDigits(trim($state));
+
+        return [
+            TextInput::make('name')->label(__('Full name'))->required()->maxLength(255)->trim(),
+            TextInput::make('email')->label(__('Email address'))->required()->maxLength(255)
+                ->rules(['email:rfc,filter'])
+                ->mutateStateForValidationUsing($lower)->dehydrateStateUsing($lower)
+                ->unique(User::class, 'email', ignorable: fn (?Model $record) => $record instanceof User ? $record : $record?->user)
+                ->helperText(fn (string $operation) => $operation === 'edit' ? __('If you change it, the person must confirm the new address before signing in.') : null)
+                ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'email']),
+            TextInput::make('phone')->label(__('Phone number'))->required()
+                ->rules([new PhoneNumber])
+                ->mutateStateForValidationUsing($digits)->dehydrateStateUsing($digits)
+                ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel']),
+        ];
+    }
+
+    /** The address that opens a WhatsApp chat. Numbers written the Egyptian way, 010..., get the country code. */
+    public static function whatsappUrl(?string $phone): ?string
+    {
+        $digits = preg_replace('/\D/', '', (string) $phone);
+        if ($digits === '') {
+            return null;
+        }
+        $digits = str_starts_with($digits, '00') ? substr($digits, 2) : preg_replace('/^0/', '20', $digits);
+
+        return 'https://wa.me/'.$digits;
+    }
+}

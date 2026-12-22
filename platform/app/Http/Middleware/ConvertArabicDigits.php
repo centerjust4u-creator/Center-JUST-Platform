@@ -2,20 +2,17 @@
 
 namespace App\Http\Middleware;
 
+use App\Rules\PhoneNumber;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Arabic keyboards type phone numbers as ٠١٢; they are stored as 012. */
 class ConvertArabicDigits
 {
     public function handle(Request $request, Closure $next): Response
     {
         if (is_string($phone = $request->input('phone'))) {
-            $request->merge(['phone' => strtr($phone, array_combine(
-                mb_str_split('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'),
-                str_split('01234567890123456789'),
-            ))]);
+            $request->merge(['phone' => PhoneNumber::latinDigits($phone)]);
         }
 
         return $next($request);

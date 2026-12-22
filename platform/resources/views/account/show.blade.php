@@ -53,7 +53,12 @@
         @else
           <section>
             <h2>{{ __('Staff account') }}</h2>
-            <p>{{ __('Your account and its permissions are ready. The administration screens are not open yet.') }}</p>
+            @if ($user->canAccessPanel(\Filament\Facades\Filament::getPanel('admin')))
+              <p>{{ __('Manage courses, students and requests in the administration pages.') }}</p>
+              <a class="button dark" href="{{ route('filament.admin.pages.dashboard') }}">{{ __('Open the administration pages') }}</a>
+            @else
+              <p>{{ __('Your account is ready. The pages for your role are not open yet.') }}</p>
+            @endif
           </section>
         @endif
       </div>

@@ -19,19 +19,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'academic_year_id' => $user->student ? $this->yearRules() : ['exclude'],
         ])->validateWithBag('profile');
 
-        $user->fill(['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone']]);
-        $emailChanged = $user->isDirty('email');
-        if ($emailChanged) {
-            $user->email_verified_at = null;
-        }
-
         DB::transaction(function () use ($user, $data) {
-            $user->save();
             $user->student?->update(['academic_year_id' => $data['academic_year_id']]);
+            $user->updateDetails(['name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone']]);
         });
-
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
-        }
     }
 }
