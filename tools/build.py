@@ -6,7 +6,8 @@ T() puts the Arabic text beside the English text.
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EMAIL = "info@centerjust.com"
+# The one place to change the address shown on every page and used by the forms.
+EMAIL = "centerjust4u@gmail.com"
 SITE = "https://centerjust.com/"
 
 
@@ -77,7 +78,7 @@ def page(file, title, title_ar, description, main):
     full_ar = "CENTER JUST | مركز التعليم القانوني" if file == "index.html" else f"{title_ar} | CENTER JUST"
     login_here = ' aria-current="page"' if file == "student-login.html" else ""
     html = f"""<!doctype html>
-<html lang="en" dir="ltr" data-title-ar="{full_ar}">
+<html lang="en" dir="ltr" data-title-ar="{full_ar}" data-email="{EMAIL}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,7 +91,7 @@ def page(file, title, title_ar, description, main):
   <meta property="og:image" content="{SITE}center-just-new-logo.jpg">
   <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   {T("a", "Skip to content", "انتقل إلى المحتوى", 'class="skip" href="#main"')}
@@ -133,7 +134,7 @@ def page(file, title, title_ar, description, main):
     </div>
     <div class="wrap legal"><bdi>© <span id="year">2026</span> CENTER JUST</bdi> {T("span", "All rights reserved.", "جميع الحقوق محفوظة.")}</div>
   </footer>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
 """
