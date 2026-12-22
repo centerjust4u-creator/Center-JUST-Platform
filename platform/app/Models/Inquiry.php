@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InquiryTopic;
 use App\Enums\StudyMode;
+use App\Models\Concerns\RecordsChanges;
 use App\Notifications\InquiryReceived;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Notification;
 /** A message from the contact form, or a student's request for a place in a course. */
 class Inquiry extends Model
 {
-    use HasUuids;
+    use HasUuids, RecordsChanges;
 
     protected $guarded = [];
 
@@ -38,6 +39,21 @@ class Inquiry extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function handler(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'handled_by');
+    }
+
+    public function markAnswered(User $by): void
+    {
+        $this->update(['handled_at' => now(), 'handled_by' => $by->getKey()]);
+    }
+
+    public function markWaiting(): void
+    {
+        $this->update(['handled_at' => null, 'handled_by' => null]);
     }
 
     public function academicYear(): BelongsTo

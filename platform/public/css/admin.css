@@ -1,0 +1,37 @@
+/* The CENTER JUST look of the administration pages, on top of Filament's own design. */
+@font-face{font-family:"DM Sans";src:url(../assets/fonts/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Cairo;src:url(../assets/fonts/cairo-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Cairo;src:url(../assets/fonts/cairo-arabic-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+
+body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
+:root[lang=ar] body.fi-body{font-family:Cairo,Tahoma,sans-serif}
+
+.cj-logo{display:flex;align-items:center;gap:8px;height:100%}
+.cj-logo img{display:block;width:auto}
+.cj-logo img:first-child{height:40px}
+.cj-logo img:last-child{height:17px}
+.cj-language{color:#fff;font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px;white-space:nowrap}
+.cj-language:hover{color:#f5d77f}
+:is(.cj-language,.cj-logo):focus-visible{outline:3px solid #e9bf5b;outline-offset:2px}
+
+.fi-topbar{background:#071b36!important;border-bottom:2px solid #e9bf5b;box-shadow:none!important}
+.fi-topbar :is(.fi-topbar-open-sidebar-btn,.fi-topbar-close-sidebar-btn,.fi-topbar-open-collapse-sidebar-btn,.fi-topbar-close-collapse-sidebar-btn){color:#fff}
+.fi-sidebar.fi-sidebar-open{background:#fff}
+.fi-ta-table td{vertical-align:middle}
+
+/* Phone numbers and email addresses keep their direction in Arabic, but stay on the right-hand side. */
+.cj-ltr{unicode-bidi:isolate}
+:root[dir=rtl] .cj-ltr{text-align:right}
+
+.cj-changes{overflow-x:auto;border:1px solid #e2ddcf;border-radius:10px}
+.cj-changes table{width:100%;border-collapse:collapse;font-size:14px}
+.cj-changes :is(th,td){padding:9px 12px;text-align:start;vertical-align:top;overflow-wrap:anywhere}
+.cj-changes th{background:#f7f6f1;font-weight:600}
+.cj-changes tr+tr td{border-top:1px solid #e2ddcf}
+
+/* On a phone the logo stays in the bar, beside the menu button. */
+@media (max-width:1023px){
+  .fi-topbar .fi-topbar-start{display:flex;margin-inline-end:auto}
+  .fi-topbar .cj-logo img:first-child{height:34px}
+  .fi-topbar .cj-logo img:last-child{height:14px}
+}

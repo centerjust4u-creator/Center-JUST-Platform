@@ -56,4 +56,26 @@ enum Role: string
             self::Student => 'Student',
         });
     }
+
+    /**
+     * The roles of people who work for the center.
+     *
+     * @return list<self>
+     */
+    public static function staff(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $role) => $role !== self::Student));
+    }
+
+    public function description(): string
+    {
+        return match ($this) {
+            self::SuperAdministrator => __('Controls everything, including staff and permissions.'),
+            self::AcademicAdministrator => __('Looks after years, subjects, courses, lectures and exams.'),
+            self::Instructor => __('Teaches, and works only on the courses chosen for them.'),
+            self::FinancialStaff => __('Reviews payments and sees financial reports.'),
+            self::SupportStaff => __('Answers requests and sees student details.'),
+            self::Student => __('Studies in the learning portal.'),
+        };
+    }
 }

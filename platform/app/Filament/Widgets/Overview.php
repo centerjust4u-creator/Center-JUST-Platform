@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Enums\CourseStatus;
+use App\Filament\Resources\Courses\CourseResource;
+use App\Filament\Resources\Inquiries\InquiryResource;
+use App\Filament\Resources\Instructors\InstructorResource;
+use App\Filament\Resources\Students\StudentResource;
+use App\Models\Course;
+use App\Models\Inquiry;
+use App\Models\Instructor;
+use App\Models\Student;
+use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\StatsOverviewWidget;
+use Filament\Widgets\StatsOverviewWidget\Stat;
+
+/** Real numbers from the database, each one only for people allowed to open its page. */
+class Overview extends StatsOverviewWidget
+{
+    protected static ?int $sort = 1;
+
+    protected static bool $isLazy = false;
+
+    protected ?string $pollingInterval = null;
+
+    protected function getStats(): array
+    {
+        $stats = [];
+        if (InquiryResource::canViewAny()) {
+            $waiting = Inquiry::whereNull('handled_at')->count();
+            $stats[] = Stat::make(__('Requests waiting'), $waiting)
+                ->description($waiting ? __('Open them and reply') : __('Everything is answered'))
+                ->icon(Heroicon::OutlinedInbox)->color($waiting ? 'warning' : 'success')->url(InquiryResource::getUrl());
+        }
+        if (StudentResource::canViewAny()) {
+            $stats[] = Stat::make(__('Students'), Student::count())
+                ->description(__(':count joined in the last 7 days', ['count' => Student::where('created_at', '>=', now()->subDays(7))->count()]))
+                ->icon(Heroicon::OutlinedUsers)->url(StudentResource::getUrl());
+        }
+        if (CourseResource::canViewAny()) {
+            $incomplete = Course::incomplete()->count();
+            $stats[] = Stat::make(__('Published courses'), Course::where('status', CourseStatus::Published)->count())
+                ->description($incomplete ? __(':count need a price, a date or an instructor', ['count' => $incomplete]) : __('All details are filled in'))
+                ->icon(Heroicon::OutlinedRectangleStack)->color($incomplete ? 'warning' : 'success')
+                ->url(CourseResource::getUrl('index', $incomplete ? ['filters' => ['incomplete' => ['isActive' => true]]] : []));
+        }
+        if (InstructorResource::canViewAny()) {
+            $hidden = Instructor::where('is_published', false)->count();
+            $stats[] = Stat::make(__('Instructors on the website'), Instructor::where('is_published', true)->count())
+                ->description(__(':count hidden', ['count' => $hidden]))
+                ->icon(Heroicon::OutlinedUserGroup)->url(InstructorResource::getUrl());
+        }
+
+        return $stats;
+    }
+}

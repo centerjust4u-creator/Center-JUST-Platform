@@ -6,6 +6,7 @@ use App\Enums\CourseStatus;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Instructor;
+use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -27,11 +28,11 @@ class WebsiteTest extends TestCase
     public function test_every_text_in_the_code_has_an_arabic_version(): void
     {
         $arabic = json_decode(file_get_contents(lang_path('ar.json')), true, flags: JSON_THROW_ON_ERROR);
-        $files = [...glob(resource_path('views/*/*.blade.php')), ...glob(app_path('{Enums,Http/*,Rules}/*.php'), GLOB_BRACE)];
+        $files = [...File::allFiles(resource_path('views')), ...File::allFiles(app_path())];
         foreach ($files as $file) {
-            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'/", file_get_contents($file), $found);
+            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'/", $file->getContents(), $found);
             foreach ($found[1] as $text) {
-                $this->assertArrayHasKey(stripslashes($text), $arabic, basename($file));
+                $this->assertArrayHasKey(stripslashes($text), $arabic, $file->getFilename());
             }
         }
     }

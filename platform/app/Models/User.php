@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\Permission;
 use App\Enums\Role;
 use App\Models\Concerns\RecordsChanges;
 use App\Notifications\ResetPassword;
 use App\Notifications\VerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -23,7 +26,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'phone', 'locale', 'password'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, HasUuids, Notifiable, RecordsChanges;
@@ -61,6 +64,33 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isStaff(): bool
     {
         return $this->roles->contains(fn ($role) => $role->name !== Role::Student->value);
+    }
+
+    /** Deactivated accounts are signed out by the BlockDeactivatedUsers middleware. */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->isStaff() && $this->canAny(Permission::opensAdministration());
+    }
+
+    /** Saves changed details. A new email address must be confirmed again. */
+    public function updateDetails(array $details): void
+    {
+        $this->fill($details);
+        $emailChanged = $this->isDirty('email');
+        if ($emailChanged) {
+            $this->email_verified_at = null;
+        }
+        $this->save();
+
+        if ($emailChanged) {
+            $this->sendEmailVerificationNotification();
+        }
+    }
+
+    /** A deactivated account keeps its records, and is signed out at its next click. */
+    public function setActive(bool $active): void
+    {
+        $this->forceFill(['deactivated_at' => $active ? null : now()])->save();
     }
 
     public function preferredLocale(): string

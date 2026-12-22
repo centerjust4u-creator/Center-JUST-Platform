@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\Bilingual;
+use App\Models\Concerns\HasPosition;
+use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsChanges;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -12,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AcademicYear extends Model
 {
-    use Bilingual, HasUuids, RecordsChanges;
+    use Bilingual, HasPosition, HasSlug, HasUuids, RecordsChanges;
 
     protected $guarded = [];
 
@@ -29,6 +31,11 @@ class AcademicYear extends Model
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'academic_year_subjects');
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
     }
 
     public function courses(): HasMany
