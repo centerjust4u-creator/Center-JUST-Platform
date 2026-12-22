@@ -1,0 +1,110 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\CourseStatus;
+use App\Models\AcademicYear;
+use App\Models\Course;
+use App\Models\Instructor;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class WebsiteTest extends TestCase
+{
+    public static function pages(): array
+    {
+        return collect(['/', '/about', '/programs', '/courses', '/courses/ai-law', '/instructors', '/student-success', '/contact', '/register', '/login', '/forgot-password'])
+            ->mapWithKeys(fn ($page) => [$page => [$page]])->all();
+    }
+
+    #[DataProvider('pages')]
+    public function test_every_public_page_opens_in_both_languages(string $page): void
+    {
+        $this->get($page.'?lang=en')->assertOk()->assertSee('<html lang="en" dir="ltr">', false);
+        $this->get($page.'?lang=ar')->assertOk()->assertSee('<html lang="ar" dir="rtl">', false);
+    }
+
+    public function test_every_text_in_the_code_has_an_arabic_version(): void
+    {
+        $arabic = json_decode(file_get_contents(lang_path('ar.json')), true, flags: JSON_THROW_ON_ERROR);
+        $files = [...glob(resource_path('views/*/*.blade.php')), ...glob(app_path('{Enums,Http/*,Rules}/*.php'), GLOB_BRACE)];
+        foreach ($files as $file) {
+            preg_match_all("/__\\('((?:[^'\\\\]|\\\\.)*)'/", file_get_contents($file), $found);
+            foreach ($found[1] as $text) {
+                $this->assertArrayHasKey(stripslashes($text), $arabic, basename($file));
+            }
+        }
+    }
+
+    public function test_the_language_is_remembered_between_pages(): void
+    {
+        $this->get('/?lang=ar');
+        $this->get('/about')->assertSee('dir="rtl"', false)->assertSee('من نحن');
+        $this->get('/about?lang=nonsense')->assertSee('dir="rtl"', false);
+    }
+
+    public function test_addresses_of_the_old_website_still_work(): void
+    {
+        $this->get('/index.html')->assertRedirect('/');
+        $this->get('/register.html?course=ai-law')->assertRedirect('/register?course=ai-law');
+        $this->get('/student-login.html')->assertRedirect('/login');
+        $this->get('/anything-else.html')->assertNotFound();
+    }
+
+    public function test_courses_can_be_filtered_by_year(): void
+    {
+        $this->get('/courses?year=first-year')->assertSee('Anglo-American Law')->assertDontSee('Legal Training');
+        $this->get('/courses?year=third-year')->assertSee('Third Year subjects')->assertDontSee('Legal Training');
+    }
+
+    public function test_unknown_price_is_never_shown_as_zero(): void
+    {
+        $this->get('/courses/ai-law')->assertSee('On request')->assertDontSee('EGP');
+        Course::firstWhere('slug', 'ai-law')->update(['price_egp' => 1500]);
+        $this->get('/courses/ai-law')->assertSee('1,500 EGP');
+    }
+
+    public function test_draft_archived_and_hidden_year_courses_are_not_public(): void
+    {
+        $course = Course::firstWhere('slug', 'ai-law');
+        foreach ([CourseStatus::Draft, CourseStatus::Archived] as $status) {
+            $course->update(['status' => $status]);
+            $this->get('/courses')->assertDontSee('AI &amp; Law', false);
+            $this->get('/courses/ai-law')->assertNotFound();
+        }
+        $course->update(['status' => CourseStatus::Published]);
+        AcademicYear::firstWhere('slug', 'second-year')->update(['is_active' => false]);
+        $this->get('/courses/ai-law')->assertNotFound();
+        $this->get('/courses')->assertDontSee('Second Year');
+    }
+
+    public function test_only_published_instructors_are_shown(): void
+    {
+        $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي']);
+        $this->get('/instructors')->assertDontSee('Test Instructor');
+        $instructor->update(['is_published' => true]);
+        $this->get('/instructors')->assertSee('Test Instructor');
+        $this->get('/instructors?lang=ar')->assertSee('محاضر تجريبي');
+    }
+
+    public function test_seeding_again_keeps_the_owners_changes(): void
+    {
+        Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
+        $this->seed();
+        $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
+        $this->assertSame(8, Course::count());
+    }
+
+    public function test_visitors_see_the_contact_details(): void
+    {
+        $this->get('/contact')->assertSee('centerjust4u@gmail.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
+        $this->get('/?lang=ar')->assertSee('واتساب');
+    }
+
+    public function test_pages_carry_security_headers(): void
+    {
+        config(['app.debug' => false]);
+        $response = $this->get('/')->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString("default-src 'self'", $response->headers->get('Content-Security-Policy'));
+    }
+}

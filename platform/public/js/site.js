@@ -1,0 +1,17 @@
+/* The mobile menu. Everything else on the site works without JavaScript. */
+(() => {
+  const nav = document.getElementById("nav");
+  const menu = document.getElementById("menu");
+  const setMenu = (open) => {
+    nav.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", String(open));
+  };
+  menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
+  document.addEventListener("click", (event) => { if (!event.target.closest(".site-header")) setMenu(false); });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+})();
