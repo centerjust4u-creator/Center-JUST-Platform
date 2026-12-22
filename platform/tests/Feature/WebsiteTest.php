@@ -97,7 +97,7 @@ class WebsiteTest extends TestCase
 
     public function test_visitors_see_the_contact_details(): void
     {
-        $this->get('/contact')->assertSee('centerjust4u@gmail.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
+        $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
         $this->get('/?lang=ar')->assertSee('واتساب');
     }
 

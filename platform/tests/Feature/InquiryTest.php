@@ -28,7 +28,7 @@ class InquiryTest extends TestCase
         $this->get('/contact')->assertSee('Your message has reached us');
         $this->assertDatabaseHas(Inquiry::class, ['email' => 'visitor@example.com', 'topic' => 'course']);
         Notification::assertSentOnDemand(InquiryReceived::class,
-            fn ($notification, $channels, $to) => $to->routes['mail'] === 'centerjust4u@gmail.com');
+            fn ($notification, $channels, $to) => $to->routes['mail'] === 'info@centerjust.com');
     }
 
     public function test_the_email_cannot_carry_html_or_links_from_a_visitor(): void
