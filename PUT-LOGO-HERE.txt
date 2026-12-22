@@ -1,1 +1,0 @@
-Place the approved Center JUST logo in this folder. Then update the logo markup in index.html if desired.

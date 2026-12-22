@@ -1,18 +1,22 @@
-# CENTER JUST — Website V1
+# CENTER JUST: public website
 
-This is the first working, responsive bilingual public website for Center JUST.
+A static, bilingual (English / Arabic) website. It needs no database and no build step.
+Student accounts, payments and exams are not part of it; they belong to the later Laravel platform.
 
 ## Files
-- `index.html` — homepage structure and initial course catalog preview
-- `styles.css` — visual design and responsive layouts
-- `script.js` — Arabic/English switch and mobile navigation
-- `assets/` — place approved Center JUST logo and other local assets here
+- `index.html`: all page content. Each English text has its Arabic version beside it in `data-ar`.
+- `styles.css`: colours, layout and phone / tablet / desktop rules.
+- `script.js`: language switch, mobile menu, course filter and the contact form.
+- `center-just-new-logo.jpg`: the official logo, unchanged.
+- `assets/`: web-sized versions cut from that same logo, the tab icon, and the fonts.
 
-## Preview locally
-Open `index.html` in a browser. An internet connection is used only for the Google Fonts import; the page otherwise runs as static HTML/CSS/JS.
+## Preview
+Open `index.html` in a browser.
 
-## Deploy
-This version can be deployed to GitHub Pages or Vercel as a static site. It is the public website foundation only; it does not yet include student accounts, database, payments, protected video, or exam functionality.
+## Publish on Hostinger
+Upload everything except `README.md` into `public_html`, keeping the `assets` folder as it is.
 
-## Important
-The course tiles are an initial catalog preview based on the existing Center JUST page. They are not active enrollment links. No unverified claims, founding year, or student statistics have been added.
+## Behaviour to know
+- The form opens the visitor's own email app, addressed to `info@centerjust.com`. The site itself does not send or store anything.
+- Student Login links to `https://learn.centerjust.com`.
+- Add `?lang=ar` to the address to open the site in Arabic.
