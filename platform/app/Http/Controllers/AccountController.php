@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\InquiryTopic;
+use App\Enums\StudyMode;
+use App\Models\AcademicYear;
+use App\Models\Course;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+class AccountController extends Controller
+{
+    public function show(Request $request): View
+    {
+        $user = $request->user()->load(['student.academicYear', 'roles']);
+
+        return view('account.show', [
+            'user' => $user,
+            'years' => AcademicYear::active()->get(),
+            'courses' => Course::published()->with('academicYear')->get(),
+            'wanted' => $request->query('course', $request->session()->get('wanted_course')),
+            'requests' => $user->inquiries()->where('topic', InquiryTopic::PlaceRequest)->with('course')->latest()->get(),
+        ]);
+    }
+
+    /** A request only: it never opens access to a course. The center confirms the place. */
+    public function requestPlace(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless((bool) $user->student, 403);
+
+        $data = $request->validateWithBag('place', [
+            'course_id' => ['required', Rule::in(Course::published()->where('is_enrollment_open', true)->pluck('id'))],
+            'study_mode' => ['nullable', Rule::enum(StudyMode::class)],
+            'message' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $alreadyAsked = $user->inquiries()->where('topic', InquiryTopic::PlaceRequest)
+            ->where('course_id', $data['course_id'])->whereNull('handled_at')->exists();
+        if ($alreadyAsked) {
+            throw ValidationException::withMessages([
+                'course_id' => __('You have already asked for a place in this course. We will reply to you.'),
+            ])->errorBag('place');
+        }
+
+        $user->inquiries()->create([
+            ...$data,
+            'topic' => InquiryTopic::PlaceRequest,
+            'academic_year_id' => $user->student->academic_year_id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'locale' => app()->getLocale(),
+        ]);
+        $request->session()->forget('wanted_course');
+
+        return redirect()->route('account')->with('status', 'place-requested');
+    }
+}
