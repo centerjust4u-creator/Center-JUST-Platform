@@ -36,7 +36,7 @@ class ContentSeeder extends Seeder
 
     public function run(): void
     {
-        Setting::firstOrCreate(['key' => 'contact_email'], ['value' => 'info@centerjust.com']);
+        Setting::firstOrCreate(['key' => 'contact_email'], ['value' => 'centerjust4u@gmail.com']);
 
         foreach (self::YEARS as $index => [$slug, $en, $ar, $summaryEn, $summaryAr]) {
             AcademicYear::firstOrCreate(['slug' => $slug], [

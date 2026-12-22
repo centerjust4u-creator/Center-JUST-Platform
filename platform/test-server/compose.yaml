@@ -2,7 +2,7 @@
 # Made for Hostinger's Docker Manager, which cannot build images: "setup" downloads the code instead.
 # Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN (as name:password).
 # The caught emails are at https://SITE_HOST/test-inbox/
-# To update: change VERSION and deploy again. The database stays.
+# To update: change VERSION and deploy again. The database and the caught emails stay.
 name: center-just-test
 
 x-app: &app
@@ -84,6 +84,8 @@ services:
       MP_UI_AUTH: ${INBOX_LOGIN:?}
       MP_MAX_MESSAGES: 500
       MP_WEBROOT: /test-inbox
+      MP_DATABASE: /data/mailpit.db
+    volumes: [emails:/data]
 
   web:
     image: caddy:2
@@ -108,4 +110,5 @@ configs:
 volumes:
   code:
   database:
+  emails:
   certificates:
