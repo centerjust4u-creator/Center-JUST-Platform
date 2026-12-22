@@ -1,23 +1,26 @@
 # The test copy on the owner's Hostinger VPS. Not for real students: its emails are caught, not sent.
-# Made for Coolify, which runs on that server: it creates the SERVICE_ passwords and handles the web addresses.
-# In Coolify: Base Directory /platform, Docker Compose Location /test-server/compose.yaml.
-# Set there: SITE_URL (https://...), and one address for app (port 8080) and one for inbox (port 8025).
+# Made for Hostinger's Docker Manager, which cannot build images: "setup" downloads the code instead.
+# Needs these settings beside it: VERSION (the commit to run), SITE_HOST, APP_KEY, DB_PASSWORD, INBOX_LOGIN (as name:password).
+# To update: change VERSION and deploy again. The database stays.
+name: center-just-test
 
 x-app: &app
-  image: center-just-platform
+  image: serversideup/php:8.4-frankenphp
   restart: unless-stopped
-  environment: &settings
+  volumes: [code:/var/www/html]
+  environment:
+    VERSION: ${VERSION:?}
     APP_NAME: CENTER JUST
     APP_ENV: production
     APP_DEBUG: "false"
-    APP_KEY: base64:${SERVICE_REALBASE64_32_APPKEY}
-    APP_URL: ${SITE_URL:?}
+    APP_KEY: ${APP_KEY:?}
+    APP_URL: https://${SITE_HOST:?}
     LOG_CHANNEL: stderr
     DB_CONNECTION: mariadb
     DB_HOST: db
     DB_DATABASE: center_just
     DB_USERNAME: center_just
-    DB_PASSWORD: ${SERVICE_PASSWORD_64_DATABASE}
+    DB_PASSWORD: ${DB_PASSWORD:?}
     SESSION_DRIVER: database
     SESSION_SECURE_COOKIE: "true"
     CACHE_STORE: database
@@ -34,12 +37,16 @@ x-app: &app
 services:
   setup:
     <<: *app
-    build:
-      context: .
-      dockerfile: test-server/Dockerfile
     restart: "no"
-    exclude_from_hc: true
-    command: php artisan migrate --seed --force
+    command:
+      - bash
+      - -ec
+      - |
+        curl -fsSL --retry 5 -o /tmp/code.tar.gz "https://codeload.github.com/centerjust4u-creator/Center-JUST-Platform/tar.gz/$$VERSION"
+        find . -mindepth 1 -delete
+        tar xzf /tmp/code.tar.gz --strip-components=2 --wildcards '*/platform'
+        composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+        php artisan migrate --seed --force
     depends_on:
       db: { condition: service_healthy }
 
@@ -61,7 +68,7 @@ services:
     environment:
       MARIADB_DATABASE: center_just
       MARIADB_USER: center_just
-      MARIADB_PASSWORD: ${SERVICE_PASSWORD_64_DATABASE}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?}
       MARIADB_RANDOM_ROOT_PASSWORD: "yes"
     volumes: [database:/var/lib/mysql]
     healthcheck:
@@ -73,8 +80,32 @@ services:
     image: axllent/mailpit:v1.27
     restart: unless-stopped
     environment:
-      MP_UI_AUTH: owner:${SERVICE_PASSWORD_64_INBOX}
+      MP_UI_AUTH: ${INBOX_LOGIN:?}
       MP_MAX_MESSAGES: 500
 
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "8025:8025"]
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+    volumes: [certificates:/data]
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+
+configs:
+  caddyfile:
+    content: |
+      {$$SITE_HOST} {
+        header X-Robots-Tag "noindex, nofollow"
+        reverse_proxy app:8080
+      }
+      {$$SITE_HOST}:8025 {
+        reverse_proxy inbox:8025
+      }
+
 volumes:
+  code:
   database:
+  certificates:

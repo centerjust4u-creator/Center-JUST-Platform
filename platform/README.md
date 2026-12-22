@@ -36,7 +36,7 @@ What it needs, on any PHP hosting:
 - `php artisan migrate --seed --force`, now and after each update.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
 
-A test copy for the existing Hostinger VPS is described in `test-server/compose.yaml`. It runs beside whatever else Coolify runs there, and its emails go to a private inbox page instead of real people.
+A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
 
 ## Where things are
 - `app/Enums/Role.php`: who may do what.
