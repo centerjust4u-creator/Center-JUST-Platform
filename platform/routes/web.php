@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -27,8 +26,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/account/course-requests', [AccountController::class, 'requestPlace'])
         ->middleware('throttle:inquiries')->name('course-requests.store');
 });
-
-Route::get('/internal/schedule', ScheduleController::class)->withoutMiddleware('web');
 
 // Addresses of the earlier static website keep working.
 Route::get('/{page}.html', function (Request $request, string $page) {

@@ -2,6 +2,6 @@
 
 return [
 
-    'cron' => ['secret' => env('CRON_SECRET')],
+    // Keys of outside services go here, read from .env.
 
 ];

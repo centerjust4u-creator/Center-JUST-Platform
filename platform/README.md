@@ -12,7 +12,7 @@ The Laravel application that will replace the static website in the folder above
 Not built yet: administration screens (Phase 2), lectures and materials (3), exams (4), payments (5), announcements and reports (6).
 
 ## Run it on a computer
-Needs PHP 8.3 or newer, Composer and PostgreSQL (MySQL 8 also works).
+Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.
 2. `composer install`
 3. `php artisan key:generate`
@@ -23,19 +23,17 @@ Needs PHP 8.3 or newer, Composer and PostgreSQL (MySQL 8 also works).
 
 ## Test it
 Create an empty database named `center_just_test`, then run `composer test`.
-GitHub runs the same tests on PostgreSQL and MySQL after every change.
+GitHub runs the same tests on MySQL, MariaDB and PostgreSQL after every change.
 
 ## Put it online
 
-### Vercel with Neon
-`Dockerfile` and `vercel.json` are ready. In the Vercel project, set the Root Directory to `platform` and add these settings:
-`APP_KEY`, `APP_URL`, `DB_CONNECTION=pgsql`, `DB_URL` (from Neon), `SESSION_SECURE_COOKIE=true`, `TRUSTED_PROXIES=*`,
-`CRON_SECRET`, and the `MAIL_` lines. Run step 4 above against Neon before the first visit and after each update that adds a migration.
-Uploaded files will need separate storage, which Phase 3 adds.
-
-### Ordinary PHP hosting
-Point the domain at the `public` folder, set `APP_ENV=production`, `APP_DEBUG=false` and `SESSION_SECURE_COOKIE=true`,
-leave `TRUSTED_PROXIES` empty, and run `php artisan schedule:run` every minute with a cron job.
+Hostinger web hosting with MySQL is the chosen home. It has not been done yet; the exact steps depend on the plan.
+What it needs, on any PHP hosting:
+- PHP 8.3 or newer and an empty MySQL database.
+- The domain pointed at the `public` folder, with everything else out of public reach.
+- In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and the `DB_` and `MAIL_` lines.
+- `php artisan migrate --seed --force`, now and after each update.
+- A cron job that runs `php artisan schedule:run` every minute, which sends the emails.
 
 ## Where things are
 - `app/Enums/Role.php`: who may do what.

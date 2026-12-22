@@ -16,8 +16,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Only where the host puts its own proxy in front, such as Vercel. Otherwise visitors could fake their address.
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [SetLocale::class, BlockDeactivatedUsers::class, ConvertArabicDigits::class]);
         $middleware->redirectUsersTo('/account');

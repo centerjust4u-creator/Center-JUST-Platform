@@ -20,6 +20,7 @@ jobs:
         include:
           - { database: pgsql, port: 5432 }
           - { database: mysql, port: 3306 }
+          - { database: mariadb, port: 3307 }
     services:
       postgres:
         image: postgres:17
@@ -31,6 +32,11 @@ jobs:
         env: { MYSQL_DATABASE: center_just_test, MYSQL_USER: center_just, MYSQL_PASSWORD: test-only, MYSQL_RANDOM_ROOT_PASSWORD: "yes" }
         ports: [3306:3306]
         options: --health-cmd "mysqladmin ping" --health-interval 5s --health-retries 20
+      mariadb:
+        image: mariadb:11.8
+        env: { MARIADB_DATABASE: center_just_test, MARIADB_USER: center_just, MARIADB_PASSWORD: test-only, MARIADB_RANDOM_ROOT_PASSWORD: "yes" }
+        ports: [3307:3306]
+        options: --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-retries 20
     defaults:
       run:
         working-directory: platform
