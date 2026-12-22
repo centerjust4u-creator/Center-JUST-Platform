@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-title-ar="التسجيل | CENTER JUST">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registration | CENTER JUST</title>
+  <meta name="description" content="Register for a law course at CENTER JUST.">
+  <meta name="theme-color" content="#071b36">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Registration | CENTER JUST">
+  <meta property="og:description" content="Register for a law course at CENTER JUST.">
+  <meta property="og:image" content="https://centerjust.com/center-just-new-logo.jpg">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+  <a class="skip" href="#main" data-ar="انتقل إلى المحتوى">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <img class="brand-emblem" src="assets/logo-emblem.webp" width="300" height="189" alt="">
+        <img class="brand-name" src="assets/logo-name.webp" width="520" height="79" alt="CENTER JUST">
+      </a>
+      <nav id="nav" aria-label="Main" data-ar-label="القائمة الرئيسية">
+        <a href="index.html" data-ar="الرئيسية">Home</a>
+        <a href="about.html" data-ar="من نحن">About Us</a>
+        <a href="programs.html" data-ar="البرامج الدراسية">Programs</a>
+        <a href="courses.html" data-ar="الكورسات">Courses</a>
+        <a href="instructors.html" data-ar="المحاضرون">Instructors</a>
+        <a href="student-success.html" data-ar="نجاح الطلاب">Student Success</a>
+        <a href="contact.html" data-ar="تواصل معنا">Contact Us</a>
+        <a class="menu-only" href="student-login.html" data-ar="دخول الطلاب">Student Login</a>
+        <a class="menu-only" href="register.html" data-ar="سجل الآن">Register Now</a>
+      </nav>
+      <div class="actions">
+        <button class="lang" id="lang" type="button" lang="ar">العربية</button>
+        <a class="login" href="student-login.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM4 21a8 8 0 0 1 16 0"/></svg><span data-ar="دخول الطلاب">Student Login</span></a>
+        <a class="button gold" href="register.html" data-ar="سجل الآن">Register Now</a>
+        <button class="menu" id="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-ar-label="القائمة"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="banner library">
+      <div class="wrap">
+        <h1 data-ar="التسجيل">Registration</h1>
+        <p data-ar="نموذج قصير واحد لطلب مكانك.">One short form to request your place.</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap split form-split">
+        <div class="prose">
+          <h2 data-ar="كيف تسجل">How to register</h2>
+          <ol class="steps"><li><h3 data-ar="اختر الكورس">Choose your course</h3><p data-ar="اختر فرقتك والمادة التي تحتاجها.">Pick your year and the subject you need.</p></li><li><h3 data-ar="أرسل طلب التسجيل">Send your registration</h3><p data-ar="املأ نموذجاً قصيراً وأرسله بالبريد.">Fill in one short form and send it by email.</p></li><li><h3 data-ar="أكد مكانك">Confirm your place</h3><p data-ar="نرد عليك لتأكيد المواعيد والسعر ومكانك.">We reply to confirm the dates, the price and your place.</p></li></ol>
+          <p data-ar="هذا النموذج طلب تسجيل. لا يتأكد مكانك إلا عندما نرد عليك.">This form is a request. Your place is confirmed only when we reply to you.</p>
+        </div>
+        <form id="form" novalidate data-subject="Course registration" data-subject-ar="تسجيل في كورس">
+          <div class="field"><label for="name" data-ar="الاسم بالكامل">Full name</label><input id="name" autocomplete="name" required data-check="filled" aria-describedby="name-error"><p class="error" id="name-error" hidden data-ar="من فضلك اكتب اسمك.">Please enter your name.</p></div>
+          <div class="field"><label for="phone" data-ar="رقم الهاتف">Phone number</label><input id="phone" type="tel" dir="ltr" autocomplete="tel" required data-check="phone" aria-describedby="phone-error"><p class="error" id="phone-error" hidden data-ar="من فضلك اكتب رقم هاتف صحيحاً.">Please enter a valid phone number.</p></div>
+          <div class="field wide"><label for="email" data-ar="البريد الإلكتروني">Email address</label><input id="email" type="email" dir="ltr" autocomplete="email" required data-check="email" aria-describedby="email-error"><p class="error" id="email-error" hidden data-ar="من فضلك اكتب بريداً إلكترونياً صحيحاً.">Please enter a valid email address.</p></div>
+          <div class="field"><label for="year-select" data-ar="الفرقة الدراسية">Academic year</label><select id="year-select" required data-check="filled" aria-describedby="year-select-error"><option value="" data-ar="اختر فرقتك">Choose your year</option><option value="1" data-ar="الفرقة الأولى">First Year</option><option value="2" data-ar="الفرقة الثانية">Second Year</option><option value="3" data-ar="الفرقة الثالثة">Third Year</option><option value="4" data-ar="الفرقة الرابعة">Fourth Year</option></select><p class="error" id="year-select-error" hidden data-ar="من فضلك اختر فرقتك.">Please choose your year.</p></div>
+          <div class="field"><label for="course" data-ar="الكورس">Course</label><select id="course"><option value="" data-ar="لم أقرر بعد">Not sure yet</option><option value="political-studies" data-year="1" data-ar="الدراسات السياسية">Political Studies</option><option value="anglo-american-law" data-year="1" data-ar="القانون الأنجلو أمريكي">Anglo-American Law</option><option value="international-organizations" data-year="1" data-ar="المنظمات الدولية">International Organizations</option><option value="international-law" data-year="2" data-ar="القانون الدولي">International Law</option><option value="economic-legislation" data-year="2" data-ar="التشريعات الاقتصادية">Economic Legislation</option><option value="money-banking" data-year="2" data-ar="النقود والبنوك">Money &amp; Banking</option><option value="ai-law" data-year="2" data-ar="الذكاء الاصطناعي والقانون">AI &amp; Law</option><option value="legal-training" data-year="4" data-ar="التدريب القانوني">Legal Training</option></select></div>
+          <div class="field wide"><label for="mode" data-ar="كيف تفضل الدراسة؟">How would you like to study?</label><select id="mode"><option data-ar="لا تفضيل">No preference</option><option data-ar="في المركز">In the center</option><option data-ar="أونلاين">Online</option></select></div>
+          <div class="field wide"><label for="message" data-ar="هل هناك ما تود إخبارنا به؟ (اختياري)">Anything we should know? (optional)</label><textarea id="message" rows="4"></textarea></div>
+          <div class="wide">
+            <p class="note" data-ar="يفتح تطبيق البريد لديك والرسالة جاهزة. اضغط إرسال هناك لتصلنا.">Your email app opens with the message ready. Press send there to reach us.</p>
+            <div class="buttons">
+              <button class="button dark" type="submit" data-ar="المتابعة عبر البريد">Continue in email</button>
+              <button class="button plain" type="button" id="copy" data-ar="نسخ الرسالة بدلاً من ذلك">Copy message instead</button>
+            </div>
+            <p class="status" id="status" role="status"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <img src="assets/logo-full.webp" width="640" height="467" loading="lazy" alt="CENTER JUST Legal Education Center" data-ar-alt="CENTER JUST مركز التعليم القانوني">
+      <nav aria-label="Footer" data-ar-label="روابط أسفل الصفحة">
+        <a href="index.html" data-ar="الرئيسية">Home</a>
+        <a href="about.html" data-ar="من نحن">About Us</a>
+        <a href="programs.html" data-ar="البرامج الدراسية">Programs</a>
+        <a href="courses.html" data-ar="الكورسات">Courses</a>
+        <a href="instructors.html" data-ar="المحاضرون">Instructors</a>
+        <a href="student-success.html" data-ar="نجاح الطلاب">Student Success</a>
+        <a href="contact.html" data-ar="تواصل معنا">Contact Us</a>
+      </nav>
+      <div class="footer-contact">
+        <a href="mailto:info@centerjust.com"><bdi>info@centerjust.com</bdi></a>
+        <a href="student-login.html" data-ar="دخول الطلاب">Student Login</a>
+        <a href="register.html" data-ar="سجل الآن">Register Now</a>
+      </div>
+    </div>
+    <div class="wrap legal"><bdi>© <span id="year">2026</span> CENTER JUST</bdi> <span data-ar="جميع الحقوق محفوظة.">All rights reserved.</span></div>
+  </footer>
+  <script src="script.js?v=3"></script>
+</body>
+</html>
