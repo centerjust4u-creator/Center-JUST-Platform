@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Announcement;
+use App\Models\BackupLog;
 use App\Models\Enrollment;
 use App\Models\ExamAttempt;
 use App\Models\Notice;
@@ -17,5 +18,6 @@ Schedule::call(fn () => ExamAttempt::announceResults())->name('tell-about-result
 Schedule::call(fn () => Announcement::sendDue())->name('send-planned-announcements')->everyMinute()->withoutOverlapping(5);
 Schedule::call(fn () => Notice::sendWaitingEmails())->name('send-notice-emails')->everyMinute()->withoutOverlapping(5);
 Schedule::call(fn () => Enrollment::remindBeforeEnd())->name('remind-before-access-ends')->dailyAt('10:00')->timezone(config('app.display_timezone'));
+Schedule::call(fn () => BackupLog::make())->name('copy-the-database')->dailyAt('03:30')->timezone(config('app.display_timezone'));
 Schedule::call(fn () => Artisan::call('auth:clear-resets'))->name('clear-old-password-links')->daily();
 Schedule::call(fn () => VideoAsset::deleteAbandoned())->name('delete-unfinished-videos')->daily();

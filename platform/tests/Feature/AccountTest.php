@@ -140,7 +140,7 @@ class AccountTest extends TestCase
         $this->assertTrue($user->student->academicYear->is($year));
         $this->assertTrue($user->hasVerifiedEmail());
 
-        $this->put('/user/profile-information', [...$details, 'email' => 'new@example.com']);
+        $this->put('/user/profile-information', [...$details, 'email' => 'new@example.com', 'current_password' => 'correct-password']);
         $this->assertFalse($user->refresh()->hasVerifiedEmail());
         Notification::assertSentTo($user, VerifyEmail::class);
 

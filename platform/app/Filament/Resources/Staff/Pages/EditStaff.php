@@ -34,6 +34,6 @@ class EditStaff extends EditRecord
 
     protected function getHeaderActions(): array
     {
-        return [AccountActions::invitation(), AccountActions::activation()];
+        return [AccountActions::invitation(), AccountActions::resetTwoStep(), AccountActions::activation()];
     }
 }

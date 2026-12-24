@@ -85,6 +85,7 @@
             <x-field name="name" bag="profile" :label="__('Full name')" :value="$user->name" autocomplete="name" maxlength="255" required/>
             <x-field name="phone" type="tel" bag="profile" :label="__('Phone number')" :value="$user->phone" dir="ltr" autocomplete="tel" required/>
             <x-field name="email" type="email" bag="profile" :label="__('Email address')" :value="$user->email" dir="ltr" autocomplete="username" maxlength="255" :hint="__('If you change it, you will need to confirm the new address.')" required/>
+            <x-field name="current_password" id="details-password" type="password" bag="profile" :label="__('Your password')" dir="ltr" autocomplete="current-password" :hint="__('Only needed if you change the email address.')"/>
             @if ($user->student)
               <x-field name="academic_year_id" type="select" bag="profile" :label="__('Academic year')" required><x-year-options :years="$years" :selected="$user->student->academic_year_id"/></x-field>
             @endif
@@ -101,6 +102,13 @@
             <button class="button dark" type="submit">{{ __('Save new password') }}</button>
           </form>
         </section>
+        @if ($user->isStaff())
+          <section>
+            <h2>{{ __('Two-step sign-in') }}</h2>
+            <p class="note">{{ $user->hasEnabledTwoFactorAuthentication() ? __('It is on. Signing in needs your password and a code from your phone.') : __('It is off. Turn it on so that a stolen password alone opens nothing.') }}</p>
+            <a class="button dark" href="{{ route('two-step') }}">{{ $user->hasEnabledTwoFactorAuthentication() ? __('Manage it') : __('Turn it on') }}</a>
+          </section>
+        @endif
       </div>
     </div>
   </div>

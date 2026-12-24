@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Set only where our own proxy stands in front, as on the test server. Otherwise visitors could fake their address.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
         $middleware->append(SecurityHeaders::class);
+        // A changed password signs out every other device.
+        $middleware->authenticateSessions();
         $middleware->web(append: [SetLocale::class, BlockDeactivatedUsers::class, ConvertArabicDigits::class]);
         $middleware->redirectUsersTo('/account');
     })

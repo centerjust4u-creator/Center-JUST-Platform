@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\LoginRateLimiter;
 
@@ -22,6 +23,7 @@ class FortifyServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
+        $this->app->singleton(TwoFactorLoginResponse::class, LoginResponse::class);
     }
 
     public function boot(): void
@@ -45,10 +47,12 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView('auth.verify-email');
         Fortify::confirmPasswordView('auth.confirm-password');
+        Fortify::twoFactorChallengeView('auth.two-step');
 
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
             ->by(app(LoginRateLimiter::class)->throttleKeyFor($request)));
 
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by((string) $request->session()->get('login.id')));
         // Many students can share one address (campus or center Wi-Fi), so this only stops floods.
         RateLimiter::for('accounts', fn (Request $request) => $request->isMethod('GET')
             ? Limit::none()

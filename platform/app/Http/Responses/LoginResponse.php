@@ -4,9 +4,10 @@ namespace App\Http\Responses;
 
 use Illuminate\Http\RedirectResponse;
 use Laravel\Fortify\Contracts\LoginResponse as Contract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 
 /** After signing in, everyone goes to their own pages: administration, teaching or learning. */
-class LoginResponse implements Contract
+class LoginResponse implements Contract, TwoFactorLoginResponse
 {
     public function toResponse($request): RedirectResponse
     {
