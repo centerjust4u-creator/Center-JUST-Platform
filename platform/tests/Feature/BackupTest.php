@@ -22,11 +22,11 @@ class BackupTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->folder = sys_get_temp_dir().'/center-just-backups-'.getmypid();
+        config(['backup.path' => $this->folder]);
         if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
             $this->markTestSkipped('Copies are made of MySQL and MariaDB only.');
         }
-        $this->folder = sys_get_temp_dir().'/center-just-backups-'.getmypid();
-        config(['backup.path' => $this->folder]);
     }
 
     protected function tearDown(): void
