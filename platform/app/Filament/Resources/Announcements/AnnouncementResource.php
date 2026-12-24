@@ -166,11 +166,12 @@ class AnnouncementResource extends Resource
     /** What has happened to it so far. */
     public static function progress(Announcement $record): string
     {
+        $people = $record->notices()->count();
         $count = fn (\Closure $only) => $record->notices()->where($only)->count();
         $wanted = $record->send_email ? $count(fn (Builder $query) => $query->where('wants_email', true)) : 0;
 
         return collect([
-            __('Sent to :count people', ['count' => $record->notices()->count()]),
+            $people === 1 ? __('Sent to one person') : __('Sent to :count people', ['count' => $people]),
             $record->audience === Audience::Instructors ? null : __('opened by :count', ['count' => $count(fn (Builder $query) => $query->whereNotNull('read_at'))]),
             $wanted ? __(':count emails sent, :waiting waiting', [
                 'count' => $count(fn (Builder $query) => $query->whereNotNull('emailed_at')),

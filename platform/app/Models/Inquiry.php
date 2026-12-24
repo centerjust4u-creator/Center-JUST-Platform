@@ -77,6 +77,8 @@ class Inquiry extends Model
 
             return $this->messages()->create(['user_id' => $by->getKey(), 'from_staff' => true, 'body' => $body]);
         });
+        // The page that is open shows the new answer at once.
+        $this->unsetRelation('messages')->unsetRelation('handler');
         $student = $this->user?->student !== null;
         if ($student) {
             Notice::tell($this->user, NoticeKind::MessageAnswered, [], route('learn.help.show', $this, false));

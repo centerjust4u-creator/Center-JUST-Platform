@@ -1235,6 +1235,7 @@
     "Write the title in at least one language.": "اكتب العنوان بلغة واحدة على الأقل.",
     "Write the text in the same language as the title.": "اكتب النص بنفس لغة العنوان.",
     "and :count more": "و:count آخرين",
+    "Sent to one person": "تم الإرسال إلى شخص واحد",
     "Sent to :count people": "تم الإرسال إلى :count",
     "opened by :count": "فتحه :count",
     ":count emails sent, :waiting waiting": "تم إرسال :count رسالة بريد، و:waiting في الانتظار",

@@ -358,7 +358,8 @@ class CommunicationTest extends TestCase
         $this->get("/teach/requests/$inquiry->id")->assertOk()->assertSee('Why is an offer binding?')->assertDontSee($student->email)->assertDontSee($student->phone);
         Livewire::test(ViewInquiry::class, ['record' => $inquiry->id])
             ->assertActionHidden('whatsapp')->callAction('answer', ['body' => null])->assertHasActionErrors(['body'])
-            ->unmountAction()->callAction('answer', ['body' => 'Because of <b>consideration</b>.'])->assertHasNoActionErrors();
+            ->unmountAction()->callAction('answer', ['body' => 'Because of <b>consideration</b>.'])->assertHasNoActionErrors()
+            ->assertSee('Because of')->assertSeeInOrder(['Answered by', $instructor->name]);
         Notification::assertSentTo($student, MessageAnswered::class);
         $this->assertNotNull($inquiry->refresh()->handled_at);
 
