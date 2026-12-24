@@ -163,4 +163,15 @@ class SecurityTest extends TestCase
         $this->assertTrue($support->can('update', $student));
         $this->assertFalse($support->can('update', $colleague));
     }
+
+    public function test_a_whole_class_behind_one_address_can_sign_in_together(): void
+    {
+        foreach (range(1, 40) as $i) {
+            $this->post('/login', ['email' => "nobody{$i}@example.com", 'password' => 'wrong'])->assertRedirect();
+        }
+        foreach (range(1, 5) as $i) {
+            $this->post('/login', ['email' => 'one@example.com', 'password' => 'wrong'])->assertRedirect();
+        }
+        $this->post('/login', ['email' => 'one@example.com', 'password' => 'wrong'])->assertStatus(429);
+    }
 }

@@ -1,6 +1,6 @@
 # CENTER JUST platform
 
-The Laravel application that will replace the static website in the folder above. Until then the two do not touch each other.
+The Laravel application behind https://centerjust.com. The static website in the folder above is the earlier version; the two do not touch each other.
 
 ## What works now
 
@@ -44,6 +44,12 @@ Announcements, messages and reports (Phase 6), in English and Arabic:
 - Emails when a result is out, and a week before access to a course ends.
 - Reports, at `/admin/reports` and `/teach/reports`: students, money and results, as Excel or CSV. Each role gets only its own.
 
+Security and daily operation (Phase 7), in English and Arabic:
+- Two-step sign-in for staff, at `/account/two-step`: a code from an app on the phone after the password, with recovery codes. It is a choice; the dashboard reminds whoever has not turned it on.
+- Someone who lost the phone and the recovery codes: a Super Administrator turns it off for them on their page under "Staff". For the last Super Administrator: `php artisan admin:reset-two-step someone@example.com` on the server.
+- A changed password signs out every other device, and a new email address needs the password.
+- A copy of the whole database every night at 3:30 Cairo time. Kept for 14 days, and one a month for six months. Only the Super Administrator can download one, at `/admin/backups`. If a copy fails or is late, they get an email or a warning on the dashboard.
+
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.
@@ -58,6 +64,12 @@ Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 Create an empty database named `center_just_test`, then run `composer test`.
 GitHub runs the same tests on MySQL, MariaDB and PostgreSQL after every change.
 
+## Bring back a copy of the database
+The copies hold the database only. Videos, study files and receipts are in the `UPLOADS_PATH` folder and need their own copy: Hostinger's backups cover the whole account.
+
+- Try a copy without touching the site: create an empty database, then `php artisan backup:restore the-copy.sql.gz --into=name_of_the_empty_database`.
+- Put the site back to the copy: `php artisan backup:restore the-copy.sql.gz`. Everything entered after that copy is lost, so it asks first and makes a copy of the present state. The site shows a maintenance page meanwhile.
+
 ## Put it online
 
 https://centerjust.com runs on Hostinger web hosting with MySQL.
@@ -69,8 +81,9 @@ What it needs, on any PHP hosting:
 - `php artisan migrate --seed --force`, now and after each update.
 - `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
 - `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files, photos and payment receipts. Include it in the backups. Nothing in it is public.
+- `BACKUPS_PATH` in `.env`: a folder outside the code, and outside public reach, for the nightly copies of the database.
 - PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
-- A cron job that runs `php artisan schedule:run` every minute, which sends emails and planned announcements, and hands in exams whose time is over.
+- A cron job that runs `php artisan schedule:run` every minute, which sends emails and planned announcements, hands in exams whose time is over, and copies the database at night.
 - `MAIL_BULK_PER_DAY`: how many emails that can wait (announcements, results, reminders) may leave in 24 hours. It is 60, because Hostinger's free mailbox sends 100 a day in all. A paid mailbox may send more.
 - `DB_PERSISTENT=true` on Hostinger, which refuses more than 20 new database connections per second. Without it, visitors get an error page when many come at once.
 
@@ -90,6 +103,7 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Models/ExamAttempt.php`: starting, saving, handing in and marking one paper.
 - `public/js/exam.js`: the exam page in the browser. The server keeps the time and has the last word.
 - `app/Http/Controllers/LearningFileController.php`: the only way out for private files.
+- `app/Backups/DatabaseCopy.php`: writing and reading a copy of the database, without any program outside PHP.
 - `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.

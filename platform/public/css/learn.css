@@ -209,3 +209,6 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-inlin
 .talk .lines{margin-top:2px}
 .help-more{margin-top:20px;color:var(--muted)}
 @media(max-width:640px){.items .new-mark{margin-inline-start:40px}}
+/* Small phones: the bell, the language and the menu button need the room. */
+@media(max-width:400px){.brand-emblem{width:52px}.brand-name{width:96px}.bar{gap:10px}}
+@media(max-width:335px){.brand-name{width:72px}}

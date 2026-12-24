@@ -53,10 +53,13 @@ class FortifyServiceProvider extends ServiceProvider
             ->by(app(LoginRateLimiter::class)->throttleKeyFor($request)));
 
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by((string) $request->session()->get('login.id')));
-        // Many students can share one address (campus or center Wi-Fi), so this only stops floods.
-        RateLimiter::for('accounts', fn (Request $request) => $request->isMethod('GET')
-            ? Limit::none()
-            : Limit::perMinute(30)->by($request->ip()));
+        // Many students share one address (the center's Wi-Fi, or a mobile network) and may all sign in just before an exam,
+        // so this only stops floods. Guessing one person's password is stopped by the "login" limit above. The other forms send emails.
+        RateLimiter::for('accounts', fn (Request $request) => match (true) {
+            $request->isMethod('GET') => Limit::none(),
+            $request->routeIs('login.store', 'two-factor.login.store', 'logout') => Limit::perMinute(200)->by('sign-in:'.$request->ip()),
+            default => Limit::perMinute(30)->by($request->ip()),
+        });
         RateLimiter::for('inquiries', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }
