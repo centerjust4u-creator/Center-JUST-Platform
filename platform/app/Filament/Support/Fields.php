@@ -2,11 +2,13 @@
 
 namespace App\Filament\Support;
 
+use App\Models\Course;
 use App\Models\User;
 use App\Rules\PhoneNumber;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -29,6 +31,25 @@ class Fields
             Textarea::make($field.'_en')->label($english)->rows(4)->maxLength($max)->extraInputAttributes(['dir' => 'ltr', 'lang' => 'en']),
             Textarea::make($field.'_ar')->label($arabic)->rows(4)->maxLength($max)->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
         ];
+    }
+
+    /** Texts that may be in one language only. @return array{Textarea, Textarea} */
+    public static function wording(string $field, string $english, string $arabic, int $rows = 1): array
+    {
+        return array_map(fn (Textarea $area) => $area->rows($rows)->autosize(), self::texts($field, $english, $arabic));
+    }
+
+    /** The courses this person works on, for a list of choices. @return array<string, string> */
+    public static function courseChoices(): array
+    {
+        return self::courses()->with('academicYear')->orderBy('position')->get()
+            ->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title').' ('.$course->academicYear->text('name').')'])->all();
+    }
+
+    /** @return Builder<Course> */
+    public static function courses(): Builder
+    {
+        return AdminMenu::isTeaching() ? Course::taughtBy(auth()->user()) : Course::manageableBy(auth()->user());
     }
 
     /** A name in the reader's language, found by typing it in either language. */

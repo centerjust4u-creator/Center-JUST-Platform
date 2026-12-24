@@ -37,6 +37,11 @@ class Subject extends Model
         return $this->hasManyThrough(Topic::class, Chapter::class);
     }
 
+    public function questions(): HasMany
+    {
+        return $this->hasMany(Question::class);
+    }
+
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class);

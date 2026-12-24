@@ -2,9 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\AttemptState;
 use App\Enums\CourseStatus;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
+use App\Filament\Resources\ExamResults\ExamResultResource;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Instructors\InstructorResource;
 use App\Filament\Resources\Students\StudentResource;
@@ -51,6 +53,12 @@ class Overview extends StatsOverviewWidget
                 ->description($incomplete ? __(':count need a price, a date or an instructor', ['count' => $incomplete]) : __('All details are filled in'))
                 ->icon(Heroicon::OutlinedRectangleStack)->color($incomplete ? 'warning' : 'success')
                 ->url(CourseResource::getUrl('index', $incomplete ? ['filters' => ['incomplete' => ['isActive' => true]]] : []));
+        }
+        if (ExamResultResource::canViewAny()) {
+            $stats[] = Stat::make(__('Papers to mark'), $waiting = ExamResultResource::getEloquentQuery()->waitingForMarks()->count())
+                ->description($waiting ? __('Open them and give the marks') : __('Everything is marked'))
+                ->icon(Heroicon::OutlinedCheckBadge)->color($waiting ? 'warning' : 'success')
+                ->url(ExamResultResource::getUrl('index', $waiting ? ['filters' => ['state' => ['value' => AttemptState::WaitingForMarks->value]]] : []));
         }
         if (InstructorResource::canViewAny()) {
             $hidden = Instructor::where('is_published', false)->count();

@@ -2,13 +2,20 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\AnswerReview;
 use App\Enums\CourseStatus;
+use App\Enums\Difficulty;
 use App\Enums\Permission;
+use App\Enums\QuestionSelection;
+use App\Enums\QuestionType;
 use App\Enums\Role;
 use App\Enums\VideoStatus;
 use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\ExamAttempt;
+use App\Models\ExamRule;
+use App\Models\Question;
 use App\Models\Student;
 use App\Models\Subscription;
 use App\Models\User;
@@ -36,6 +43,7 @@ class AuditText
             'role-removed' => __('Role taken away'),
             'permissions-changed' => __('Permissions changed'),
             'instructor-assigned' => __('Instructor added to a course'),
+            'attempt-cancelled' => __('Exam attempt cancelled'),
             'instructor-unassigned' => __('Instructor removed from a course'),
         ];
     }
@@ -58,6 +66,10 @@ class AuditText
             'VideoAsset' => __('Video'),
             'Enrollment' => __('Course access'),
             'Subscription' => __('Period of access'),
+            'Question' => __('Question'),
+            'Exam' => __('Exam'),
+            'ExamRule' => __('Questions to draw'),
+            'ExamAttempt' => __('Exam paper'),
             'Inquiry' => __('Request or message'),
             'Setting' => __('Contact details'),
             'Role' => __('Role'),
@@ -85,6 +97,14 @@ class AuditText
             'course_id' => __('Course'), 'course_section_id' => __('Section'), 'lecture_id' => __('Lecture'), 'video_asset_id' => __('Video'),
             'available_from' => __('Opens on'), 'can_download' => __('Students may download it'), 'path' => __('File'), 'file_name' => __('File name'),
             'size_bytes' => __('Size'), 'photo_path' => __('Photo'), 'stopped_at' => __('Stopped on'), 'stopped_by' => __('Stopped by'),
+            'text_en' => __('Question in English'), 'text_ar' => __('Question in Arabic'), 'options' => __('Choices'),
+            'explanation_en' => __('Explanation in English'), 'explanation_ar' => __('Explanation in Arabic'),
+            'type' => __('Type'), 'difficulty' => __('Difficulty'), 'marks' => __('Marks'), 'chapter_id' => __('Chapter'), 'topic_id' => __('Topic'), 'count' => __('How many questions'),
+            'instructions_en' => __('Instructions in English'), 'instructions_ar' => __('Instructions in Arabic'),
+            'duration_minutes' => __('Duration in minutes'), 'attempts_allowed' => __('Attempts for each student'), 'pass_percent' => __('Passing score'),
+            'opens_at' => __('Opens on'), 'closes_at' => __('Closes on'), 'selection' => __('How are the questions chosen?'),
+            'draw_for_each' => __('Draw new questions for each attempt'), 'shuffle_questions' => __('Mix the order of the questions'), 'shuffle_options' => __('Mix the order of the choices'),
+            'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'),
             'value' => __('Value'), 'roles' => __('Roles'), 'instructor' => __('Instructor'),
             'permissions-added' => __('Permissions given'), 'permissions-removed' => __('Permissions taken away'),
         ];
@@ -131,11 +151,17 @@ class AuditText
             $value === 'changed' => __('Changed (never shown here)'),
             $field === 'roles' => collect($value)->map(fn ($name) => Role::tryFrom($name)?->label() ?? $name)->join(__(', ')),
             str_starts_with($field, 'permissions-') => collect($value)->map(fn ($name) => Permission::tryFrom($name)?->label() ?? $name)->join(__(', ')),
-            str_starts_with($field, 'is_') => $value ? __('Yes') : __('No'),
+            str_starts_with($field, 'is_') || in_array($field, ['draw_for_each', 'shuffle_questions', 'shuffle_options', 'release_automatically'], true) => $value ? __('Yes') : __('No'),
             in_array($field, ['path', 'photo_path'], true) => __('A file'),
             $field === 'size_bytes' => Number::fileSize((int) $value, 1),
             $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
             $field === 'status' => CourseStatus::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'type' => QuestionType::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'difficulty' => Difficulty::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'selection' => QuestionSelection::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'review' => AnswerReview::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'chapter_id' => self::nameOf('Chapter', $value) ?? $value,
+            $field === 'topic_id' => self::nameOf('Topic', $value) ?? $value,
             $field === 'locale' => $value === 'ar' ? 'العربية' : 'English',
             $field === 'academic_year_id' => self::nameOf('AcademicYear', $value) ?? $value,
             $field === 'course_id' => self::nameOf('Course', $value) ?? $value,
@@ -162,7 +188,10 @@ class AuditText
                 $record instanceof RoleModel => Role::tryFrom($record->name)?->label(),
                 $record instanceof User => $record->name,
                 $record instanceof Student => User::find($record->user_id)?->name,
-                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material'], true) => $record->text('title'),
+                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material', 'Exam'], true) => $record->text('title'),
+                $record instanceof Question => Str::limit((string) $record->wording(), 80),
+                $record instanceof ExamRule => self::nameOf('Exam', $record->exam_id),
+                $record instanceof ExamAttempt => self::nameOf('Student', $record->student_id).' - '.self::nameOf('Exam', $record->exam_id),
                 $record instanceof VideoAsset => $record->title,
                 $record instanceof Enrollment => User::find(Student::find($record->student_id)?->user_id)?->name.' - '.Course::find($record->course_id)?->text('title'),
                 $record instanceof Subscription => self::nameOf('Enrollment', $record->enrollment_id),

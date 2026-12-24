@@ -42,7 +42,7 @@ class ChaptersRelationManager extends RelationManager
             ->modelLabel(__('chapter'))
             ->pluralModelLabel(__('chapters'))
             ->heading(__('Chapters and topics'))
-            ->description(__('Later, questions and exams are organized by these.'))
+            ->description(__('Questions and exams are organized by these.'))
             ->reorderable('position')
             ->modifyQueryUsing(fn ($query) => $query->with('topics'))
             ->columns([
@@ -54,7 +54,7 @@ class ChaptersRelationManager extends RelationManager
             ->headerActions([CreateAction::make()->modalWidth('4xl')])
             ->recordActions([
                 EditAction::make()->modalWidth('4xl'),
-                DeleteAction::make()->modalDescription(__('The chapter and all its topics are deleted. This cannot be undone.')),
+                DeleteAction::make()->modalDescription(__('The chapter and all its topics are deleted. Questions stay in the bank without a chapter. This cannot be undone.')),
             ])
             ->emptyStateHeading(__('No chapters yet'))
             ->emptyStateDescription(__('Add the first chapter of this subject.'));

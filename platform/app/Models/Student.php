@@ -34,6 +34,11 @@ class Student extends Model
         return $this->hasMany(LectureProgress::class);
     }
 
+    public function examAttempts(): HasMany
+    {
+        return $this->hasMany(ExamAttempt::class);
+    }
+
     /** Whether the student can open the lectures and materials of a course today. */
     public function canStudy(Course $course): bool
     {
