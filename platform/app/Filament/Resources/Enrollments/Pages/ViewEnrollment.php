@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Enrollments\Pages;
 
 use App\Filament\Resources\Enrollments\EnrollmentResource;
+use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Support\AccessActions;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -17,6 +18,6 @@ class ViewEnrollment extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [AccessActions::extend(), AccessActions::stop()];
+        return [InquiryResource::writeAction(), AccessActions::extend(), AccessActions::stop()];
     }
 }

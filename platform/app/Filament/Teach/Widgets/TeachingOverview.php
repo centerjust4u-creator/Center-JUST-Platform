@@ -6,6 +6,7 @@ use App\Enums\AttemptState;
 use App\Filament\Resources\CourseContent\CourseContentResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\ExamResults\ExamResultResource;
+use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lecture;
@@ -41,6 +42,9 @@ class TeachingOverview extends StatsOverviewWidget
                 ->description($waiting ? __('Open them and give the marks') : __('Everything is marked'))
                 ->icon(Heroicon::OutlinedCheckBadge)->color($waiting ? 'warning' : 'success')
                 ->url(ExamResultResource::getUrl('index', $waiting ? ['filters' => ['state' => ['value' => AttemptState::WaitingForMarks->value]]] : []))] : []),
+            Stat::make(__('Questions waiting'), $asked = InquiryResource::getEloquentQuery()->whereNull('handled_at')->count())
+                ->description($asked ? __('Open them and reply') : __('Everything is answered'))
+                ->icon(Heroicon::OutlinedInbox)->color($asked ? 'warning' : 'success')->url(InquiryResource::getUrl()),
         ];
     }
 }

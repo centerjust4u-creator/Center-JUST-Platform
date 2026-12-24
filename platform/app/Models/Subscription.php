@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AccessState;
 use App\Models\Concerns\RecordsChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +19,7 @@ class Subscription extends Model
 
     protected function casts(): array
     {
-        return ['starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'stopped_at' => 'datetime'];
+        return ['starts_on' => 'immutable_date', 'ends_on' => 'immutable_date', 'stopped_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 
     /** Today in Egypt, which decides when a period begins and ends. */
@@ -42,6 +43,17 @@ class Subscription extends Model
     public function hasEnded(): bool
     {
         return $this->ends_on !== null && $this->ends_on->lt(self::today());
+    }
+
+    /** The state of this one period; Enrollment::state looks at all of them together. */
+    public function state(): AccessState
+    {
+        return match (true) {
+            $this->stopped_at !== null => AccessState::Stopped,
+            $this->hasEnded() => AccessState::Ended,
+            $this->isCurrent() => AccessState::Active,
+            default => AccessState::Upcoming,
+        };
     }
 
     public function enrollment(): BelongsTo

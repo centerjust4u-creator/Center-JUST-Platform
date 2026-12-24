@@ -188,3 +188,24 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-inlin
 .pay-state.pending{color:var(--gold-deep)}.pay-state.approved{color:#2c6b3a}.pay-state.rejected,.pay-state.reversed{color:#b3261e}
 .items .why-not{color:#b3261e}
 @media(max-width:640px){.pay-to dd{flex-basis:100%}.join-price .score-number{font-size:38px}.pay-form{padding:18px}}
+
+/* ---------- Announcements, notifications and messages ---------- */
+.portal-nav .count,.bell .count{background:var(--gold);color:var(--navy);border-radius:11px;min-width:22px;padding:0 7px;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.portal-nav .count{margin-inline-start:auto}
+.bell{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px}
+.bell:hover{color:var(--gold-light)}
+.bell .count{position:absolute;top:0;inset-inline-end:0;min-width:18px;padding:0 5px;font-size:12px;line-height:18px}
+.items .new h3{font-weight:700}
+.new-mark{flex:none;padding:1px 10px;border-radius:12px;background:var(--gold-light);font-size:13px;font-weight:700}
+.items p,.talk p,.written{overflow-wrap:anywhere}
+.written a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.read-all{margin-bottom:14px}
+.pages{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.talk{display:grid;gap:14px}
+.talk article{justify-self:start;max-width:min(100%,640px);padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.talk .mine{justify-self:end;background:#eef3f9;border-color:#c6d5e5}
+.talk h2{font:700 15px/1.5 var(--body)}
+.talk h2 span{font-weight:400;font-size:14px;color:var(--muted);margin-inline-start:8px}
+.talk .lines{margin-top:2px}
+.help-more{margin-top:20px;color:var(--muted)}
+@media(max-width:640px){.items .new-mark{margin-inline-start:40px}}

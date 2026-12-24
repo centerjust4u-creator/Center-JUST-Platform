@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Filament\Resources\Payments\PaymentResource;
 use App\Models\Payment;
+use App\Support\PlainText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -36,7 +37,7 @@ class PaymentReceived extends Notification implements ShouldQueue
             ->greeting('A student has sent a payment')
             ->line('The course stays closed until you check your InstaPay account and approve the payment.');
         foreach (['Student' => $user->name, 'Course' => $payment->course->title_en, 'Price' => $payment->price(), 'Transaction number' => $payment->reference] as $label => $value) {
-            $mail->line(new HtmlString("<strong>$label:</strong> <span dir=\"auto\">".InquiryReceived::plain($value).'</span>'));
+            $mail->line(new HtmlString("<strong>$label:</strong> <span dir=\"auto\">".PlainText::encode($value).'</span>'));
         }
 
         return $mail->action('Check the payment', PaymentResource::getUrl('view', ['record' => $payment], panel: 'admin'))->salutation(' ');

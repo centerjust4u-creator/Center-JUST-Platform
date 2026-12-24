@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Students\Pages;
 
+use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Students\StudentResource;
 use App\Filament\Support\AccountActions;
 use Filament\Actions\EditAction;
@@ -13,6 +14,6 @@ class ViewStudent extends ViewRecord
 
     protected function getHeaderActions(): array
     {
-        return [EditAction::make(), AccountActions::invitation(), AccountActions::activation()];
+        return [InquiryResource::writeAction(), EditAction::make(), AccountActions::invitation(), AccountActions::activation()];
     }
 }

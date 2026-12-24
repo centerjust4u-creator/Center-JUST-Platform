@@ -115,6 +115,10 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Emails that can wait (announcements, results, reminders) sent in any 24 hours. Hostinger's free mailbox sends 100 a day
+    // in all, and the rest is kept for passwords, payments and answers. Raise it after moving to a mailbox that may send more.
+    'bulk_per_day' => (int) env('MAIL_BULK_PER_DAY', 60),
+
     'markdown' => ['theme' => 'centerjust', 'paths' => [resource_path('views/vendor/mail')]],
 
 ];

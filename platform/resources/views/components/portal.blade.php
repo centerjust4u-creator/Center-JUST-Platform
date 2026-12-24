@@ -4,6 +4,7 @@
     $other = app()->getLocale() === 'ar' ? 'en' : 'ar';
     $file = fn (string $path) => asset($path).'?v='.filemtime(public_path($path));
     $user = auth()->user();
+    $unread = $user->student ? $user->notices()->shown()->unread()->count() : 0;
     $links = $user->student ? [
         ['learn', 'home', __('Dashboard'), ['learn']],
         ['learn.courses', 'book', __('My Courses'), ['learn.courses', 'learn.course']],
@@ -13,8 +14,10 @@
         ['learn.results', 'award', __('My Results'), ['learn.results', 'learn.attempt']],
         ['learn.progress', 'chart', __('My Progress'), ['learn.progress']],
         ['learn.payments', 'wallet', __('My Payments'), ['learn.payments', 'learn.join']],
+        ['learn.announcements', 'megaphone', __('Announcements'), ['learn.announcements', 'learn.announcement']],
+        ['learn.notifications', 'bell', __('Notifications'), ['learn.notifications']],
         ['account', 'user', __('My Account'), []],
-        ['contact', 'chat', __('Help'), []],
+        ['learn.help', 'chat', __('Help & Support'), ['learn.help', 'learn.help.show']],
     ] : [];
 @endphp
 <x-page :title="$title" private>
@@ -30,6 +33,9 @@
         <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
       </a>
       <div class="actions">
+        @if ($links)
+          <a class="bell" href="{{ route('learn.notifications') }}" aria-label="{{ $unread ? __('Notifications, :count new', ['count' => $unread]) : __('Notifications') }}"><x-icon name="bell"/>@if ($unread)<span class="count" aria-hidden="true">{{ min($unread, 99) }}</span>@endif</a>
+        @endif
         <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
         @if ($links)
@@ -42,7 +48,7 @@
     @if ($links)
       <nav id="nav" class="portal-nav" aria-label="{{ __('Learning portal') }}">
         @foreach ($links as [$route, $icon, $label, $active])
-          <a href="{{ route($route) }}" @if ($active && request()->routeIs($active)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}</a>
+          <a href="{{ route($route) }}" @if ($active && request()->routeIs($active)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if ($route === 'learn.notifications' && $unread)<span class="count">{{ $unread }}</span>@endif</a>
         @endforeach
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
       </nav>

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccessState;
 use App\Enums\CourseStatus;
+use App\Enums\NoticeKind;
 use App\Models\Concerns\RecordsChanges;
 use App\Notifications\CourseAccessGiven;
 use Carbon\CarbonInterface;
@@ -19,6 +20,9 @@ use Illuminate\Validation\ValidationException;
 class Enrollment extends Model
 {
     use HasUuids, RecordsChanges;
+
+    /** How long before the last day a student is reminded. */
+    private const REMIND_DAYS = 7;
 
     protected $guarded = [];
 
@@ -37,6 +41,7 @@ class Enrollment extends Model
             return $enrollment;
         });
         $student->user->notify(new CourseAccessGiven($enrollment));
+        Notice::tell($student->user, NoticeKind::CourseOpened, ['course' => $course], route('learn.courses', absolute: false));
 
         return $enrollment;
     }
@@ -84,6 +89,23 @@ class Enrollment extends Model
             ->filter(fn (Subscription $period) => $period->stopped_at === null && ! $period->hasEnded())
             ->each->update(['stopped_at' => now(), 'stopped_by' => $by->getKey()]));
         $this->load('subscriptions');
+    }
+
+    /** Tells students a week before their access ends. Runs every day. */
+    public static function remindBeforeEnd(): void
+    {
+        $periods = Subscription::current()->whereNull('reminded_at')->where('ends_on', '<=', Subscription::today()->addDays(self::REMIND_DAYS)->toDateString())
+            ->with(['enrollment.subscriptions', 'enrollment.course.academicYear', 'enrollment.student.user'])->get();
+        foreach ($periods as $period) {
+            $enrollment = $period->enrollment;
+            // Nothing to say when another period follows, or when the whole period was this short.
+            if ($enrollment->lastDay()?->equalTo($period->ends_on) && $period->starts_on->diffInDays($period->ends_on) > self::REMIND_DAYS && $enrollment->course->status !== CourseStatus::Draft) {
+                $renew = $enrollment->course->acceptsPayments() && $enrollment->canBeRenewed();
+                Notice::tell($enrollment->student->user, NoticeKind::CourseEnding, ['course' => $enrollment->course, 'date' => $period->ends_on],
+                    $renew ? route('learn.join', $enrollment->course, false) : route('learn.courses', absolute: false), email: true);
+            }
+            Subscription::whereKey($period->getKey())->update(['reminded_at' => now()]);
+        }
     }
 
     private function addPeriod(CarbonInterface $from, ?CarbonInterface $until, User $by): Subscription

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\AnnouncementKind;
 use App\Enums\AnswerReview;
+use App\Enums\Audience;
 use App\Enums\CourseStatus;
 use App\Enums\Difficulty;
 use App\Enums\PaymentStatus;
@@ -22,6 +24,7 @@ use App\Models\Student;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\VideoAsset;
+use App\Reports\ReportType;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
@@ -46,6 +49,7 @@ class AuditText
             'permissions-changed' => __('Permissions changed'),
             'instructor-assigned' => __('Instructor added to a course'),
             'attempt-cancelled' => __('Exam attempt cancelled'),
+            'report-exported' => __('Report downloaded'),
             'instructor-unassigned' => __('Instructor removed from a course'),
         ];
     }
@@ -74,6 +78,7 @@ class AuditText
             'ExamRule' => __('Questions to draw'),
             'ExamAttempt' => __('Exam paper'),
             'Inquiry' => __('Request or message'),
+            'Announcement' => __('Announcement'),
             'Setting' => __('Contact and payment details'),
             'Role' => __('Role'),
         ];
@@ -109,6 +114,8 @@ class AuditText
             'draw_for_each' => __('Draw new questions for each attempt'), 'shuffle_questions' => __('Mix the order of the questions'), 'shuffle_options' => __('Mix the order of the choices'),
             'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'),
             'received_egp' => __('Money received'), 'approved_reference' => __('Approved transaction number'), 'subscription_id' => __('Period of access'),
+            'body_en' => __('Text in English'), 'body_ar' => __('Text in Arabic'), 'kind' => __('Kind'), 'audience' => __('Who receives it?'), 'send_email' => __('Also send it by email'),
+            'publish_at' => __('Goes out on'), 'sent_at' => __('Sent on'), 'withdrawn_at' => __('Taken back on'), 'reminded_at' => __('Reminded on'), 'report' => __('Report'), 'format' => __('File'),
             'value' => __('Value'), 'roles' => __('Roles'), 'instructor' => __('Instructor'),
             'permissions-added' => __('Permissions given'), 'permissions-removed' => __('Permissions taken away'),
         ];
@@ -155,7 +162,7 @@ class AuditText
             $value === 'changed' => __('Changed (never shown here)'),
             $field === 'roles' => collect($value)->map(fn ($name) => Role::tryFrom($name)?->label() ?? $name)->join(__(', ')),
             str_starts_with($field, 'permissions-') => collect($value)->map(fn ($name) => Permission::tryFrom($name)?->label() ?? $name)->join(__(', ')),
-            str_starts_with($field, 'is_') || in_array($field, ['draw_for_each', 'shuffle_questions', 'shuffle_options', 'release_automatically'], true) => $value ? __('Yes') : __('No'),
+            str_starts_with($field, 'is_') || in_array($field, ['draw_for_each', 'shuffle_questions', 'shuffle_options', 'release_automatically', 'send_email'], true) => $value ? __('Yes') : __('No'),
             in_array($field, ['path', 'photo_path'], true) => __('A file'),
             $field === 'size_bytes' => Number::fileSize((int) $value, 1),
             $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
@@ -164,6 +171,9 @@ class AuditText
             $field === 'difficulty' => Difficulty::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'selection' => QuestionSelection::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'review' => AnswerReview::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'kind' => AnnouncementKind::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'audience' => Audience::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'report' => ReportType::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'chapter_id' => self::nameOf('Chapter', $value) ?? $value,
             $field === 'topic_id' => self::nameOf('Topic', $value) ?? $value,
             $field === 'locale' => $value === 'ar' ? 'العربية' : 'English',
@@ -193,7 +203,7 @@ class AuditText
                 $record instanceof RoleModel => Role::tryFrom($record->name)?->label(),
                 $record instanceof User => $record->name,
                 $record instanceof Student => User::find($record->user_id)?->name,
-                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material', 'Exam'], true) => $record->text('title'),
+                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material', 'Exam', 'Announcement'], true) => $record->text('title'),
                 $record instanceof Question => Str::limit((string) $record->wording(), 80),
                 $record instanceof ExamRule => self::nameOf('Exam', $record->exam_id),
                 $record instanceof ExamAttempt => self::nameOf('Student', $record->student_id).' - '.self::nameOf('Exam', $record->exam_id),

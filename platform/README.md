@@ -37,7 +37,12 @@ Joining and paying (Phase 5), in English and Arabic:
 - Only an approval opens the course. A paid renewal follows after the present last day.
 - One transaction number can be approved once; the database itself refuses a second time.
 
-Not built yet: announcements and reports (6).
+Announcements, messages and reports (Phase 6), in English and Arabic:
+- Announcements, at `/admin/announcements`: to all students, a year, a subject, a course, chosen students or the instructors; now or at a later time. Instructors write to the students of their own courses at `/teach`.
+- Students see them at `/learn/announcements`, and everything that concerns only them (course, payment, result, answer) at `/learn/notifications`.
+- Help & Support, at `/learn/help`: a question about a course goes to its instructor, anything else to the center. Staff answer under "Requests and messages", instructors under "Messages". The answer also goes out by email.
+- Emails when a result is out, and a week before access to a course ends.
+- Reports, at `/admin/reports` and `/teach/reports`: students, money and results, as Excel or CSV. Each role gets only its own.
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
@@ -46,7 +51,7 @@ Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 3. `php artisan key:generate`
 4. `php artisan migrate --seed` creates the tables, the roles, the four years and the eight courses. It is safe to run again.
 5. `php artisan admin:create` creates the owner's account.
-6. `php artisan serve`, and in a second window `php artisan schedule:work`, which sends the emails and hands in exams whose time is over.
+6. `php artisan serve`, and in a second window `php artisan schedule:work`, which sends emails and planned announcements, and hands in exams whose time is over.
    With `MAIL_MAILER=log` they are written to `storage/logs/laravel.log` instead of being sent.
 
 ## Test it
@@ -65,7 +70,8 @@ What it needs, on any PHP hosting:
 - `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
 - `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files, photos and payment receipts. Include it in the backups. Nothing in it is public.
 - PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
-- A cron job that runs `php artisan schedule:run` every minute, which sends the emails and hands in exams whose time is over.
+- A cron job that runs `php artisan schedule:run` every minute, which sends emails and planned announcements, and hands in exams whose time is over.
+- `MAIL_BULK_PER_DAY`: how many emails that can wait (announcements, results, reminders) may leave in 24 hours. It is 60, because Hostinger's free mailbox sends 100 a day in all. A paid mailbox may send more.
 - `DB_PERSISTENT=true` on Hostinger, which refuses more than 20 new database connections per second. Without it, visitors get an error page when many come at once.
 
 A test copy runs on the Hostinger VPS through its Docker Manager, from `test-server/compose.yaml`. Its emails go to a private inbox page instead of real people.
@@ -77,6 +83,10 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Exams`: the Excel files of the question bank, and the results analysis.
 - `app/Models/Payment.php`: sending, approving, refusing and taking back one payment.
 - `app/Payments/Instapay.php`: where students send the money.
+- `app/Models/Announcement.php`: who receives an announcement, and sending it.
+- `app/Models/Notice.php`: what a student is told in the portal, and the emails that can wait.
+- `app/Models/Inquiry.php`: a request or message and the conversation after it.
+- `app/Reports`: the reports and their files.
 - `app/Models/ExamAttempt.php`: starting, saving, handing in and marking one paper.
 - `public/js/exam.js`: the exam page in the browser. The server keeps the time and has the last word.
 - `app/Http/Controllers/LearningFileController.php`: the only way out for private files.
