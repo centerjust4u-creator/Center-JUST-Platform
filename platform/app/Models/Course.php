@@ -8,6 +8,9 @@ use App\Models\Concerns\Bilingual;
 use App\Models\Concerns\HasPosition;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\RecordsChanges;
+use App\Payments\Instapay;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -58,6 +61,33 @@ class Course extends Model
         return $this->status === CourseStatus::Published && $this->academicYear->is_active;
     }
 
+    /** Whether a student can pay for it on the website: it has a price, registration is open and we have said where to send the money. */
+    public function acceptsPayments(): bool
+    {
+        return $this->is_enrollment_open && $this->price_egp > 0 && $this->isPublic()
+            && ! $this->ends_on?->lt(Subscription::today()) && Instapay::isReady();
+    }
+
+    /** The last day of access for someone who joins on this day; empty when nobody has decided it. */
+    public function usualLastDay(CarbonInterface $from): ?CarbonInterface
+    {
+        // The days are counted from the start of the course, so that paying early costs nothing.
+        return $this->access_days
+            ? CarbonImmutable::parse(max($from->toDateString(), $this->starts_on?->toDateString()))->addDays($this->access_days - 1)
+            : ($this->ends_on?->gte($from) ? $this->ends_on->toImmutable() : null);
+    }
+
+    public function price(): ?string
+    {
+        return $this->price_egp === null ? null : self::pounds($this->price_egp);
+    }
+
+    /** 1,500 EGP, or 1,500.50 EGP when there are piastres. */
+    public static function pounds(string $amount): string
+    {
+        return __(':price EGP', ['price' => number_format((float) $amount, fmod((float) $amount, 1) ? 2 : 0)]);
+    }
+
     public function academicYear(): BelongsTo
     {
         return $this->belongsTo(AcademicYear::class);
@@ -94,6 +124,11 @@ class Course extends Model
     public function materials(): HasMany
     {
         return $this->hasMany(Material::class)->orderBy('position');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function enrollments(): HasMany

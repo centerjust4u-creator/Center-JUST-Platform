@@ -12,6 +12,7 @@
         ['learn.exams', 'check', __('Online Exams'), ['learn.exams', 'learn.exam']],
         ['learn.results', 'award', __('My Results'), ['learn.results', 'learn.attempt']],
         ['learn.progress', 'chart', __('My Progress'), ['learn.progress']],
+        ['learn.payments', 'wallet', __('My Payments'), ['learn.payments', 'learn.join']],
         ['account', 'user', __('My Account'), []],
         ['contact', 'chat', __('Help'), []],
     ] : [];

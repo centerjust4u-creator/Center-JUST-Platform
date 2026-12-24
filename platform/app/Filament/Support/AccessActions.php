@@ -118,7 +118,7 @@ class AccessActions
     }
 
     /** Keeps the window open and says why something was refused. */
-    private static function orExplain(Action $action, Closure $change): void
+    public static function orExplain(Action $action, Closure $change): void
     {
         try {
             $change();
@@ -130,9 +130,7 @@ class AccessActions
 
     private static function usualLastDay(?Course $course): ?string
     {
-        return $course?->access_days
-            ? Subscription::today()->addDays($course->access_days - 1)->toDateString()
-            : ($course?->ends_on?->toDateString() >= Subscription::today()->toDateString() ? $course?->ends_on?->toDateString() : null);
+        return $course?->usualLastDay(Subscription::today())?->toDateString();
     }
 
     private static function name(Student $student): string

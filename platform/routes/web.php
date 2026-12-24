@@ -5,6 +5,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LearningFileController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VideoUploadController;
 use App\Http\Controllers\WebsiteController;
 use Illuminate\Http\Request;
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/materials', 'materials')->name('learn.materials');
         Route::get('/progress', 'progress')->name('learn.progress');
     });
+    Route::controller(PaymentController::class)->group(function () {
+        Route::get('/learn/payments', 'index')->name('learn.payments');
+        Route::get('/learn/join/{course}', 'create')->name('learn.join');
+        Route::post('/learn/join/{course}', 'store')->middleware('throttle:10,1,payment')->name('learn.pay');
+    });
+    Route::get('/payments/{payment}/receipt', [LearningFileController::class, 'receipt'])->name('payment.receipt');
     Route::controller(ExamController::class)->prefix('learn')->group(function () {
         Route::get('/exams', 'index')->name('learn.exams');
         Route::get('/exams/{exam}', 'show')->name('learn.exam');

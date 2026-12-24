@@ -2,7 +2,7 @@
 @php
     $terms = array_filter([
         $course->instructors->map->text('name')->join(__(', ')),
-        $course->price_egp === null ? null : __(':price EGP', ['price' => number_format((float) $course->price_egp)]),
+        $course->price(),
         $course->starts_on ? __('Starts :date', ['date' => $course->starts_on->translatedFormat('j F Y')]) : null,
     ]);
 @endphp

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentStatus;
 use App\Models\Concerns\RecordsChanges;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,6 +29,19 @@ class Student extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** The newest payment of each course that is being checked, or was not accepted in the last two weeks. */
+    public function paymentNews(): Collection
+    {
+        return $this->payments()->with(['course', 'decisions'])->latest()->latest('id')->get()->unique('course_id')
+            ->filter(fn (Payment $payment) => $payment->status === PaymentStatus::Pending
+                || ($payment->status === PaymentStatus::Rejected && $payment->decision()?->created_at->gt(now()->subWeeks(2))))->values();
     }
 
     public function progress(): HasMany

@@ -1,10 +1,12 @@
 <x-portal :title="__('My Courses')">
+  <x-payment-news :payments="$payments"/>
   @if ($enrollments->isEmpty())
     <x-no-courses/>
   @else
     <div class="cards">
       @foreach ($enrollments as $enrollment)
         @php($course = $enrollment->course)
+        @php($renew = $course->acceptsPayments() && $enrollment->canBeRenewed())
         <article class="panel">
           <p class="tag">{{ $enrollment->state()->getLabel() }}</p>
           <h2>@if ($enrollment->isOpen())<a href="{{ route('learn.course', $course) }}">{{ $course->text('title') }}</a>@else{{ $course->text('title') }}@endif</h2>
@@ -21,6 +23,9 @@
           <x-progress-bar :enrollment="$enrollment"/>
           @if ($enrollment->isOpen())
             <a class="button dark" href="{{ route('learn.course', $course) }}">{{ __('Open the course') }}</a>
+            @if ($renew)<a class="text-link" href="{{ route('learn.join', $course) }}">{{ __('Get more time') }}</a>@endif
+          @elseif ($renew)
+            <a class="button dark" href="{{ route('learn.join', $course) }}">{{ __('Pay to open it again') }}</a>
           @elseif ($enrollment->state() !== \App\Enums\AccessState::Upcoming)
             <a class="button plain" href="{{ route('contact', ['course' => $course->slug]) }}">{{ __('Ask us to open it again') }}</a>
           @endif

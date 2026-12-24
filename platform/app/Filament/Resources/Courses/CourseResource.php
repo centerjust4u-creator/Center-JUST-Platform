@@ -95,7 +95,7 @@ class CourseResource extends Resource
             ]),
             Section::make(__('Price and dates'))->columns(2)->components([
                 TextInput::make('price_egp')->label(__('Price in Egyptian pounds'))->numeric()->minValue(0)->maxValue(1000000)->step('0.01')->suffix(__('EGP'))
-                    ->helperText(__('Leave it empty and the website says "On request".')),
+                    ->helperText(__('Students can pay for a course on the website once it has a price. Leave it empty and the website says "On request".')),
                 TextInput::make('access_days')->label(__('Days of access after joining'))->integer()->minValue(1)->maxValue(3650)
                     ->helperText(__('Leave it empty if you have not decided yet.')),
                 DatePicker::make('starts_on')->label(__('Start date')),
@@ -111,7 +111,7 @@ class CourseResource extends Resource
                     ]),
                 Section::make()->contained(false)->components([
                     Toggle::make('is_enrollment_open')->label(__('Registration is open'))->default(false)
-                        ->helperText(__('Students can ask for a place.')),
+                        ->helperText(__('Students can join: they pay the price, or ask for a place if there is no price yet.')),
                     Toggle::make('is_featured')->label(__('Show on the home page'))->default(false)
                         ->helperText(__('The home page shows the first three.')),
                 ]),

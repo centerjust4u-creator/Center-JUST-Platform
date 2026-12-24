@@ -43,14 +43,14 @@ class InquiryReceived extends Notification implements ShouldQueue
             'Message' => $inquiry->message,
         ]);
         foreach ($details as $label => $value) {
-            $mail->line(new HtmlString('<strong>'.$label.':</strong> <span dir="auto">'.$this->plain($value).'</span>'));
+            $mail->line(new HtmlString('<strong>'.$label.':</strong> <span dir="auto">'.self::plain($value).'</span>'));
         }
 
         return $mail->salutation(' ');
     }
 
     /** The visitor's words exactly as typed: every symbol is encoded, so none can become a link or formatting. */
-    private function plain(string $text): string
+    public static function plain(string $text): string
     {
         $encoded = preg_replace_callback('/[^\p{L}\p{M}\p{N}\s]/u', fn ($found) => '&#'.mb_ord($found[0]).';', $text);
 

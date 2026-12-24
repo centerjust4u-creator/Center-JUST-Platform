@@ -30,7 +30,14 @@ Question bank and exams (Phase 4), in English and Arabic:
 - Marking: automatic where possible; essays, and short answers that are not on the list, wait for a person. Every mark given is recorded.
 - Results and correct answers appear only when the exam's settings allow it. Analysis by exam, subject, chapter, topic, student and month.
 
-Not built yet: payments (5), announcements and reports (6).
+Joining and paying (Phase 5), in English and Arabic:
+- The owner writes the InstaPay account at `/admin`, under "Payment instructions". Until then, and for a course without a price, students ask for a place as before.
+- Students, at `/learn/join/...`: the price, where to send the money, the transaction number and the receipt. Their payments are at `/learn/payments`.
+- Financial staff, at `/admin/payments`: compare the receipt with the InstaPay account, then approve or refuse. An approval given by mistake can be taken back.
+- Only an approval opens the course. A paid renewal follows after the present last day.
+- One transaction number can be approved once; the database itself refuses a second time.
+
+Not built yet: announcements and reports (6).
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
@@ -56,7 +63,7 @@ What it needs, on any PHP hosting:
 - In `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and the `DB_` and `MAIL_` lines.
 - `php artisan migrate --seed --force`, now and after each update.
 - `php artisan filament:upgrade` after each update, where Composer runs with `--no-scripts`. It copies the styles and scripts of the administration pages into `public`.
-- `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files and photos. Include it in the backups. Nothing in it is public.
+- `UPLOADS_PATH` in `.env`: a folder outside the code for videos, study files, photos and payment receipts. Include it in the backups. Nothing in it is public.
 - PHP should accept uploads of 50 MB (`upload_max_filesize` and `post_max_size`) for study files. Videos are sent in 5 MB pieces, so they need no higher limit.
 - A cron job that runs `php artisan schedule:run` every minute, which sends the emails and hands in exams whose time is over.
 - `DB_PERSISTENT=true` on Hostinger, which refuses more than 20 new database connections per second. Without it, visitors get an error page when many come at once.
@@ -68,6 +75,8 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Filament`: the administration pages, one folder for each.
 - `app/Filament/Teach`: the instructors' dashboard. Their other pages are shared with the administration.
 - `app/Exams`: the Excel files of the question bank, and the results analysis.
+- `app/Models/Payment.php`: sending, approving, refusing and taking back one payment.
+- `app/Payments/Instapay.php`: where students send the money.
 - `app/Models/ExamAttempt.php`: starting, saving, handing in and marking one paper.
 - `public/js/exam.js`: the exam page in the browser. The server keeps the time and has the last word.
 - `app/Http/Controllers/LearningFileController.php`: the only way out for private files.

@@ -22,6 +22,7 @@ enum Permission: string
     case ManageAnnouncements = 'manage-announcements';
     case ManageSupport = 'manage-support';
     case ManageSettings = 'manage-settings';
+    case ManagePaymentInstructions = 'manage-payment-instructions';
     case ViewAuditLog = 'view-audit-log';
 
     /**
@@ -35,6 +36,7 @@ enum Permission: string
         return [
             self::ManageUsers, self::ManagePermissions, self::ViewStudents, self::ManageStudents, self::ManageInstructors,
             self::ManageAcademicStructure, self::ManageCourses, self::ManageSupport, self::ManageSettings, self::ViewAuditLog,
+            self::ManagePayments, self::ViewFinancialReports, self::ManagePaymentInstructions,
         ];
     }
 
@@ -59,11 +61,12 @@ enum Permission: string
             self::ManageExams => __('Create and publish exams'),
             self::GradeExams => __('Grade exam answers'),
             self::ViewResults => __('See exam results'),
-            self::ManagePayments => __('Review and approve payments'),
-            self::ViewFinancialReports => __('See financial reports'),
+            self::ManagePayments => __('Review and approve payments, which opens the course'),
+            self::ViewFinancialReports => __('See payments and the money received'),
             self::ManageAnnouncements => __('Publish announcements'),
             self::ManageSupport => __('Answer course requests and messages'),
             self::ManageSettings => __('Change the contact details'),
+            self::ManagePaymentInstructions => __('Change the account students send their payments to'),
             self::ViewAuditLog => __('See the activity record'),
         };
     }

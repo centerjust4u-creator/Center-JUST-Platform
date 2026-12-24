@@ -1,4 +1,5 @@
 <x-portal :title="__('Welcome, :name', ['name' => $student->user->name])" :intro="$student->academicYear->text('name')">
+  <x-payment-news :payments="$payments"/>
   @if ($enrollments->isEmpty())
     <x-no-courses/>
   @else

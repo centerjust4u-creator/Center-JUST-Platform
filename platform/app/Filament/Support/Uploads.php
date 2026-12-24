@@ -7,6 +7,14 @@ class Uploads
 {
     public const MATERIAL_KILOBYTES = 50 * 1024;
 
+    public const RECEIPT_KILOBYTES = 10 * 1024;
+
+    /** A photo or screenshot of a payment receipt. */
+    public static function receiptKilobytes(): int
+    {
+        return min(self::RECEIPT_KILOBYTES, self::materialKilobytes());
+    }
+
     /** Our own limit for study files, or the server's if that is lower. */
     public static function materialKilobytes(): int
     {

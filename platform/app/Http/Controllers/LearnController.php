@@ -34,6 +34,7 @@ class LearnController extends Controller
         return view('learn.dashboard', [
             'student' => $student,
             'enrollments' => $open,
+            'payments' => $student->paymentNews(),
             'exams' => Exam::published()->whereIn('course_id', $courses)->where(fn ($query) => $query->whereNull('closes_at')->orWhere('closes_at', '>', now()))
                 ->with(['course', 'attempts' => fn ($query) => $query->counted()->where('student_id', $student->id)])->orderBy('opens_at')->get()
                 ->filter(fn (Exam $exam) => $exam->attempts->count() < $exam->attempts_allowed || $exam->attempts->contains->isRunning())->take(5),
@@ -49,7 +50,9 @@ class LearnController extends Controller
 
     public function courses(Request $request): View
     {
-        return view('learn.courses', ['enrollments' => $this->enrollments($this->student($request))]);
+        $student = $this->student($request);
+
+        return view('learn.courses', ['enrollments' => $this->enrollments($student), 'payments' => $student->paymentNews()]);
     }
 
     public function course(Request $request, Course $course): View

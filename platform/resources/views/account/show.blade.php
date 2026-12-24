@@ -16,24 +16,33 @@
         @endisset
 
         @if ($user->student)
-          <section id="place">
-            <h2>{{ __('Ask for a place in a course') }}</h2>
-            <form method="post" action="{{ route('course-requests.store') }}#place">
-              @csrf
-              <x-field name="course_id" type="select" bag="place" :label="__('Course')" required><x-course-options :courses="$courses->where('is_enrollment_open', true)" :selected="$wantedId" :empty="__('Choose a course')"/></x-field>
-              <x-field name="study_mode" type="select" bag="place" :label="__('How would you like to study?')">
-                <option value="">{{ __('No preference') }}</option>
-                @foreach (\App\Enums\StudyMode::cases() as $mode)
-                  <option value="{{ $mode->value }}" @selected(old('study_mode') === $mode->value)>{{ $mode->label() }}</option>
-                @endforeach
-              </x-field>
-              <x-field name="message" type="textarea" bag="place" :label="__('Anything we should know? (optional)')" rows="3" maxlength="5000" wide/>
-              <div class="wide">
-                <p class="note">{{ __('This form is a request. Your place is confirmed only when we reply to you.') }}</p>
-                <button class="button dark" type="submit">{{ __('Send request') }}</button>
-              </div>
-            </form>
+          <section>
+            <h2>{{ __('Join a course') }}</h2>
+            <p>{{ __('Choose a course to see its details, its price and how to join.') }}</p>
+            <a class="button dark join-link" href="{{ route('courses') }}">{{ __('See all courses') }}</a>
           </section>
+
+          @if ($courses->isNotEmpty())
+            <section id="place">
+              <h2>{{ __('Ask for a place in a course') }}</h2>
+              <p class="note">{{ __('For courses whose price is not on the website yet.') }}</p>
+              <form method="post" action="{{ route('course-requests.store') }}#place">
+                @csrf
+                <x-field name="course_id" type="select" bag="place" :label="__('Course')" required><x-course-options :courses="$courses" :selected="$wantedId" :empty="__('Choose a course')"/></x-field>
+                <x-field name="study_mode" type="select" bag="place" :label="__('How would you like to study?')">
+                  <option value="">{{ __('No preference') }}</option>
+                  @foreach (\App\Enums\StudyMode::cases() as $mode)
+                    <option value="{{ $mode->value }}" @selected(old('study_mode') === $mode->value)>{{ $mode->label() }}</option>
+                  @endforeach
+                </x-field>
+                <x-field name="message" type="textarea" bag="place" :label="__('Anything we should know? (optional)')" rows="3" maxlength="5000" wide/>
+                <div class="wide">
+                  <p class="note">{{ __('This form is a request. Your place is confirmed only when we reply to you.') }}</p>
+                  <button class="button dark" type="submit">{{ __('Send request') }}</button>
+                </div>
+              </form>
+            </section>
+          @endif
 
           <section>
             <h2>{{ __('My requests') }}</h2>

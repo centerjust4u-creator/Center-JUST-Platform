@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Enums\AnswerReview;
 use App\Enums\CourseStatus;
 use App\Enums\Difficulty;
+use App\Enums\PaymentStatus;
 use App\Enums\Permission;
 use App\Enums\QuestionSelection;
 use App\Enums\QuestionType;
@@ -15,6 +16,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\ExamAttempt;
 use App\Models\ExamRule;
+use App\Models\Payment;
 use App\Models\Question;
 use App\Models\Student;
 use App\Models\Subscription;
@@ -66,12 +68,13 @@ class AuditText
             'VideoAsset' => __('Video'),
             'Enrollment' => __('Course access'),
             'Subscription' => __('Period of access'),
+            'Payment' => __('Payment'),
             'Question' => __('Question'),
             'Exam' => __('Exam'),
             'ExamRule' => __('Questions to draw'),
             'ExamAttempt' => __('Exam paper'),
             'Inquiry' => __('Request or message'),
-            'Setting' => __('Contact details'),
+            'Setting' => __('Contact and payment details'),
             'Role' => __('Role'),
         ];
     }
@@ -105,6 +108,7 @@ class AuditText
             'opens_at' => __('Opens on'), 'closes_at' => __('Closes on'), 'selection' => __('How are the questions chosen?'),
             'draw_for_each' => __('Draw new questions for each attempt'), 'shuffle_questions' => __('Mix the order of the questions'), 'shuffle_options' => __('Mix the order of the choices'),
             'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'),
+            'received_egp' => __('Money received'), 'approved_reference' => __('Approved transaction number'), 'subscription_id' => __('Period of access'),
             'value' => __('Value'), 'roles' => __('Roles'), 'instructor' => __('Instructor'),
             'permissions-added' => __('Permissions given'), 'permissions-removed' => __('Permissions taken away'),
         ];
@@ -155,7 +159,7 @@ class AuditText
             in_array($field, ['path', 'photo_path'], true) => __('A file'),
             $field === 'size_bytes' => Number::fileSize((int) $value, 1),
             $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
-            $field === 'status' => CourseStatus::tryFrom((string) $value)?->getLabel() ?? (string) $value,
+            $field === 'status' => (CourseStatus::tryFrom((string) $value) ?? PaymentStatus::tryFrom((string) $value))?->getLabel() ?? (string) $value,
             $field === 'type' => QuestionType::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'difficulty' => Difficulty::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'selection' => QuestionSelection::tryFrom((string) $value)?->getLabel() ?? (string) $value,
@@ -168,6 +172,7 @@ class AuditText
             $field === 'course_section_id' => self::nameOf('CourseSection', $value) ?? $value,
             $field === 'lecture_id' => self::nameOf('Lecture', $value) ?? $value,
             $field === 'video_asset_id' => self::nameOf('VideoAsset', $value) ?? $value,
+            $field === 'subscription_id' => self::nameOf('Subscription', $value) ?? $value,
             $field === 'subject_id' => self::nameOf('Subject', $value) ?? $value,
             in_array($field, ['user_id', 'handled_by', 'stopped_by'], true) => self::nameOf('User', $value) ?? $value,
             str_ends_with($field, '_at'), $field === 'available_from' => CarbonImmutable::parse($value, 'UTC')->timezone(config('app.display_timezone'))->translatedFormat('j F Y, g:i a'),
@@ -194,11 +199,17 @@ class AuditText
                 $record instanceof ExamAttempt => self::nameOf('Student', $record->student_id).' - '.self::nameOf('Exam', $record->exam_id),
                 $record instanceof VideoAsset => $record->title,
                 $record instanceof Enrollment => User::find(Student::find($record->student_id)?->user_id)?->name.' - '.Course::find($record->course_id)?->text('title'),
+                $record instanceof Payment => self::nameOf('Student', $record->student_id).' - '.self::nameOf('Course', $record->course_id),
                 $record instanceof Subscription => self::nameOf('Enrollment', $record->enrollment_id),
                 $type === 'Inquiry' => $record->name,
                 $type === 'Setting' => match ($record->key) {
                     'contact_email' => __('Email address'),
                     'whatsapp' => __('WhatsApp'),
+                    'instapay_name' => __('Account name'),
+                    'instapay_address' => __('InstaPay address'),
+                    'instapay_phone' => __('Mobile number for InstaPay'),
+                    'instapay_link' => __('InstaPay payment link'),
+                    'payment_note_en', 'payment_note_ar' => __('Payment instructions'),
                     default => $record->key,
                 },
                 default => $record->text('name'),

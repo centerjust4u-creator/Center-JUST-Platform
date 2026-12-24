@@ -15,7 +15,7 @@
         <dl class="facts">
           <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
           <dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) ?: __('On request') }}</dd>
-          <dt>{{ __('Price') }}</dt><dd>{{ $course->price_egp === null ? __('On request') : __(':price EGP', ['price' => number_format((float) $course->price_egp)]) }}</dd>
+          <dt>{{ __('Price') }}</dt><dd>{{ $course->price() ?? __('On request') }}</dd>
           <dt>{{ __('Start date') }}</dt><dd>{{ $course->starts_on?->translatedFormat('j F Y') ?? __('On request') }}</dd>
           @if ($course->ends_on)<dt>{{ __('End date') }}</dt><dd>{{ $course->ends_on->translatedFormat('j F Y') }}</dd>@endif
           @if ($course->access_days)<dt>{{ __('Access') }}</dt><dd>{{ __(':count days', ['count' => $course->access_days]) }}</dd>@endif
