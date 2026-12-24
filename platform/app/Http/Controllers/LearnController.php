@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Exam;
@@ -35,6 +36,8 @@ class LearnController extends Controller
             'student' => $student,
             'enrollments' => $open,
             'payments' => $student->paymentNews(),
+            'announcements' => Announcement::visibleTo($student)->where('sent_at', '>', now()->subDays(30))
+                ->with(['notices' => fn ($query) => $query->where('user_id', $student->user_id)])->latest('sent_at')->limit(3)->get(),
             'exams' => Exam::published()->whereIn('course_id', $courses)->where(fn ($query) => $query->whereNull('closes_at')->orWhere('closes_at', '>', now()))
                 ->with(['course', 'attempts' => fn ($query) => $query->counted()->where('student_id', $student->id)])->orderBy('opens_at')->get()
                 ->filter(fn (Exam $exam) => $exam->attempts->count() < $exam->attempts_allowed || $exam->attempts->contains->isRunning())->take(5),

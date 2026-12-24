@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AnswerReview;
 use App\Enums\AttemptState;
+use App\Enums\NoticeKind;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +29,7 @@ class ExamAttempt extends Model
     protected function casts(): array
     {
         return [
-            'started_at' => 'datetime', 'deadline_at' => 'datetime', 'submitted_at' => 'datetime', 'graded_at' => 'datetime', 'cancelled_at' => 'datetime',
+            'started_at' => 'datetime', 'deadline_at' => 'datetime', 'submitted_at' => 'datetime', 'graded_at' => 'datetime', 'cancelled_at' => 'datetime', 'result_announced_at' => 'datetime',
             'total_marks' => 'float', 'score' => 'float', 'percent' => 'float', 'passed' => 'boolean', 'ended_by_time' => 'boolean',
         ];
     }
@@ -153,6 +154,22 @@ class ExamAttempt extends Model
     public static function submitExpired(): void
     {
         self::running()->where('deadline_at', '<', now()->subSeconds(self::GRACE_SECONDS))->get()->each->submit();
+    }
+
+    /** Tells students that a result is out, once for each paper. Runs every minute, so it does not matter how the result came out. */
+    public static function announceResults(): void
+    {
+        self::released()->whereNull('result_announced_at')->with(['exam.course', 'student.user'])->limit(200)->get()->each(function (self $attempt) {
+            // Counted by the database, so that two runs at the same moment cannot both tell the student.
+            if (! self::whereKey($attempt->getKey())->whereNull('result_announced_at')->update(['result_announced_at' => now()])) {
+                return;
+            }
+            // Whoever handed in a paper that was marked at once has the result on the screen already.
+            $seen = $attempt->exam->release_automatically && ! $attempt->ended_by_time && $attempt->graded_at->diffInSeconds($attempt->submitted_at, true) < 5;
+            if (! $seen) {
+                Notice::tell($attempt->student->user, NoticeKind::ResultReleased, ['exam' => $attempt->exam, 'course' => $attempt->exam->course], route('learn.attempt', $attempt, false), email: true);
+            }
+        });
     }
 
     private function locked(\Closure $change): mixed

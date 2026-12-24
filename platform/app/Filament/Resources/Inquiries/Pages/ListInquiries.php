@@ -13,7 +13,7 @@ class ListInquiries extends ListRecords
 
     public function getTitle(): string
     {
-        return __('Requests and messages');
+        return InquiryResource::getNavigationLabel();
     }
 
     public function getTabs(): array

@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Enums\PaymentStatus;
 use App\Models\Payment;
+use App\Support\PlainText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -53,7 +54,7 @@ class PaymentDecided extends Notification implements ShouldQueue
             ->line($this->status === PaymentStatus::Rejected
                 ? __('We could not confirm your payment for ":course".', $course)
                 : __('We had confirmed your payment for ":course", but that was a mistake, so the access it opened is closed.', $course))
-            ->when($why, fn (MailMessage $mail) => $mail->line(new HtmlString('<strong dir="auto">'.InquiryReceived::plain($why).'</strong>')))
+            ->when($why, fn (MailMessage $mail) => $mail->line(new HtmlString('<strong dir="auto">'.PlainText::encode($why).'</strong>')))
             ->line($this->status === PaymentStatus::Rejected
                 ? __('You can correct it and send it again. If you think this is wrong, reply to this email.')
                 : __('Your progress is kept. If you think this is wrong, reply to this email.'))

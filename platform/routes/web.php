@@ -3,8 +3,10 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LearningFileController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VideoUploadController;
 use App\Http\Controllers\WebsiteController;
@@ -48,6 +50,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/lectures/{lecture}/complete', 'complete')->name('learn.complete');
         Route::get('/materials', 'materials')->name('learn.materials');
         Route::get('/progress', 'progress')->name('learn.progress');
+    });
+    Route::controller(NewsController::class)->prefix('learn')->group(function () {
+        Route::get('/announcements', 'announcements')->name('learn.announcements');
+        Route::get('/announcements/{announcement}', 'announcement')->name('learn.announcement');
+        Route::get('/notifications', 'notices')->name('learn.notifications');
+        Route::post('/notifications/read', 'readAll')->name('learn.notifications.read');
+        Route::get('/notifications/{notice}', 'open')->name('learn.notification');
+    });
+    Route::controller(HelpController::class)->prefix('learn/help')->group(function () {
+        Route::get('/', 'index')->name('learn.help');
+        Route::post('/', 'store')->middleware('throttle:10,1,help')->name('learn.help.store');
+        Route::get('/{inquiry}', 'show')->name('learn.help.show');
+        Route::post('/{inquiry}', 'reply')->middleware('throttle:10,1,help')->name('learn.help.reply');
     });
     Route::controller(PaymentController::class)->group(function () {
         Route::get('/learn/payments', 'index')->name('learn.payments');

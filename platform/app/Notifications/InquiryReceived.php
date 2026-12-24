@@ -2,7 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Models\Inquiry;
+use App\Support\PlainText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -14,7 +16,8 @@ class InquiryReceived extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public Inquiry $inquiry)
+    /** @param string|null $further what the student wrote after our answer */
+    public function __construct(public Inquiry $inquiry, private readonly ?string $further = null)
     {
         $this->locale('en');
     }
@@ -31,7 +34,7 @@ class InquiryReceived extends Notification implements ShouldQueue
         $mail = (new MailMessage)
             ->subject("{$inquiry->topic->label()} - {$inquiry->name}")
             ->replyTo($inquiry->email, $inquiry->name)
-            ->greeting($inquiry->topic->label());
+            ->greeting($this->further === null ? $inquiry->topic->label() : "{$inquiry->name} has written again");
 
         $details = array_filter([
             'Name' => $inquiry->name,
@@ -40,20 +43,12 @@ class InquiryReceived extends Notification implements ShouldQueue
             'Academic year' => $inquiry->academicYear?->name_en,
             'Course' => $inquiry->course?->title_en,
             'Study mode' => $inquiry->study_mode?->label(),
-            'Message' => $inquiry->message,
+            'Message' => $this->further ?? $inquiry->message,
         ]);
         foreach ($details as $label => $value) {
-            $mail->line(new HtmlString('<strong>'.$label.':</strong> <span dir="auto">'.self::plain($value).'</span>'));
+            $mail->line(new HtmlString('<strong>'.$label.':</strong> <span dir="auto">'.PlainText::encode($value).'</span>'));
         }
 
-        return $mail->salutation(' ');
-    }
-
-    /** The visitor's words exactly as typed: every symbol is encoded, so none can become a link or formatting. */
-    public static function plain(string $text): string
-    {
-        $encoded = preg_replace_callback('/[^\p{L}\p{M}\p{N}\s]/u', fn ($found) => '&#'.mb_ord($found[0]).';', $text);
-
-        return preg_replace('/\R/u', '<br>', $encoded);
+        return $mail->action('Open and answer', InquiryResource::getUrl('view', ['record' => $inquiry], panel: 'admin'))->salutation(' ');
     }
 }

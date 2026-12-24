@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InquiryTopic;
+use App\Enums\NoticeKind;
 use App\Enums\PaymentStatus;
 use App\Enums\RejectionReason;
 use App\Enums\StudyMode;
@@ -135,6 +136,11 @@ class Payment extends Model
         });
         $this->load('decisions.decider');
         $this->student->user->notify(new PaymentDecided($this));
+        Notice::tell($this->student->user, match ($to) {
+            PaymentStatus::Approved => NoticeKind::PaymentApproved,
+            PaymentStatus::Rejected => NoticeKind::PaymentRejected,
+            PaymentStatus::Reversed => NoticeKind::PaymentReversed,
+        }, ['course' => $this->course], route($to === PaymentStatus::Approved ? 'learn.courses' : 'learn.payments', absolute: false));
     }
 
     private function refuseSecondApproval(): never

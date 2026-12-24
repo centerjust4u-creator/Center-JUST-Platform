@@ -3,8 +3,10 @@
 namespace App\Exams;
 
 use App\Models\Chapter;
+use App\Models\Course;
 use App\Models\Exam;
 use App\Models\ExamAttempt;
+use App\Models\Instructor;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Topic;
@@ -41,6 +43,29 @@ class Analysis
         $query = $this->attempts->clone()->toBase()->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')->join('courses', 'courses.id', '=', 'exams.course_id');
 
         return $this->papers($query, 'courses.subject_id', fn (Collection $ids) => Subject::findMany($ids)->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')]));
+    }
+
+    /** @return Collection<int, array{name: string, papers: int, average: float, passed: float}> */
+    public function courses(): Collection
+    {
+        $query = $this->attempts->clone()->toBase()->join('exams', 'exams.id', '=', 'exam_attempts.exam_id');
+
+        return $this->papers($query, 'exams.course_id', fn (Collection $ids) => Course::findMany($ids)->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title')]));
+    }
+
+    /**
+     * A paper counts for every instructor of its course.
+     *
+     * @param  string|null  $only  one instructor, without the colleagues who share a course
+     * @return Collection<int, array{name: string, papers: int, average: float, passed: float}>
+     */
+    public function instructors(?string $only = null): Collection
+    {
+        $query = $this->attempts->clone()->toBase()->join('exams', 'exams.id', '=', 'exam_attempts.exam_id')
+            ->join('instructor_assignments', 'instructor_assignments.course_id', '=', 'exams.course_id')
+            ->when($only, fn ($query) => $query->where('instructor_assignments.instructor_id', $only));
+
+        return $this->papers($query, 'instructor_assignments.instructor_id', fn (Collection $ids) => Instructor::findMany($ids)->mapWithKeys(fn (Instructor $instructor) => [$instructor->id => $instructor->text('name')]));
     }
 
     /** @return Collection<int, array{name: string, papers: int, average: float, passed: float}> */

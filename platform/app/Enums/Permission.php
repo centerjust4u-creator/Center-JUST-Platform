@@ -27,7 +27,7 @@ enum Permission: string
 
     /**
      * Permissions that let someone into the administration pages. The ones for lectures, questions and exams are not here,
-     * because instructors have them too and use their own pages. The others wait for their pages in later phases.
+     * because instructors have them too and use their own pages.
      *
      * @return list<self>
      */
@@ -36,7 +36,7 @@ enum Permission: string
         return [
             self::ManageUsers, self::ManagePermissions, self::ViewStudents, self::ManageStudents, self::ManageInstructors,
             self::ManageAcademicStructure, self::ManageCourses, self::ManageSupport, self::ManageSettings, self::ViewAuditLog,
-            self::ManagePayments, self::ViewFinancialReports, self::ManagePaymentInstructions,
+            self::ManagePayments, self::ViewFinancialReports, self::ManagePaymentInstructions, self::ManageAnnouncements,
         ];
     }
 

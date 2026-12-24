@@ -1,5 +1,13 @@
 <x-portal :title="__('Welcome, :name', ['name' => $student->user->name])" :intro="$student->academicYear->text('name')">
   <x-payment-news :payments="$payments"/>
+  @if ($announcements->isNotEmpty())
+    <section class="panel">
+      <div class="section-head"><h2>{{ __('Announcements') }}</h2><a class="text-link" href="{{ route('learn.announcements') }}">{{ __('See all') }}</a></div>
+      <ul class="items">
+        @foreach ($announcements as $announcement)<x-announcement-row :announcement="$announcement"/>@endforeach
+      </ul>
+    </section>
+  @endif
   @if ($enrollments->isEmpty())
     <x-no-courses/>
   @else

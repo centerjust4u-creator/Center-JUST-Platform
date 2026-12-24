@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Inquiries\Pages;
 
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Support\AccessActions;
+use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewInquiry extends ViewRecord
@@ -23,12 +24,15 @@ class ViewInquiry extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            InquiryResource::answerAction(),
             AccessActions::giveRequested(),
             InquiryResource::whatsappAction(),
-            InquiryResource::emailAction(),
-            InquiryResource::noteAction(),
-            InquiryResource::answeredAction(),
-            InquiryResource::waitingAction(),
+            ActionGroup::make([
+                InquiryResource::emailAction(),
+                InquiryResource::noteAction(),
+                InquiryResource::answeredAction(),
+                InquiryResource::waitingAction(),
+            ])->label(__('More'))->color('gray')->button(),
         ];
     }
 }

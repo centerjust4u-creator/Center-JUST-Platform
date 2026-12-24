@@ -62,6 +62,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
         return $this->hasMany(Inquiry::class);
     }
 
+    /** What the learning portal tells this person. */
+    public function notices(): HasMany
+    {
+        return $this->hasMany(Notice::class);
+    }
+
     public function isStaff(): bool
     {
         return $this->roles->contains(fn ($role) => $role->name !== Role::Student->value);
