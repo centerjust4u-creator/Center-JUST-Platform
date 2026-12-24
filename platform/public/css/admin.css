@@ -79,3 +79,8 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 .cj-bar progress::-webkit-progress-value{background:#10365c}
 .cj-bar progress::-moz-progress-bar{background:#10365c}
 .cj-empty{padding:28px;text-align:center;color:#4d5d72;background:#fff;border:1px solid #e2ddcf;border-radius:10px}
+
+/* Checking a payment. */
+.cj-receipt{display:grid;gap:10px;justify-items:start}
+.cj-receipt img{max-width:100%;max-height:520px;border:1px solid #e2ddcf;border-radius:10px}
+.cj-receipt-link{font-weight:600;color:#10365c;text-decoration:underline;text-underline-offset:4px}

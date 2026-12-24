@@ -29,7 +29,7 @@ class Enrollment extends Model
             // The student's row is locked so that two clicks cannot open the course twice.
             Student::whereKey($student->getKey())->lockForUpdate()->first();
             $enrollment = self::firstOrCreate(['student_id' => $student->getKey(), 'course_id' => $course->getKey()]);
-            if (in_array($enrollment->load('subscriptions')->state(), [AccessState::Active, AccessState::Upcoming], true)) {
+            if ($enrollment->load('subscriptions')->isRunning()) {
                 throw ValidationException::withMessages(['course_id' => __('This student already has this course. Use "Extend" to give more time.')]);
             }
             $enrollment->addPeriod($from, $until, $by);
@@ -39,6 +39,28 @@ class Enrollment extends Model
         $student->user->notify(new CourseAccessGiven($enrollment));
 
         return $enrollment;
+    }
+
+    /**
+     * Opens a paid course from today, or adds the new period after the present one.
+     * Gives nothing back when the student already has the course that long.
+     */
+    public static function grant(Student $student, Course $course, ?CarbonInterface $until, User $by): ?Subscription
+    {
+        return DB::transaction(function () use ($student, $course, $until, $by) {
+            Student::whereKey($student->getKey())->lockForUpdate()->first();
+            $enrollment = self::firstOrCreate(['student_id' => $student->getKey(), 'course_id' => $course->getKey()])->load('subscriptions');
+            $lastDay = $enrollment->isRunning() ? $enrollment->lastDay() : null;
+            if ($enrollment->isRunning() && ($lastDay === null || $until?->toDateString() === $lastDay->toDateString())) {
+                return null;
+            }
+            $from = $lastDay?->addDay() ?? Subscription::today();
+            if ($until?->lt($from)) {
+                throw ValidationException::withMessages(['ends_on' => __('Choose a later date than the present last day.')]);
+            }
+
+            return $enrollment->addPeriod($from, $until, $by);
+        });
     }
 
     /** Adds a period after the present one, or from today if it has ended. */
@@ -64,12 +86,14 @@ class Enrollment extends Model
         $this->load('subscriptions');
     }
 
-    private function addPeriod(CarbonInterface $from, ?CarbonInterface $until, User $by): void
+    private function addPeriod(CarbonInterface $from, ?CarbonInterface $until, User $by): Subscription
     {
-        $this->subscriptions()->create([
+        $period = $this->subscriptions()->create([
             'starts_on' => $from->toDateString(), 'ends_on' => $until?->toDateString(), 'given_by' => $by->getKey(),
         ]);
         $this->load('subscriptions');
+
+        return $period;
     }
 
     public function scopeActive(Builder $query): void
@@ -108,6 +132,18 @@ class Enrollment extends Model
     public function isOpen(): bool
     {
         return $this->state() === AccessState::Active;
+    }
+
+    /** Open now, or about to open. */
+    public function isRunning(): bool
+    {
+        return in_array($this->state(), [AccessState::Active, AccessState::Upcoming], true);
+    }
+
+    /** Whether paying would give the student anything: the course is not open, or more days can follow the present ones. */
+    public function canBeRenewed(): bool
+    {
+        return ! $this->isRunning() || ($this->lastDay() !== null && $this->course->access_days !== null);
     }
 
     public function state(): AccessState

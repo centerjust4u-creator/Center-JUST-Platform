@@ -9,6 +9,7 @@ use Filament\Support\Contracts\HasLabel;
 enum AdminMenu implements HasLabel
 {
     case Students;
+    case Payments;
     case Teaching;
     case Exams;
     case Control;
@@ -29,6 +30,7 @@ enum AdminMenu implements HasLabel
     {
         return match ($this) {
             self::Students => __('Students and requests'),
+            self::Payments => __('Payments'),
             self::Teaching => __('Teaching'),
             self::Exams => __('Questions and exams'),
             self::Control => __('Administration'),

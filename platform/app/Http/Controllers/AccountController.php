@@ -14,15 +14,24 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request): View|RedirectResponse
     {
         $user = $request->user()->load(['student.academicYear', 'roles']);
+        $courses = Course::published()->with('academicYear')->get();
+        $wanted = $request->query('course', $request->session()->get('wanted_course'));
+
+        if ($user->student && $courses->firstWhere('slug', $wanted)?->acceptsPayments()) {
+            $request->session()->forget('wanted_course');
+
+            return redirect()->route('learn.join', $wanted);
+        }
 
         return view('account.show', [
             'user' => $user,
             'years' => AcademicYear::active()->get(),
-            'courses' => Course::published()->with('academicYear')->get(),
-            'wanted' => $request->query('course', $request->session()->get('wanted_course')),
+            // The others have a price and are paid for on their own page.
+            'courses' => $courses->where('is_enrollment_open', true)->reject->acceptsPayments(),
+            'wanted' => $wanted,
             'requests' => $user->inquiries()->where('topic', InquiryTopic::PlaceRequest)->with('course')->latest()->get(),
         ]);
     }

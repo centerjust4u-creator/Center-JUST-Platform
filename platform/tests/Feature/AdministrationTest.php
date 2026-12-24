@@ -139,7 +139,7 @@ class AdministrationTest extends TestCase
             Role::AcademicAdministrator->value => $teaching,
             Role::SupportStaff->value => ['dashboard', 'requests', 'request', 'students', 'student', 'course access', 'one access'],
             Role::Instructor->value => [],
-            Role::FinancialStaff->value => [],
+            Role::FinancialStaff->value => ['dashboard'],
         ];
         foreach ($allowed as $role => $names) {
             $this->flushSession()->actingAs($this->staff(Role::from($role)));

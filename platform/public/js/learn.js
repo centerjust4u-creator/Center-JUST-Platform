@@ -32,3 +32,24 @@
   video.addEventListener("ended", save);
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 })();
+
+/* Paying for a course: copy buttons, and one press of the send button is enough. */
+(() => {
+  if (navigator.clipboard) {
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      const label = button.innerHTML;
+      button.hidden = false;
+      button.addEventListener("click", () => navigator.clipboard.writeText(button.dataset.copy).then(() => {
+        button.textContent = button.dataset.done;
+        setTimeout(() => { button.innerHTML = label; }, 2000);
+      }).catch(() => {}));
+    });
+  }
+  const form = document.querySelector("form[data-busy]");
+  if (!form) return;
+  const send = form.querySelector("[type=submit]");
+  const label = send.textContent;
+  form.addEventListener("submit", () => { send.disabled = true; send.textContent = form.dataset.busy; });
+  // The browser may show this page again, exactly as it was left, when the student goes back.
+  window.addEventListener("pageshow", () => { send.disabled = false; send.textContent = label; });
+})();

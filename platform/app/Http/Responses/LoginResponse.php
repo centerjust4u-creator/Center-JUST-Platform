@@ -10,6 +10,9 @@ class LoginResponse implements Contract
 {
     public function toResponse($request): RedirectResponse
     {
-        return redirect()->intended($request->user()->homeUrl());
+        // A student who chose a course before signing in goes on with that course.
+        $home = $request->session()->has('wanted_course') && $request->user()->student ? route('account') : $request->user()->homeUrl();
+
+        return redirect()->intended($home);
     }
 }

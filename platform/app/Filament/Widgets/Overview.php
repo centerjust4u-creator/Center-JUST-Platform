@@ -4,16 +4,20 @@ namespace App\Filament\Widgets;
 
 use App\Enums\AttemptState;
 use App\Enums\CourseStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\Permission;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\ExamResults\ExamResultResource;
 use App\Filament\Resources\Inquiries\InquiryResource;
 use App\Filament\Resources\Instructors\InstructorResource;
+use App\Filament\Resources\Payments\PaymentResource;
 use App\Filament\Resources\Students\StudentResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Inquiry;
 use App\Models\Instructor;
+use App\Models\Payment;
 use App\Models\Student;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -36,6 +40,20 @@ class Overview extends StatsOverviewWidget
             $stats[] = Stat::make(__('Requests waiting'), $waiting)
                 ->description($waiting ? __('Open them and reply') : __('Everything is answered'))
                 ->icon(Heroicon::OutlinedInbox)->color($waiting ? 'warning' : 'success')->url(InquiryResource::getUrl());
+        }
+        if (PaymentResource::canViewAny()) {
+            $waiting = Payment::pending()->count();
+            $stats[] = Stat::make(__('Payments to check'), $waiting)
+                ->description($waiting ? __('Open them and decide') : __('Everything is checked'))
+                ->icon(Heroicon::OutlinedBanknotes)->color($waiting ? 'warning' : 'success')->url(PaymentResource::getUrl());
+        }
+        if (auth()->user()->can(Permission::ViewFinancialReports)) {
+            $month = now(config('app.display_timezone'))->startOfMonth();
+            $approved = Payment::where('status', PaymentStatus::Approved)
+                ->whereHas('decisions', fn ($query) => $query->where('decision', PaymentStatus::Approved)->where('created_at', '>=', $month->clone()->utc()));
+            $stats[] = Stat::make(__('Money received this month'), Course::pounds((string) $approved->sum('received_egp')))
+                ->description(__(':count approved payments', ['count' => $approved->count()]))
+                ->icon(Heroicon::OutlinedCheckBadge)->url(PaymentResource::getUrl('index', ['tab' => 'approved']));
         }
         if (StudentResource::canViewAny()) {
             $stats[] = Stat::make(__('Students'), Student::count())

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Instructor;
 use App\Models\Lecture;
 use App\Models\Material;
+use App\Models\Payment;
+use App\Models\PaymentProof;
 use App\Models\VideoAsset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -53,6 +55,19 @@ class LearningFileController extends Controller
 
         return $this->file($material->path, Material::TYPES[$material->type()])
             ->setContentDisposition('attachment', $material->file_name, 'file.'.$material->type());
+    }
+
+    /** A payment receipt, for the student who sent it and for financial staff. */
+    public function receipt(Payment $payment): Response
+    {
+        Gate::authorize('view', $payment);
+        $proof = $payment->proof ?? abort(404);
+
+        $response = $this->file($proof->path, PaymentProof::TYPES[$proof->type()])
+            ->setContentDisposition('inline', $proof->file_name, 'receipt.'.$proof->type());
+        $response->headers->set('Content-Security-Policy', "frame-ancestors 'none'");
+
+        return $response;
     }
 
     public function photo(Instructor $instructor): Response

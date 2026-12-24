@@ -126,7 +126,7 @@ class StudentResource extends Resource
 
     public static function getRelations(): array
     {
-        return [RelationManagers\EnrollmentsRelationManager::class, RelationManagers\RequestsRelationManager::class];
+        return [RelationManagers\EnrollmentsRelationManager::class, RelationManagers\PaymentsRelationManager::class, RelationManagers\RequestsRelationManager::class];
     }
 
     public static function getPages(): array
