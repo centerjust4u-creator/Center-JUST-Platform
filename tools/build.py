@@ -64,7 +64,7 @@ COURSES = [
     ("ai-law", "2", "AI &amp; Law", "الذكاء الاصطناعي والقانون", "Law and emerging technologies.", "القانون والتقنيات الحديثة."),
     ("legal-training", "4", "Legal Training", "التدريب القانوني", "Practical legal skills.", "المهارات القانونية العملية."),
 ]
-FEATURED = ["anglo-american-law", "international-law", "legal-training"]
+DETAILS = {     "political-studies": ("Dr. Farag", "Thursday", "د. فراج", "الخميس"),     "anglo-american-law": ("Dr. Kamel", "Friday", "د. كامل", "الجمعة"),     "international-organizations": ("Dr. Samir", "Monday", "د. سمير", "الاثنين"),     "international-law": ("Dr. Hany", "Tuesday", "د. هاني", "الثلاثاء"),     "economic-legislation": ("Dr. Farag", "Wednesday", "د. فراج", "الأربعاء"),     "money-banking": ("Dr. Ayman", "Saturday", "د. أيمن", "السبت"),     "ai-law": ("Dr. Samy", "Sunday", "د. سامي", "الأحد"),     "legal-training": ("Dr. Farag", "Monday", "د. فراج", "الاثنين"), }; FEATURED = ["anglo-american-law", "international-law", "legal-training"]
 
 
 def nav_links(current=""):
@@ -167,12 +167,12 @@ def closing(en, ar, sub_en, sub_ar, button_en="Register Now", button_ar="سجل 
 
 
 def course_card(c, level="h3"):
-    cid, y, en, ar, d_en, d_ar = c
+    cid, y, en, ar, d_en, d_ar = c; inst, day, inst_ar, day_ar = DETAILS[cid]; terms_en = f"{inst} · 200 EGP per course · Every {day}, 2 hours · Online · Already started — join now"; terms_ar = f"{inst_ar} · 200 جنيه للمقرر · كل {day_ar}، ساعتان · أونلاين · بدأ بالفعل — انضم الآن"
     return f"""          <article data-year="{y}">
             {T("p", YEAR[y][1], YEAR[y][2], 'class="tag"')}
             {T(level, en, ar)}
             {T("p", d_en, d_ar)}
-            {T("p", "Instructor, price and dates on request.", "المحاضر والسعر والمواعيد عند الاستفسار.", 'class="terms"')}
+            {T("p", terms_en, terms_ar, 'class="terms"')}
             <div class="card-links">
               {T("a", "Register", "سجل", f'class="button dark" href="register.html?course={cid}"')}
               {T("a", "Ask a question", "اسأل", f'class="text-link" href="contact.html?course={cid}"')}
