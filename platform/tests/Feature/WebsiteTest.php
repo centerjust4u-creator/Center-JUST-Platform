@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CourseStatus;
+use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Instructor;
@@ -55,7 +56,27 @@ class WebsiteTest extends TestCase
     public function test_courses_can_be_filtered_by_year(): void
     {
         $this->get('/courses?year=first-year')->assertSee('Anglo-American Law')->assertDontSee('Legal Training');
-        $this->get('/courses?year=third-year')->assertSee('Third Year subjects')->assertDontSee('Legal Training');
+        $this->get('/courses?year=third-year')->assertSeeInOrder(['Third Year', 'First Term', 'Second Term'])->assertDontSee('Legal Training');
+    }
+
+    public function test_courses_are_divided_by_term_once_they_have_one(): void
+    {
+        // The starting courses are all in the first term; the second is still empty.
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Studies', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
+
+        Course::query()->update(['term' => null]);
+        $this->get('/courses?year=first-year')->assertDontSee('First Term')->assertDontSee('Term not announced yet');
+
+        Course::firstWhere('slug', 'anglo-american-law')->update(['term' => Term::Second]);
+        Course::firstWhere('slug', 'international-organizations')->update(['term' => Term::First]);
+        foreach (['/courses?year=first-year', '/programs', '/'] as $page) {
+            $this->get($page)->assertSeeInOrder(['First Term', 'International Organizations', 'Second Term', 'Anglo-American Law', 'Term not announced yet', 'Political Studies']);
+        }
+        $this->get('/courses?year=first-year&term=second')->assertSee('Anglo-American Law')->assertDontSee('International Organizations')->assertDontSee('Political Studies');
+        $this->get('/courses?year=first-year&term=nonsense')->assertOk()->assertSee('Political Studies');
+        $this->get('/courses?term[]=first')->assertOk();
+        $this->get('/courses/anglo-american-law')->assertSee('First Year · Second Term');
+        $this->get('/courses?lang=ar')->assertSee('الفصل الدراسي الأول');
     }
 
     public function test_unknown_price_is_never_shown_as_zero(): void

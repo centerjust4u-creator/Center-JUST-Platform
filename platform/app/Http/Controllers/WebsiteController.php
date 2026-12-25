@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Instructor;
@@ -33,10 +34,14 @@ class WebsiteController extends Controller
         $chosen = $years->firstWhere('slug', $request->query('year'));
         $shown = $chosen ? $years->where('id', $chosen->id) : $years;
 
+        $term = is_string($request->query('term')) ? Term::tryFrom($request->query('term')) : null;
+
         return view('pages.courses', [
             'years' => $years,
             'chosen' => $chosen,
             'shown' => $shown,
+            'term' => $term,
+            'hasTerms' => $term || Course::published()->whereNotNull('term')->exists(),
             'courses' => Course::published()->whereIn('academic_year_id', $shown->modelKeys())
                 ->with(self::CARD)->get()->groupBy('academic_year_id'),
         ]);

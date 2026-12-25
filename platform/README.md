@@ -13,7 +13,7 @@ Foundation (Phase 1):
 
 Administration pages at `/admin` (Phase 2), in English and Arabic:
 - Dashboard, course requests and messages, students.
-- Academic years, subjects with chapters and topics, courses, instructors.
+- Academic years, subjects with chapters and topics, courses (each in the first or second term), instructors.
 - Staff, roles and permissions, contact details, and the record of who changed what.
 - Each role sees only its own pages. New staff and students choose their own password from an email.
 

@@ -29,7 +29,7 @@ class CoursesRelationManager extends RelationManager
             ->modifyQueryUsing(fn ($query) => $query->with(['academicYear', 'instructors']))
             ->columns([
                 Fields::nameColumn(__('Course'), 'title'),
-                TextColumn::make('year')->label(__('Academic year'))->state(fn (Course $record) => $record->academicYear->text('name')),
+                TextColumn::make('year')->label(__('Academic year'))->state(fn (Course $record) => $record->yearAndTerm()),
                 TextColumn::make('teachers')->label(__('Instructors'))->placeholder(__('Not chosen yet'))->wrap()
                     ->state(fn (Course $record) => $record->instructors->map->text('name')->all()),
                 TextColumn::make('status')->label(__('Publication'))->badge(),
