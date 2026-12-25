@@ -38,7 +38,7 @@ class AccessActions
                     ->getOptionLabelUsing(fn ($value) => ($found = Student::with('user')->find($value)) ? self::name($found) : null)
                     ->placeholder(__('Type a name, an email address or a phone number')),
                 Select::make('course_id')->label(__('Course'))->required()->searchable()->live()
-                    ->options(fn () => Course::where('status', '!=', 'draft')->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title')]))
+                    ->options(fn () => Course::with('academicYear')->where('status', '!=', 'draft')->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->titleAndYear()]))
                     ->helperText(__('A draft course is not listed. Publish it first.'))
                     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('ends_on', self::usualLastDay(Course::find($state)))),
                 self::days(),

@@ -129,7 +129,7 @@ class PaymentResource extends Resource
             ->columns(self::columns())
             ->filters([
                 SelectFilter::make('course_id')->label(__('Course'))
-                    ->options(fn () => Course::orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title')])),
+                    ->options(fn () => Course::with('academicYear')->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->titleAndYear()])),
             ])
             ->recordActions([ViewAction::make()->label(__('Open'))])
             ->emptyStateIcon(Heroicon::OutlinedBanknotes)

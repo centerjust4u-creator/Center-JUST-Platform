@@ -79,8 +79,8 @@ class InstructorResource extends Resource
             ]),
             Section::make(__('Courses and sign-in'))->columns(2)->components([
                 Select::make('courses')->label(__('Courses'))->multiple()->preload()
-                    ->relationship('courses', 'title_en', fn ($query) => $query->orderBy('position'))
-                    ->getOptionLabelFromRecordUsing(fn (Course $record) => $record->text('title')),
+                    ->relationship('courses', 'title_en', fn ($query) => $query->with('academicYear')->orderBy('position'))
+                    ->getOptionLabelFromRecordUsing(fn (Course $record) => $record->titleAndYear()),
                 Select::make('user_id')->label(__('Sign-in account'))->placeholder(__('No sign-in yet'))->searchable()
                     ->options(fn (?Instructor $record) => User::role(Role::Instructor)
                         ->where(fn ($query) => $query->doesntHave('instructor')->orWhere('id', $record?->user_id))

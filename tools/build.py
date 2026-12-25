@@ -58,11 +58,33 @@ COURSES = [
     ("political-studies", "1", "Political Systems", "النظم السياسية", "Political systems and ideas.", "النظم والأفكار السياسية."),
     ("anglo-american-law", "1", "Anglo-American Law", "القانون الأنجلو أمريكي", "Legal systems and principles.", "النظم والمبادئ القانونية."),
     ("international-organizations", "1", "International Organizations", "المنظمات الدولية", "International institutions.", "المؤسسات الدولية."),
+    ("economics", "1", "Economics", "الاقتصاد", "", ""),
+    ("criminology", "1", "Criminology", "علم الإجرام", "", ""),
+    ("legal-research", "1", "Legal Research", "البحث القانوني", "", ""),
     ("international-law", "2", "International Law", "القانون الدولي", "Public international law.", "القانون الدولي العام."),
     ("economic-legislation", "2", "Economic Legislation", "التشريعات الاقتصادية", "Economic legal frameworks.", "الأطر القانونية الاقتصادية."),
     ("money-banking", "2", "Money &amp; Banking", "النقود والبنوك", "Financial and banking studies.", "الدراسات المالية والمصرفية."),
     ("ai-law", "2", "AI &amp; Law", "الذكاء الاصطناعي والقانون", "Law and emerging technologies.", "القانون والتقنيات الحديثة."),
+    ("contract-law", "2", "Contract Law", "قانون العقود", "", ""),
+    ("international-law-part-2", "2", "International Law (Part 2)", "القانون الدولي (الجزء الثاني)", "", ""),
+    ("legal-training-second-year", "2", "Legal Training", "التدريب القانوني", "", ""),
+    ("arbitration", "3", "Arbitration", "التحكيم", "", ""),
+    ("administrative-judiciary", "3", "Administrative Judiciary", "القضاء الإداري", "", ""),
+    ("business-law", "3", "Business Law", "قانون الأعمال", "", ""),
+    ("public-finance", "3", "Public Finance", "المالية العامة", "", ""),
     ("legal-training", "4", "Legal Training", "التدريب القانوني", "Practical legal skills.", "المهارات القانونية العملية."),
+    ("conflict-of-laws", "4", "Conflict of Laws", "تنازع القوانين", "", ""),
+    ("administrative-contracts", "4", "Administrative Contracts", "العقود الإدارية", "", ""),
+    ("intellectual-property-rights", "4", "Intellectual Property Rights (IPR)", "حقوق الملكية الفكرية", "", ""),
+    ("maritime-law", "4", "Maritime Law", "القانون البحري", "", ""),
+    ("commercial-contracts", "4", "Commercial Contracts", "العقود التجارية", "", ""),
+]
+# Second-term courses, all taught by Dr. Farag. Price and day are not known yet, so they have no entry in DETAILS.
+SECOND_TERM = [
+    "economics", "criminology", "legal-research",
+    "contract-law", "international-law-part-2", "legal-training-second-year",
+    "arbitration", "administrative-judiciary", "business-law", "public-finance",
+    "conflict-of-laws", "administrative-contracts", "intellectual-property-rights", "maritime-law", "commercial-contracts",
 ]
 DETAILS = {     "political-studies": ("Dr. Farag", "Thursday", "د. فراج", "الخميس"),     "anglo-american-law": ("Dr. Kamel", "Friday", "د. كامل", "الجمعة"),     "international-organizations": ("Dr. Samir", "Monday", "د. سمير", "الاثنين"),     "international-law": ("Dr. Hany", "Tuesday", "د. هاني", "الثلاثاء"),     "economic-legislation": ("Dr. Farag", "Wednesday", "د. فراج", "الأربعاء"),     "money-banking": ("Dr. Ayman", "Saturday", "د. أيمن", "السبت"),     "ai-law": ("Dr. Samy", "Sunday", "د. سامي", "الأحد"),     "legal-training": ("Dr. Farag", "Monday", "د. فراج", "الاثنين"), }; FEATURED = ["anglo-american-law", "international-law", "legal-training"]
 
@@ -167,26 +189,20 @@ def closing(en, ar, sub_en, sub_ar, button_en="Register Now", button_ar="سجل 
 
 
 def course_card(c, level="h3"):
-    cid, y, en, ar, d_en, d_ar = c; inst, day, inst_ar, day_ar = DETAILS[cid]; terms_en = f"{inst} · 200 EGP per course · Every {day}, 2 hours · Online · Already started — join now"; terms_ar = f"{inst_ar} · 200 جنيه للمقرر · كل {day_ar}، ساعتان · أونلاين · بدأ بالفعل — انضم الآن"
+    cid, y, en, ar, d_en, d_ar = c
+    tag_en, tag_ar, terms = YEAR[y][1], YEAR[y][2], T("p", "Dr. Farag", "د. فراج", 'class="terms"')
+    if cid in DETAILS:
+        inst, day, inst_ar, day_ar = DETAILS[cid]
+        terms = T("p", f"{inst} · 200 EGP per course · Every {day}, 2 hours · Online · Already started — join now", f"{inst_ar} · 200 جنيه للمقرر · كل {day_ar}، ساعتان · أونلاين · بدأ بالفعل — انضم الآن", 'class="terms"')
+    if cid in SECOND_TERM:
+        tag_en, tag_ar = f"{tag_en} · Second Term", f"{tag_ar} · الفصل الدراسي الثاني"
     return f"""          <article data-year="{y}">
-            {T("p", YEAR[y][1], YEAR[y][2], 'class="tag"')}
+            {T("p", tag_en, tag_ar, 'class="tag"')}
             {T(level, en, ar)}
-            {T("p", terms_en, terms_ar, 'class="terms"')}
+            {terms}
             <div class="card-links">
               {T("a", "Register", "سجل", f'class="button dark" href="register.html?course={cid}"')}
               {T("a", "Ask a question", "اسأل", f'class="text-link" href="contact.html?course={cid}"')}
-            </div>
-          </article>
-"""
-
-
-def third_year_card():
-    return f"""          <article data-year="3">
-            {T("p", *YEAR["3"][1:3], 'class="tag"')}
-            {T("h2", "Third Year subjects", "مواد الفرقة الثالثة")}
-            {T("p", "Contact us for the current list of Third Year courses.", "تواصل معنا لمعرفة كورسات الفرقة الثالثة الحالية.")}
-            <div class="card-links">
-              {T("a", "Ask about Third Year", "اسأل عن الفرقة الثالثة", 'class="button dark" href="contact.html?year=3"')}
             </div>
           </article>
 """
@@ -375,7 +391,7 @@ page("programs.html", "Academic Programs", "البرامج الدراسية", "L
 
 # ---------------------------------------------------------------- Courses
 filters = "".join(f'\n          <button type="button" data-filter="{y[0]}" aria-pressed="false" data-ar="{y[2]}">{y[1]}</button>' for y in YEARS)
-cards = "".join(course_card(c, "h2") for c in COURSES if c[1] < "3") + third_year_card() + "".join(course_card(c, "h2") for c in COURSES if c[1] > "3")
+cards = "".join(course_card(c, "h2") for c in COURSES)
 page("courses.html", "Courses", "الكورسات", "Law subjects by academic year at CENTER JUST.",
      banner("library", "Courses", "الكورسات", "Choose your year to see its subjects.", "اختر فرقتك لعرض موادها.") + f"""
     <section class="band">

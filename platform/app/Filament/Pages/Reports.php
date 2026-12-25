@@ -81,7 +81,7 @@ class Reports extends Page
                 Select::make('subject')->label(__('Subject'))->searchable()->visible($uses('subject'))
                     ->options(fn () => Subject::whereIn('id', self::courses()->select('subject_id'))->orderBy('name_en')->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])),
                 Select::make('course')->label(__('Course'))->searchable()->visible($uses('course'))
-                    ->options(fn () => self::courses()->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title')])),
+                    ->options(fn () => self::courses()->with('academicYear')->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->titleAndYear()])),
                 Select::make('instructor')->label(__('Instructor'))->searchable()->visible(fn (Get $get) => ! AdminMenu::isTeaching() && $uses('instructor')($get))
                     ->options(fn () => Instructor::orderBy('position')->get()->mapWithKeys(fn (Instructor $instructor) => [$instructor->id => $instructor->text('name')])),
                 Select::make('access')->label(__('Access'))->options(AccessState::class)->visible($uses('access')),

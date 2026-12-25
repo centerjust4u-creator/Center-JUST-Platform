@@ -43,7 +43,7 @@ class Fields
     public static function courseChoices(): array
     {
         return self::courses()->with('academicYear')->orderBy('position')->get()
-            ->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title').' ('.$course->yearAndTerm().')'])->all();
+            ->mapWithKeys(fn (Course $course) => [$course->id => $course->titleAndYear()])->all();
     }
 
     /** @return Builder<Course> */

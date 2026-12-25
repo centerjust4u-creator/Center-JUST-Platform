@@ -62,8 +62,12 @@ class WebsiteTest extends TestCase
 
     public function test_courses_are_divided_by_term_once_they_have_one(): void
     {
-        // The starting courses are all in the first term; the second is still empty.
-        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Systems', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
+        // Every year has courses in the second term; the first term of the third year is still empty.
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['First Term', 'Political Systems', 'Second Term', 'Economics', 'Criminology', 'Legal Research'])
+            ->assertDontSee('The courses of this term will be listed here.')->assertDontSee('Term not announced yet');
+        $this->get('/courses?year=second-year')->assertSeeInOrder(['AI &amp; Law', 'Second Term', 'Contract Law', 'International Law (Part 2)', 'Legal Training'], false);
+        $this->get('/courses?year=third-year')->assertSeeInOrder(['The courses of this term will be listed here.', 'Arbitration', 'Administrative Judiciary', 'Business Law', 'Public Finance']);
+        $this->get('/courses?year=fourth-year')->assertSeeInOrder(['Legal Training', 'Second Term', 'Conflict of Laws', 'Administrative Contracts', 'Intellectual Property Rights (IPR)', 'Maritime Law', 'Commercial Contracts']);
 
         Course::query()->update(['term' => null]);
         $this->get('/courses?year=first-year')->assertDontSee('First Term')->assertDontSee('Term not announced yet');
@@ -124,7 +128,22 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
         $this->seed();
         $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
-        $this->assertSame(8, Course::count());
+        $this->assertSame(23, Course::count());
+    }
+
+    public function test_new_second_term_courses_get_the_instructor_the_owner_named(): void
+    {
+        $instructor = Instructor::create(['name_en' => 'Dr. Farag', 'name_ar' => 'د. فراج', 'is_published' => true]);
+        Course::where('term', Term::Second)->delete();
+        $this->seed();
+        $this->assertSame(15, $instructor->courses()->where('term', Term::Second)->count());
+        $this->assertSame(15, $instructor->courses()->count());
+        $this->get('/courses?term=second')->assertSee('Dr. Farag')->assertDontSee('Instructor, price and dates on request.');
+
+        // An instructor the owner takes off a course is not put back.
+        Course::firstWhere('slug', 'economics')->instructors()->detach();
+        $this->seed();
+        $this->assertSame(14, $instructor->courses()->count());
     }
 
     public function test_visitors_see_the_contact_details(): void
@@ -162,7 +181,12 @@ class WebsiteTest extends TestCase
         foreach (['/', '/courses'] as $page) {
             $this->get($page)->assertSee('Anglo-American Law')->assertDontSee('Legal systems and principles.');
         }
-        $this->get('/courses/anglo-american-law')->assertSee('Legal systems and principles.');
+        $this->get('/courses/anglo-american-law')->assertSee('About this course')->assertSee('Legal systems and principles.');
+        // A course without a description has no empty heading.
+        $this->get('/courses/economics')->assertOk()->assertSee('First Year · Second Term')->assertDontSee('About this course');
+        $this->get('/courses/legal-training-second-year')->assertSee('Second Year · Second Term');
+        $this->get('/courses/legal-training')->assertSee('Fourth Year · First Term');
+        $this->get('/courses/economics?lang=ar')->assertSee('الاقتصاد');
     }
 
     public function test_pages_carry_security_headers(): void
