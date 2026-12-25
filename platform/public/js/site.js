@@ -1,4 +1,4 @@
-/* The mobile menu. Everything else on the site works without JavaScript. */
+/* The mobile menu, and the chosen language of the courses. Everything else on the site works without JavaScript. */
 (() => {
   const nav = document.getElementById("nav");
   const menu = document.getElementById("menu");
@@ -15,4 +15,15 @@
       menu.focus();
     }
   });
+})();
+
+/* On the Courses page, choosing another year or term keeps the language chosen last. */
+(() => {
+  document.querySelectorAll(".course-tabs input").forEach((tab) => tab.addEventListener("change", () => {
+    document.querySelectorAll(".filters a").forEach((link) => {
+      const url = new URL(link.href);
+      url.searchParams.set("language", tab.value);
+      link.href = url;
+    });
+  }));
 })();

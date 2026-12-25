@@ -92,7 +92,7 @@ class CourseResource extends Resource
                 Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))
                     ->helperText(__('The website lists the courses of each year under First Term and Second Term.')),
                 Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)
-                    ->helperText(__('The language the course is taught in. The Courses page has a tab for each.')),
+                    ->helperText(__('The language the course is taught in. On the Courses page, each year has a tab for each language.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Select::make('instructors')->label(__('Instructors'))->multiple()->preload()->columnSpanFull()
                     ->relationship('instructors', 'name_en', fn ($query) => $query->orderBy('position'))

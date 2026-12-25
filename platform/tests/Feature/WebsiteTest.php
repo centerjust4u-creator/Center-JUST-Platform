@@ -88,15 +88,15 @@ class WebsiteTest extends TestCase
     public function test_courses_taught_in_arabic_have_their_own_tab(): void
     {
         $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
-        $this->get('/courses')->assertSeeInOrder(['English Courses', 'Arabic Courses', 'All years', 'Political Systems']);
-        $this->get('/courses?language=arabic')->assertSee('No courses here yet')->assertDontSee('All years')->assertDontSee('Political Systems');
+        $page = $this->get('/courses')->assertSeeInOrder(['All years', 'First Year', 'English Courses', 'Arabic Courses', 'Political Systems', 'New courses will be listed here.', 'Second Year', 'English Courses', 'Arabic Courses']);
+        $this->assertSame(4, substr_count($page->content(), 'class="course-tabs"'));
+        $page->assertSee('name="first-year" value="english" checked', false)->assertDontSee('value="arabic" checked', false);
 
         $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
-        $this->get('/courses')->assertSee('Criminology')->assertDontSee('Economics');
-        $this->get('/courses?language=arabic')->assertSeeInOrder(['All years', 'First Year', 'Second Term', 'Economics', 'Second Year'])
-            ->assertDontSee('Criminology')->assertDontSee('No courses here yet')
-            ->assertSee('/courses?language=arabic&amp;year=first-year', false);
-        $this->get('/courses?language=arabic&year=first-year&term=second')->assertSee('Economics')->assertSee('/courses?year=first-year&amp;term=second', false);
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['taught-in-english', 'Criminology', 'taught-in-arabic', 'Second Term', 'Economics'], false)
+            ->assertDontSee('New courses will be listed here.');
+        $this->get('/courses?language=arabic&year=first-year')->assertSee('name="first-year" value="arabic" checked', false)
+            ->assertSee('/courses?language=arabic&amp;year=first-year&amp;term=second', false);
         $this->get('/courses/economics')->assertSee('First Year · Second Term · Taught in Arabic')->assertSee('/courses?language=arabic&amp;year=first-year', false);
         $this->get('/programs')->assertSeeInOrder(['Economics', 'Taught in Arabic', 'Criminology']);
         $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
