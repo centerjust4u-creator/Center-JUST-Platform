@@ -243,6 +243,7 @@ footer a:hover{color:var(--gold-light)}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 .people article{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px}
 .people p{color:var(--muted);margin-top:6px}
+.people h3{margin:22px 0 4px;padding-top:18px;border-top:1px solid var(--line)}
 .notice{padding:14px 18px;margin-bottom:22px;background:#eef5ee;border:1px solid #9dbf9d;border-radius:8px;font-weight:600}
 .notice.bad{background:#fbeeed;border-color:#dda19c}
 .actions form{display:block;padding:0;border:0;background:none}

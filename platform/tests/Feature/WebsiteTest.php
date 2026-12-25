@@ -109,6 +109,15 @@ class WebsiteTest extends TestCase
         $this->get('/instructors?lang=ar')->assertSee('محاضر تجريبي');
     }
 
+    public function test_an_instructors_courses_have_a_title_with_their_name(): void
+    {
+        $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي', 'is_published' => true]);
+        $this->get('/instructors')->assertDontSee('Courses taught by');
+        $instructor->courses()->attach(Course::firstWhere('slug', 'ai-law'));
+        $this->get('/instructors')->assertSee('Courses taught by Test Instructor');
+        $this->get('/instructors?lang=ar')->assertSee('كورسات محاضر تجريبي');
+    }
+
     public function test_seeding_again_keeps_the_owners_changes(): void
     {
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
