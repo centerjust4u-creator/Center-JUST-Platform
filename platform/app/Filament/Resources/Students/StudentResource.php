@@ -86,6 +86,8 @@ class StudentResource extends Resource
                 TextEntry::make('user.email')->label(__('Email address'))->copyable()->extraAttributes(['dir' => 'ltr', 'class' => 'cj-ltr']),
                 TextEntry::make('year')->label(__('Academic year'))->state(fn (Student $record) => $record->academicYear->text('name')),
                 TextEntry::make('created_at')->label(__('Joined'))->dateTime(),
+                TextEntry::make('video_rule')->label(__('Accepted the rule for videos'))->dateTime()->placeholder(__('Not yet'))
+                    ->state(fn (Student $record) => $record->videoAgreements()->max('created_at')),
                 TextEntry::make('state')->label(__('State'))->badge()
                     ->state(fn (Student $record) => AccountActions::state($record->user))->color(fn (Student $record) => AccountActions::color($record->user)),
             ]),

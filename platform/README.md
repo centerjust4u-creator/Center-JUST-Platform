@@ -51,6 +51,12 @@ Security and daily operation (Phase 7), in English and Arabic:
 - A changed password signs out every other device, and a new email address needs the password.
 - A copy of the whole database every night at 3:30 Cairo time. Kept for 14 days, and one a month for six months. Only the Super Administrator can download one, at `/admin/backups`. If a copy fails or is late, they get an email or a warning on the dashboard.
 
+Protecting the lecture videos, in English and Arabic:
+- The name and phone number of whoever watches move over the video, also in full screen. The player is our own, because the browser's full screen would show the video without them.
+- A student account works on the device that signed in last; the one before it is signed out at its next click. Only an exam already begun there can still be finished. Staff may use several devices.
+- Before the first video each student accepts the rule at `/admin/video-rule`. What they accepted, word for word, and when is kept. Changed words ask everyone again.
+- This makes copying harder and shows where a copy came from. It cannot stop a camera, or someone who knows how to take the file out of the browser.
+
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.
@@ -104,6 +110,9 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Models/ExamAttempt.php`: starting, saving, handing in and marking one paper.
 - `public/js/exam.js`: the exam page in the browser. The server keeps the time and has the last word.
 - `app/Http/Controllers/LearningFileController.php`: the only way out for private files.
+- `public/js/learn.js`: the video player and the name moving over it.
+- `app/Http/Middleware/OneDeviceForStudents.php`: one device at a time.
+- `app/Models/VideoAgreement.php`: the rule for videos and who accepted it.
 - `app/Backups/DatabaseCopy.php`: writing and reading a copy of the database, without any program outside PHP.
 - `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.

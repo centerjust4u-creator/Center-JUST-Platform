@@ -10,6 +10,7 @@ use App\Models\Lecture;
 use App\Models\LectureProgress;
 use App\Models\Material;
 use App\Models\Student;
+use App\Models\VideoAgreement;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -113,12 +114,28 @@ class LearnController extends Controller
         $all = $lecture->course->sections()->with(['lectures' => fn ($query) => $query->open()])->get()->flatMap->lectures;
         $index = $all->search(fn (Lecture $other) => $other->is($lecture));
 
+        $staff = Gate::allows('manageContent', $lecture->course);
+
         return view('learn.lecture', [
+            'mustAccept' => ! $staff && VideoAgreement::isMissingFor($student) ? VideoAgreement::version() : null,
             'lecture' => $lecture,
             'previous' => $index === false ? null : $all->get($index - 1),
             'next' => $index === false ? null : $all->get($index + 1),
-            'tracked' => Gate::allows('manageContent', $lecture->course) ? null : $lecture->progress()->firstOrNew(['student_id' => $student->id]),
+            'tracked' => $staff ? null : $lecture->progress()->firstOrNew(['student_id' => $student->id]),
         ]);
+    }
+
+    /** The student's yes to the rule about the videos. */
+    public function acceptVideoRule(Request $request, Lecture $lecture): RedirectResponse
+    {
+        Gate::authorize('study', $lecture);
+        $request->validate(['accept' => ['accepted']], ['accept.accepted' => __('Please accept the rule to watch the video.')]);
+        // If the words changed while the page was open, the page shows the new ones first.
+        if ($request->input('version') === VideoAgreement::version()) {
+            VideoAgreement::accept($request->user()->student);
+        }
+
+        return redirect()->route('learn.lecture', $lecture);
     }
 
     /** Sent by the player every few seconds. */

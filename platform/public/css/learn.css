@@ -56,7 +56,31 @@ progress::-moz-progress-bar{background:var(--gold-deep)}
 .empty-state .buttons{justify-content:center}
 .course-top{display:grid;gap:10px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;color:var(--muted);margin-top:-14px;margin-bottom:12px}
-.player{display:block;width:100%;aspect-ratio:16/9;max-height:74vh;background:#000;border-radius:12px}
+.player{position:relative;display:flex;flex-direction:column;overflow:hidden;background:#000;border-radius:12px;container-type:inline-size;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.player video{display:block;width:100%;aspect-ratio:16/9;max-height:74vh;cursor:pointer}
+.player-name{position:absolute;top:0;left:0;z-index:1;display:grid;pointer-events:none;color:#ffffffb8;font:600 clamp(13px,2cqw,26px)/1.35 Cairo,var(--body);text-shadow:0 0 3px #000c,0 1px 2px #000a;white-space:nowrap}
+.player-bar{position:relative;z-index:2;display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--navy);color:#fff}
+.player-bar button{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit}
+.player-bar button:hover{background:#ffffff1a}
+.player-bar .icon{width:24px;height:24px}
+.player-bar button:not(.on) .icon+.icon,.player-bar button.on .icon:first-child{display:none}
+.player-bar input{min-height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--gold);cursor:pointer}
+.player-bar [data-do=seek]{flex:1;min-width:0}
+.player-bar [data-do=volume]{flex:none;width:80px}
+.player-bar select{flex:none;width:auto;min-height:40px;padding:4px 6px;border:0;border-radius:8px;background:var(--navy);color:#fff}
+.player-bar :focus-visible{outline-color:var(--gold)}
+.player-time{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+@container(max-width:560px){.player-bar{flex-wrap:wrap;gap:0 4px;padding:0 8px 4px}.player-bar [data-do=seek]{order:-1;flex:1 0 100%;min-height:36px}.player-bar [data-do=volume]{display:none}.player-time{margin-inline-end:auto}.player-bar select{width:72px}}
+/* Full screen. "filled" is for iPhones, where only the bare video could be made full screen: the player covers the page instead. */
+.player.full{width:100%;height:100%;max-height:none;border-radius:0}
+.player.filled{position:fixed;inset:0;z-index:100;height:100dvh}
+.player.full video{flex:1;min-height:0;aspect-ratio:auto;max-height:none}
+.player.full .player-bar{position:absolute;inset:auto 0 0;background:#071b36d9;padding-bottom:max(4px,env(safe-area-inset-bottom));transition:opacity .2s}
+.player.full.idle{cursor:none}.player.full.idle video{cursor:none}
+.player.full.idle .player-bar:not(:focus-within:has(:focus-visible)){opacity:0;pointer-events:none}
+body:has(.player.filled){overflow:hidden}
+.portal form.video-rule{display:grid;grid-template-columns:1fr;gap:16px;justify-items:start}
+.video-rule .lines{margin:0;max-width:75ch}
 .lecture-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-block:18px}
 .lecture-bar form{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:0;border:0;background:none}
 .lecture-bar nav{display:flex;flex-wrap:wrap;gap:12px;margin-inline-start:auto}
