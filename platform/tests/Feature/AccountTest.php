@@ -15,6 +15,21 @@ use Tests\TestCase;
 
 class AccountTest extends TestCase
 {
+    public function test_people_see_their_name_on_every_page_once_they_have_signed_in(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('my-name');
+
+        $this->actingAs($this->student(['name' => 'Mona Adel']));
+        foreach (['/', '/courses', '/account', '/learn', '/learn/courses'] as $page) {
+            $this->get($page)->assertOk()->assertSeeInOrder(['class="my-name login"', '<bdi>Mona Adel</bdi>', '<main'], false);
+        }
+
+        $admin = $this->staff(Role::SuperAdministrator);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('cj-in-bar', false)->assertSee('<bdi>'.e($admin->name).'</bdi>', false);
+        $teacher = $this->instructor(Course::first());
+        $this->actingAs($teacher)->get('/teach')->assertOk()->assertSee('cj-in-bar', false)->assertSee('<bdi>'.e($teacher->name).'</bdi>', false);
+    }
+
     private function form(array $changes = []): array
     {
         return [

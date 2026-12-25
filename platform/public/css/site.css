@@ -43,6 +43,7 @@ form :focus-visible{outline-color:var(--link);outline-offset:1px}
 .icon{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .skip{position:absolute;inset-inline-start:16px;top:-80px;z-index:30;background:var(--gold);color:var(--navy);padding:10px 16px;border-radius:6px}
 .skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 .button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;border:1px solid transparent;border-radius:8px;font-weight:700;text-align:center;transition:background-color .2s,border-color .2s}
 .gold{background:var(--gold);color:var(--navy)}.gold:hover{background:var(--gold-light)}
@@ -349,4 +350,20 @@ footer a:hover{color:var(--gold-light)}
   .portal-nav .theme{padding-inline:14px}
   :is(.site-header nav,.portal-nav) .theme span{align-items:center;gap:12px}
   :root[data-theme=light] nav .to-dark,:root[data-theme=dark] nav .to-light{display:flex}
+}
+
+/* The name of the person who is signed in: in the bar, or in a line under it where the bar is full. */
+.my-name bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-name .icon{flex:none;color:var(--gold)}
+.login.my-name{display:none}
+.login.my-name bdi{max-width:120px}
+.my-name-line{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:var(--blue);color:#fff;font-size:15px;font-weight:600}
+.my-name-line .icon{width:18px;height:18px}
+.my-name-line:hover{color:var(--gold-light)}
+.my-name-line bdi{min-width:0}
+@media(min-width:1366px){
+  .my-name-line{display:none}
+  .login.my-name{display:flex}
+  .bar.signed-in{width:min(1326px,100% - 40px);gap:16px}
+  .signed-in nav{gap:12px}
 }

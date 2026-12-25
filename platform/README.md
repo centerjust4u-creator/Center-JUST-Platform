@@ -7,6 +7,7 @@ The Laravel application behind https://centerjust.com. The static website in the
 Foundation (Phase 1):
 - All public pages in English and Arabic, filled from the database.
 - Student accounts: registration, email confirmation, sign-in, forgotten password, personal details, language choice.
+- Whoever is signed in sees their name at the top of every page, as a link to their account.
 - A student can ask for a place in a course. The request is saved and emailed to the center. It never opens access by itself.
 - The contact form saves each message and emails it to the center.
 - Six roles with their permissions, checked on the server, and a permanent record of important changes.
@@ -19,13 +20,14 @@ Administration pages at `/admin` (Phase 2), in English and Arabic:
 
 Learning portal (Phase 3), in English and Arabic:
 - Students, at `/learn`: dashboard, courses, video lectures, study materials and progress. A video goes on where it stopped.
-- Instructors, at `/teach`: lectures, videos and materials of their own courses, and the progress of their students.
+- Instructors, at `/teach`: lectures, videos, materials and quizzes of their own courses, and the progress of their students.
 - Administrators, at `/admin`: the same for every course, instructor photos, the space videos use, and who may open which course until when.
 - A course opens for a student only when a member of staff opens it. Every video and file request is checked on the server.
 
 Question bank and exams (Phase 4), in English and Arabic:
 - Question bank: six types of questions, in one language or both, with search, filters, copies, archive and Excel import and export.
 - Exams: questions chosen by hand or drawn at random by chapter, topic, difficulty and marks, with duration, dates, attempts and passing score. Publishing an exam freezes its questions.
+- Quizzes: short exams on the page of their course, made there beside its lectures and materials. Students see the result and the correct answers at once, unless its settings say otherwise.
 - Students: a clock kept by the server, saving while they work, going on after a lost connection, and handing in by itself when the time is over.
 - Marking: automatic where possible; essays, and short answers that are not on the list, wait for a person. Every mark given is recorded.
 - Results and correct answers appear only when the exam's settings allow it. Analysis by exam, subject, chapter, topic, student and month.

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AccessState;
 use App\Enums\Role;
 use App\Enums\VideoStatus;
+use App\Models\CourseSection;
 use App\Models\Enrollment;
 use App\Models\Lecture;
 use App\Models\Material;
@@ -12,6 +13,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Models\VideoAsset;
 use App\Notifications\CourseAccessGiven;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -213,16 +215,23 @@ class LearningTest extends TestCase
         $this->get("/learn/lectures/$lecture->id")->assertOk()->assertDontSee('data-save');
     }
 
-    public function test_lectures_follow_the_order_of_sections(): void
+    public function test_lectures_keep_their_order_when_sections_go(): void
     {
-        $second = $this->course()->sections()->create(['title_en' => 'Week 2', 'title_ar' => 'الأسبوع الثاني', 'position' => 2]);
-        $first = $this->course()->sections()->create(['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول', 'position' => 1]);
-        $make = fn ($section, $title, $position) => $section->lectures()->create(['course_id' => $section->course_id, 'title_en' => $title, 'title_ar' => $title, 'status' => 'published', 'position' => $position]);
-        $c = $make($second, 'Lecture C', 1);
-        $b = $make($first, 'Lecture B', 3);
-        $a = $make($first, 'Lecture A', 2);
+        $migration = require database_path('migrations/2027_01_05_000001_replace_course_sections_with_quizzes.php');
+        $section = fn (int $position) => CourseSection::create(['course_id' => $this->course()->id, 'title_en' => "Week $position", 'position' => $position]);
+        [$second, $first] = [$section(2), $section(1)];
+        $c = $this->lecture(['title_en' => 'Lecture C', 'position' => 1, 'course_section_id' => $second->id]);
+        $b = $this->lecture(['title_en' => 'Lecture B', 'position' => 3, 'course_section_id' => $first->id]);
+        $a = $this->lecture(['title_en' => 'Lecture A', 'position' => 2, 'course_section_id' => $first->id]);
+        // Changing tables ends the transaction of the test, so the next one begins with a new database.
+        RefreshDatabaseState::$migrated = false;
+        $migration->down();
+        $migration->up();
+        $this->assertSame([1, 2, 3], [$a->refresh()->position, $b->refresh()->position, $c->refresh()->position]);
+        $this->assertDatabaseCount('course_sections', 2);
+
         $this->actingAs($this->enrolled());
-        $this->get('/learn/courses/ai-law')->assertSeeInOrder(['Week 1', 'Lecture A', 'Lecture B', 'Week 2', 'Lecture C']);
+        $this->get('/learn/courses/ai-law')->assertSeeInOrder(['Lecture A', 'Lecture B', 'Lecture C'])->assertDontSee('Week 1');
         $this->get('/learn/lectures')->assertSeeInOrder(['Lecture A', 'Lecture B', 'Lecture C']);
         $this->get("/learn/lectures/$b->id")->assertSee("lectures/$a->id\"", false)->assertSee("lectures/$c->id\"", false);
         $this->get("/learn/lectures/$a->id")->assertDontSee('Previous lecture')->assertSee('Next lecture');

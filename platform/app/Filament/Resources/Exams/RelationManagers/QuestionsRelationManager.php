@@ -37,7 +37,7 @@ class QuestionsRelationManager extends ExamPartRelationManager
         $wording = fn (ExamQuestion $record) => $record->content ? $record->wording() : $record->question->wording();
 
         return $table
-            ->modelLabel(__('question'))->pluralModelLabel(__('questions'))->heading(__('Questions of this exam'))
+            ->modelLabel(__('question'))->pluralModelLabel(__('questions'))->heading(fn () => $this->getOwnerRecord()->is_quiz ? __('Questions of this quiz') : __('Questions of this exam'))
             ->defaultSort('position')->reorderable('position')
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['exam', 'question.chapter', 'question.topics']))
             ->columns([
