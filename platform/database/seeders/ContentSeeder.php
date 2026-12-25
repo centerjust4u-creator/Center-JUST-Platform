@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Term;
 use App\Models\AcademicYear;
@@ -49,13 +50,32 @@ class ContentSeeder extends Seeder
         ['commercial-contracts', 'fourth-year', 'Commercial Contracts', 'العقود التجارية', null, null, Term::Second],
     ];
 
+    private const ARABIC_COURSES = [
+        // slug, year, English, Arabic. Taught in Arabic; the owner has not said their terms and instructors yet.
+        ['constitutional-law-arabic', 'first-year', 'Constitutional Law', 'قانون دستوري'],
+        ['personal-status-non-muslims-arabic', 'first-year', 'Personal Status for Non-Muslims', 'أحوال شخصية لغير المسلمين'],
+        ['islamic-sharia-arabic', 'first-year', 'Islamic Sharia', 'الشريعة الإسلامية'],
+        ['critical-thinking-arabic', 'first-year', 'Critical Thinking', 'التفكير النقدي'],
+        ['civil-law-arabic', 'second-year', 'Civil Law', 'القانون المدني'],
+        ['administrative-law-arabic', 'second-year', 'Administrative Law', 'القانون الإداري'],
+        ['criminal-law-second-year-arabic', 'second-year', 'Criminal Law (2nd)', 'القانون الجنائي (الفرقة الثانية)'],
+        ['administrative-judiciary-arabic', 'third-year', 'Administrative Judiciary', 'القضاء الإداري'],
+        ['civil-procedure-law-arabic', 'third-year', 'Civil Procedure Law', 'قانون المرافعات'],
+        ['criminal-law-third-year-arabic', 'third-year', 'Criminal Law (3rd)', 'القانون الجنائي (الفرقة الثالثة)'],
+        ['criminal-procedure-arabic', 'fourth-year', 'Criminal Procedure', 'الإجراءات الجنائية'],
+        ['compulsory-enforcement-arabic', 'fourth-year', 'Compulsory Enforcement', 'التنفيذ الجبري'],
+    ];
+
     private const SECOND_TERM_INSTRUCTOR = 'Dr. Farag';
 
-    /** Courses whose subject has another name, because two years share it. */
+    /** Courses whose subject has another name: two years share it, or its questions must stay apart from those of the English course. */
     private const SUBJECTS = [
         // course slug => slug, English, Arabic of the subject
         'legal-training' => ['legal-training', 'Legal Training', 'التدريب القانوني'],
         'legal-training-second-year' => ['legal-training', 'Legal Training', 'التدريب القانوني'],
+        'criminal-law-second-year-arabic' => ['criminal-law-arabic', 'Criminal Law', 'القانون الجنائي'],
+        'criminal-law-third-year-arabic' => ['criminal-law-arabic', 'Criminal Law', 'القانون الجنائي'],
+        'administrative-judiciary-arabic' => ['administrative-judiciary-arabic', 'Administrative Judiciary (Arabic)', 'القضاء الإداري (بالعربية)'],
     ];
 
     private const FEATURED = ['anglo-american-law', 'international-law', 'legal-training'];
@@ -75,7 +95,9 @@ class ContentSeeder extends Seeder
             ]);
         }
 
-        foreach (self::COURSES as $index => [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr, $term]) {
+        $arabic = array_map(fn (array $course) => [...$course, null, null, null, CourseLanguage::Arabic], self::ARABIC_COURSES);
+        foreach ([...self::COURSES, ...$arabic] as $index => $details) {
+            [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr, $term] = $details;
             if (Course::where('slug', $slug)->exists()) {
                 continue;
             }
@@ -88,6 +110,7 @@ class ContentSeeder extends Seeder
                 'academic_year_id' => $year->id,
                 'subject_id' => $subject->id,
                 'term' => $term,
+                'language' => $details[7] ?? CourseLanguage::English,
                 'title_en' => $en, 'title_ar' => $ar,
                 'description_en' => $descriptionEn, 'description_ar' => $descriptionAr,
                 'status' => CourseStatus::Published,

@@ -327,7 +327,7 @@ class AdministrationTest extends TestCase
         Livewire::test(EditCourse::class, ['record' => $course->slug])->fillForm(['term' => Term::First])->call('save')->assertHasNoFormErrors();
         $this->assertSame(Term::First, $course->refresh()->term);
 
-        $others = Course::whereKeyNot($course->id)->get();
+        $others = Course::whereKeyNot($course->id)->where('language', CourseLanguage::English)->get();
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
         $this->assertSame(22, Course::where('term', Term::Second)->count());
@@ -341,7 +341,7 @@ class AdministrationTest extends TestCase
             ->fillForm(['language' => CourseLanguage::Arabic])->call('save')->assertHasNoFormErrors();
         $this->assertSame(CourseLanguage::Arabic, $course->refresh()->language);
 
-        $others = Course::whereKeyNot($course->id)->get();
+        $others = Course::where('language', CourseLanguage::English)->get();
         Livewire::test(ListCourses::class)->filterTable('language', CourseLanguage::Arabic->value)->assertCanSeeTableRecords([$course])->assertCanNotSeeTableRecords($others);
         Livewire::test(ListCourses::class)->callTableBulkAction('englishCourses', [$course]);
         $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());

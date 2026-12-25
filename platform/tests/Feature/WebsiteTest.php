@@ -88,6 +88,8 @@ class WebsiteTest extends TestCase
     public function test_courses_taught_in_arabic_have_their_own_tab(): void
     {
         $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
+        // A year that has no course in Arabic yet says so in its tab.
+        Course::where('language', CourseLanguage::Arabic)->delete();
         $page = $this->get('/courses')->assertSeeInOrder(['All years', 'First Year', 'English Courses', 'Arabic Courses', 'Political Systems', 'New courses will be listed here.', 'Second Year', 'English Courses', 'Arabic Courses']);
         $this->assertSame(4, substr_count($page->content(), 'class="course-tabs"'));
         $page->assertSee('name="first-year" value="english" checked', false)->assertDontSee('value="arabic" checked', false);
@@ -102,6 +104,30 @@ class WebsiteTest extends TestCase
         $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
         $this->get('/courses?language[]=arabic')->assertOk();
         $this->get('/courses?lang=ar')->assertSee('كورسات بالعربية');
+    }
+
+    public function test_the_arabic_courses_the_owner_named_are_in_their_years(): void
+    {
+        $courses = [
+            'first-year' => ['قانون دستوري', 'أحوال شخصية لغير المسلمين', 'الشريعة الإسلامية', 'التفكير النقدي'],
+            'second-year' => ['القانون المدني', 'القانون الإداري', 'القانون الجنائي (الفرقة الثانية)'],
+            'third-year' => ['القضاء الإداري', 'قانون المرافعات', 'القانون الجنائي (الفرقة الثالثة)'],
+            'fourth-year' => ['الإجراءات الجنائية', 'التنفيذ الجبري'],
+        ];
+        foreach ($courses as $year => $titles) {
+            $arabic = Course::where('language', CourseLanguage::Arabic)->whereRelation('academicYear', 'slug', $year);
+            $this->assertSame($titles, $arabic->orderBy('position')->pluck('title_ar')->all());
+            // Nobody has said the term or the instructor yet, so the website does not either.
+            $this->assertSame(0, $arabic->clone()->where(fn ($query) => $query->whereNotNull('term')->orWhereHas('instructors'))->count());
+            $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['taught-in-arabic', ...$titles], false);
+        }
+        $this->get('/courses?year=third-year&lang=en')->assertDontSee('Subject:');
+    }
+
+    public function test_arabic_and_english_questions_of_one_subject_stay_apart(): void
+    {
+        $this->assertNotSame($this->course('administrative-judiciary')->subject_id, $this->course('administrative-judiciary-arabic')->subject_id);
+        $this->assertSame($this->course('criminal-law-second-year-arabic')->subject_id, $this->course('criminal-law-third-year-arabic')->subject_id);
     }
 
     public function test_unknown_price_is_never_shown_as_zero(): void
@@ -148,7 +174,7 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
         $this->seed();
         $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
-        $this->assertSame(23, Course::count());
+        $this->assertSame(35, Course::count());
     }
 
     public function test_new_second_term_courses_get_the_instructor_the_owner_named(): void
