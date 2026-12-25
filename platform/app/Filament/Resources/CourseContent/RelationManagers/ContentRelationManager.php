@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\CourseContent\RelationManagers;
 
+use App\Filament\Support\Fields;
 use Filament\Actions\CreateAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\RelationManagers\RelationManager;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,6 +31,12 @@ abstract class ContentRelationManager extends RelationManager
     protected function canReorder(): bool
     {
         return $this->mayChange();
+    }
+
+    /** @return array{TextInput, TextInput} */
+    protected function titles(bool $showSaved = true): array
+    {
+        return Fields::titles(fn () => $this->getOwnerRecord()->language, $showSaved);
     }
 
     protected function createAction(): CreateAction

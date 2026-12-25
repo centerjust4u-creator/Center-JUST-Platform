@@ -8,6 +8,7 @@ use App\Enums\QuestionSelection;
 use App\Filament\Resources\ExamResults\ExamResultResource;
 use App\Filament\Support\AdminMenu;
 use App\Filament\Support\Fields;
+use App\Models\Course;
 use App\Models\Exam;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -78,10 +79,10 @@ class ExamResource extends Resource
 
         return $schema->columns(1)->components([
             Section::make(__('Exam details'))->columns(2)->components([
-                Select::make('course_id')->label(__('Course'))->required()->searchable()->columnSpanFull()
+                Select::make('course_id')->label(__('Course'))->required()->searchable()->live()->columnSpanFull()
                     ->options(fn () => Fields::courseChoices())->disabledOn('edit')
                     ->helperText(__('The subject and the academic year are those of the course.')),
-                ...Fields::names('title', __('English title'), __('Arabic title')),
+                ...Fields::titles(fn (Get $get) => Course::find($get('course_id'))?->language),
                 ...Fields::texts('instructions', __('Instructions in English'), __('Instructions in Arabic')),
             ]),
             Section::make(__('Time and attempts'))->columns(['sm' => 2, 'lg' => 3])->components([

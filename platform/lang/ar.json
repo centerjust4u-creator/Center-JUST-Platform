@@ -113,7 +113,7 @@
     "Language of the course": "لغة الكورس",
     "New courses will be listed here. Tell us which subject you need.": "ستظهر الكورسات الجديدة هنا. أخبرنا بالمادة التي تحتاجها.",
     "A subject taught in Arabic shows its Arabic name on the English pages too. When you add a course, its subject follows the language of its courses.": "المادة التي تُدرَّس بالعربية تظهر باسمها العربي في الصفحات الإنجليزية أيضاً. عند إضافة كورس، تتبع المادة لغة كورساتها.",
-    "The language the course is taught in. On the Courses page, each year has a tab for each language. A course taught in Arabic shows its Arabic title on the English pages too.": "اللغة التي يُدرَّس بها الكورس. لكل لغة تبويب داخل كل فرقة في صفحة الكورسات. الكورس الذي يُدرَّس بالعربية يظهر باسمه العربي في الصفحات الإنجليزية أيضاً.",
+    "The language the course is taught in. On the Courses page, each year has a tab for each language. A course taught in Arabic shows its Arabic title on the English pages too. Only such a course needs Arabic titles.": "اللغة التي يُدرَّس بها الكورس. لكل لغة تبويب داخل كل فرقة في صفحة الكورسات. الكورس الذي يُدرَّس بالعربية يظهر باسمه العربي في الصفحات الإنجليزية أيضاً، وهو وحده الذي يحتاج إلى عناوين عربية.",
     "Move to English Courses": "نقل إلى الكورسات بالإنجليزية",
     "Move to Arabic Courses": "نقل إلى الكورسات بالعربية",
     "Both terms": "الفصلان الدراسيان",

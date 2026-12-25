@@ -22,7 +22,7 @@ class SectionsRelationManager extends ContentRelationManager
 
     public function form(Schema $schema): Schema
     {
-        return $schema->columns(2)->components(Fields::names('title', __('English title'), __('Arabic title')));
+        return $schema->columns(2)->components($this->titles());
     }
 
     public function table(Table $table): Table

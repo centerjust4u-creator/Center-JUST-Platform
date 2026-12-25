@@ -76,7 +76,7 @@ class CourseResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make(__('Course details'))->columns(2)->components([
-                ...Fields::names('title', __('English title'), __('Arabic title')),
+                ...Fields::titles(fn (Get $get) => $get('language')),
                 Select::make('academic_year_id')->label(__('Academic year'))->required()->live()
                     ->options(fn (?Course $record) => AcademicYear::where('is_active', true)->orWhere('id', $record?->academic_year_id)
                         ->orderBy('position')->get()->mapWithKeys(fn ($year) => [$year->id => $year->text('name')]))
@@ -91,8 +91,8 @@ class CourseResource extends Resource
                     ->helperText(__('Only subjects of the chosen year are listed. Add a missing one under "Subjects and chapters".')),
                 Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))
                     ->helperText(__('The website lists the courses of each year under First Term and Second Term.')),
-                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)
-                    ->helperText(__('The language the course is taught in. On the Courses page, each year has a tab for each language. A course taught in Arabic shows its Arabic title on the English pages too.')),
+                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)->live()
+                    ->helperText(__('The language the course is taught in. On the Courses page, each year has a tab for each language. A course taught in Arabic shows its Arabic title on the English pages too. Only such a course needs Arabic titles.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Select::make('instructors')->label(__('Instructors'))->multiple()->preload()->columnSpanFull()
                     ->relationship('instructors', 'name_en', fn ($query) => $query->orderBy('position'))

@@ -172,7 +172,7 @@ class QuestionSheet
     {
         $cell = fn (string $column) => ($row[$column] ?? '') === '' ? null : $row[$column];
         $refuse = fn (string $problem) => throw ValidationException::withMessages(['row' => $problem]);
-        $same = fn (string $one, string $other) => Wording::simplify($one) === Wording::simplify($other);
+        $same = fn (?string $one, string $other) => $one !== null && Wording::simplify($one) === Wording::simplify($other);
         $named = fn ($records, string $name) => $records->first(fn ($record) => $same($record->name_en, $name) || $same($record->name_ar, $name));
 
         $type = collect(QuestionType::cases())->first(fn (QuestionType $type) => $same(self::TYPES[$type->value], (string) $cell('Type')))

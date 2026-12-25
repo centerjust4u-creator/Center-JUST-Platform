@@ -45,7 +45,7 @@ class MaterialsRelationManager extends ContentRelationManager
                 ])
                 ->maxSize($limit)->storeFileNamesIn('file_name')->preventFilePathTampering()->previewable(false)
                 ->helperText(__('PDF, Word, PowerPoint, Excel or a picture, up to :size.', ['size' => Number::fileSize($limit * 1024)])),
-            ...Fields::names('title', __('English title'), __('Arabic title')),
+            ...$this->titles(),
             Select::make('lecture_id')->label(__('Lecture'))->placeholder(__('The whole course'))->columnSpanFull()
                 ->options(fn () => $this->getOwnerRecord()->lectures()->orderBy('position')->get()->mapWithKeys(fn (Lecture $lecture) => [$lecture->id => $lecture->text('title')])),
             Toggle::make('is_published')->label(__('Show to students'))->default(true),

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Subjects\RelationManagers;
 
+use App\Enums\CourseLanguage;
 use App\Filament\Support\Fields;
 use App\Models\Chapter;
 use App\Models\Topic;
@@ -26,11 +27,13 @@ class ChaptersRelationManager extends RelationManager
 
     public function form(Schema $schema): Schema
     {
+        $isArabic = fn () => CourseLanguage::Arabic->is($this->getOwnerRecord()->language);
+
         return $schema->columns(2)->components([
-            ...Fields::names('name', __('Chapter name in English'), __('Chapter name in Arabic')),
+            ...Fields::names('name', __('Chapter name in English'), __('Chapter name in Arabic'), $isArabic),
             Repeater::make('topics')->label(__('Topics in this chapter'))->relationship()->orderColumn('position')
-                ->schema(Fields::names('name', __('Topic name in English'), __('Topic name in Arabic')))
-                ->itemLabel(fn (array $state) => $state['name_'.app()->getLocale()] ?? null)
+                ->schema(Fields::names('name', __('Topic name in English'), __('Topic name in Arabic'), $isArabic))
+                ->itemLabel(fn (array $state) => ($state['name_'.app()->getLocale()] ?? null) ?: ($state['name_en'] ?? null))
                 ->columns(2)->columnSpanFull()->defaultItems(0)->addActionLabel(__('Add a topic'))
                 ->deleteAction(fn ($action) => $action->requiresConfirmation()),
         ]);
