@@ -114,18 +114,38 @@ class WebsiteTest extends TestCase
     public function test_the_arabic_courses_the_owner_named_are_in_their_years(): void
     {
         $courses = [
-            'first-year' => ['قانون دستوري', 'أحوال شخصية لغير المسلمين', 'الشريعة الإسلامية', 'التفكير النقدي'],
-            'second-year' => ['القانون المدني', 'القانون الإداري', 'القانون الجنائي (الفرقة الثانية)'],
-            'third-year' => ['القضاء الإداري', 'قانون المرافعات', 'القانون الجنائي (الفرقة الثالثة)'],
-            'fourth-year' => ['الإجراءات الجنائية', 'التنفيذ الجبري'],
+            // year => first term, second term
+            'first-year' => [
+                ['مدخل العلوم القانونية', 'تاريخ النظم القانونية (تاريخ القانون)'],
+                ['قانون دستوري', 'أحوال شخصية لغير المسلمين', 'الشريعة الإسلامية (الفرقة الأولى)', 'التفكير النقدي'],
+            ],
+            'second-year' => [
+                ['قانون الإثبات', 'القانون المدني (مصادر الالتزام)', 'الشريعة الإسلامية (الفرقة الثانية)', 'القانون الإداري (الفصل الأول)', 'قانون العقوبات'],
+                ['القانون المدني (الفرقة الثانية)', 'القانون الإداري (الفصل الثاني)', 'القانون الجنائي (الفرقة الثانية)'],
+            ],
+            'third-year' => [
+                ['قانون العمل', 'القانون التجاري (الشركات التجارية)', 'القضاء الإداري (الفصل الأول)', 'قانون المرافعات (1)', 'الجنسية ومركز الأجانب', 'القانون المدني (الفرقة الثالثة)', 'التشريعات الجنائية الخاصة'],
+                ['القضاء الإداري (الفصل الثاني)', 'قانون المرافعات', 'القانون الجنائي (الفرقة الثالثة)'],
+            ],
+            'fourth-year' => [
+                ['التشريع الضريبي', 'القانون المدني (الفرقة الرابعة)', 'التشريعات الاجتماعية', 'أصول الفقه'],
+                ['الإجراءات الجنائية', 'التنفيذ الجبري'],
+            ],
         ];
         foreach ($courses as $year => $titles) {
-            $arabic = Course::where('language', CourseLanguage::Arabic)->whereRelation('academicYear', 'slug', $year);
-            $this->assertSame($titles, $arabic->orderBy('position')->pluck('title_ar')->all());
-            $this->assertSame(count($titles), $arabic->clone()->where('term', Term::Second)->count());
-            $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['taught-in-arabic', ...$titles], false);
+            $arabic = Course::where('language', CourseLanguage::Arabic)->whereRelation('academicYear', 'slug', $year)->orderBy('position');
+            $this->assertSame($titles, [
+                $arabic->clone()->where('term', Term::First)->pluck('title_ar')->all(),
+                $arabic->clone()->where('term', Term::Second)->pluck('title_ar')->all(),
+            ]);
+            $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['class="taught-in-arabic"', ...$titles[0], ...$titles[1]], false);
         }
-        $this->get('/courses?year=third-year&lang=en')->assertDontSee('Subject:');
+        // No two courses in Arabic share a name.
+        $names = Course::where('language', CourseLanguage::Arabic)->pluck('title_ar');
+        $this->assertSame([30, 30], [$names->count(), $names->unique()->count()]);
+        foreach (array_keys($courses) as $year) {
+            $this->get("/courses?year=$year&lang=en")->assertDontSee('Subject:');
+        }
     }
 
     public function test_courses_taught_in_arabic_keep_their_arabic_name_on_the_english_pages(): void
@@ -144,9 +164,25 @@ class WebsiteTest extends TestCase
         $this->get('/courses/economics?lang=en')->assertSee('<h1>الاقتصاد</h1>', false)->assertSee('<dd>الاقتصاد</dd>', false);
     }
 
+    public function test_repeated_arabic_courses_are_told_apart_but_a_name_the_owner_typed_is_kept(): void
+    {
+        $migration = require database_path('migrations/2027_01_02_000001_tell_repeated_arabic_courses_apart.php');
+        $migration->down();
+        $this->assertSame('القانون المدني', $this->course('civil-law-arabic')->title_ar);
+        $this->course('islamic-sharia-arabic')->update(['title_ar' => 'Typed by the owner']);
+        $migration->up();
+        $this->assertSame('Typed by the owner', $this->course('islamic-sharia-arabic')->title_ar);
+        $this->assertSame('القانون المدني (الفرقة الثانية)', $this->course('civil-law-arabic')->title_ar);
+        $this->assertSame('القانون الإداري (الفصل الثاني)', $this->course('administrative-law-arabic')->subject->name_ar);
+    }
+
     public function test_arabic_and_english_questions_of_one_subject_stay_apart(): void
     {
         $this->assertNotSame($this->course('administrative-judiciary')->subject_id, $this->course('administrative-judiciary-arabic')->subject_id);
+        // Two courses of one year would share their questions, so each has its own subject.
+        foreach (['administrative-law' => 'administrative-law-first-term', 'administrative-judiciary' => 'administrative-judiciary-first-term', 'civil-law' => 'civil-law-sources-of-obligation'] as $second => $first) {
+            $this->assertNotSame($this->course("$second-arabic")->subject_id, $this->course("$first-arabic")->subject_id);
+        }
         $this->assertSame($this->course('criminal-law-second-year-arabic')->subject_id, $this->course('criminal-law-third-year-arabic')->subject_id);
     }
 
@@ -193,7 +229,7 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
         $this->seed();
         $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
-        $this->assertSame(35, Course::count());
+        $this->assertSame(53, Course::count());
     }
 
     public function test_new_second_term_courses_get_the_instructor_the_owner_named(): void

@@ -51,19 +51,37 @@ class ContentSeeder extends Seeder
     ];
 
     private const ARABIC_COURSES = [
-        // slug, year, English, Arabic. Taught in Arabic, all in the second term; the owner has not said their instructors yet.
-        ['constitutional-law-arabic', 'first-year', 'Constitutional Law', 'قانون دستوري'],
-        ['personal-status-non-muslims-arabic', 'first-year', 'Personal Status for Non-Muslims', 'أحوال شخصية لغير المسلمين'],
-        ['islamic-sharia-arabic', 'first-year', 'Islamic Sharia', 'الشريعة الإسلامية'],
-        ['critical-thinking-arabic', 'first-year', 'Critical Thinking', 'التفكير النقدي'],
-        ['civil-law-arabic', 'second-year', 'Civil Law', 'القانون المدني'],
-        ['administrative-law-arabic', 'second-year', 'Administrative Law', 'القانون الإداري'],
-        ['criminal-law-second-year-arabic', 'second-year', 'Criminal Law (2nd)', 'القانون الجنائي (الفرقة الثانية)'],
-        ['administrative-judiciary-arabic', 'third-year', 'Administrative Judiciary', 'القضاء الإداري'],
-        ['civil-procedure-law-arabic', 'third-year', 'Civil Procedure Law', 'قانون المرافعات'],
-        ['criminal-law-third-year-arabic', 'third-year', 'Criminal Law (3rd)', 'القانون الجنائي (الفرقة الثالثة)'],
-        ['criminal-procedure-arabic', 'fourth-year', 'Criminal Procedure', 'الإجراءات الجنائية'],
-        ['compulsory-enforcement-arabic', 'fourth-year', 'Compulsory Enforcement', 'التنفيذ الجبري'],
+        // slug, year, English, Arabic, term. Taught in Arabic; the owner adds their instructors in the administration.
+        ['constitutional-law-arabic', 'first-year', 'Constitutional Law', 'قانون دستوري', Term::Second],
+        ['personal-status-non-muslims-arabic', 'first-year', 'Personal Status for Non-Muslims', 'أحوال شخصية لغير المسلمين', Term::Second],
+        ['islamic-sharia-arabic', 'first-year', 'Islamic Sharia (1st)', 'الشريعة الإسلامية (الفرقة الأولى)', Term::Second],
+        ['critical-thinking-arabic', 'first-year', 'Critical Thinking', 'التفكير النقدي', Term::Second],
+        ['civil-law-arabic', 'second-year', 'Civil Law (2nd)', 'القانون المدني (الفرقة الثانية)', Term::Second],
+        ['administrative-law-arabic', 'second-year', 'Administrative Law (Second Term)', 'القانون الإداري (الفصل الثاني)', Term::Second],
+        ['criminal-law-second-year-arabic', 'second-year', 'Criminal Law (2nd)', 'القانون الجنائي (الفرقة الثانية)', Term::Second],
+        ['administrative-judiciary-arabic', 'third-year', 'Administrative Judiciary (Second Term)', 'القضاء الإداري (الفصل الثاني)', Term::Second],
+        ['civil-procedure-law-arabic', 'third-year', 'Civil Procedure Law', 'قانون المرافعات', Term::Second],
+        ['criminal-law-third-year-arabic', 'third-year', 'Criminal Law (3rd)', 'القانون الجنائي (الفرقة الثالثة)', Term::Second],
+        ['criminal-procedure-arabic', 'fourth-year', 'Criminal Procedure', 'الإجراءات الجنائية', Term::Second],
+        ['compulsory-enforcement-arabic', 'fourth-year', 'Compulsory Enforcement', 'التنفيذ الجبري', Term::Second],
+        ['introduction-to-legal-sciences-arabic', 'first-year', 'Introduction to Legal Sciences', 'مدخل العلوم القانونية', Term::First],
+        ['history-of-legal-systems-arabic', 'first-year', 'History of Legal Systems (History of Law)', 'تاريخ النظم القانونية (تاريخ القانون)', Term::First],
+        ['law-of-evidence-arabic', 'second-year', 'Law of Evidence', 'قانون الإثبات', Term::First],
+        ['civil-law-sources-of-obligation-arabic', 'second-year', 'Civil Law (Sources of Obligation)', 'القانون المدني (مصادر الالتزام)', Term::First],
+        ['islamic-sharia-second-year-arabic', 'second-year', 'Islamic Sharia (2nd)', 'الشريعة الإسلامية (الفرقة الثانية)', Term::First],
+        ['administrative-law-first-term-arabic', 'second-year', 'Administrative Law (First Term)', 'القانون الإداري (الفصل الأول)', Term::First],
+        ['penal-law-arabic', 'second-year', 'Penal Law', 'قانون العقوبات', Term::First],
+        ['labour-law-arabic', 'third-year', 'Labour Law', 'قانون العمل', Term::First],
+        ['commercial-law-companies-arabic', 'third-year', 'Commercial Law (Commercial Companies)', 'القانون التجاري (الشركات التجارية)', Term::First],
+        ['administrative-judiciary-first-term-arabic', 'third-year', 'Administrative Judiciary (First Term)', 'القضاء الإداري (الفصل الأول)', Term::First],
+        ['civil-procedure-law-part-1-arabic', 'third-year', 'Civil Procedure Law (1)', 'قانون المرافعات (1)', Term::First],
+        ['nationality-and-status-of-foreigners-arabic', 'third-year', 'Nationality and the Status of Foreigners', 'الجنسية ومركز الأجانب', Term::First],
+        ['civil-law-third-year-arabic', 'third-year', 'Civil Law (3rd)', 'القانون المدني (الفرقة الثالثة)', Term::First],
+        ['special-criminal-legislation-arabic', 'third-year', 'Special Criminal Legislation', 'التشريعات الجنائية الخاصة', Term::First],
+        ['tax-legislation-arabic', 'fourth-year', 'Tax Legislation', 'التشريع الضريبي', Term::First],
+        ['civil-law-fourth-year-arabic', 'fourth-year', 'Civil Law (4th)', 'القانون المدني (الفرقة الرابعة)', Term::First],
+        ['social-legislation-arabic', 'fourth-year', 'Social Legislation', 'التشريعات الاجتماعية', Term::First],
+        ['principles-of-jurisprudence-arabic', 'fourth-year', 'Principles of Islamic Jurisprudence', 'أصول الفقه', Term::First],
     ];
 
     private const SECOND_TERM_INSTRUCTOR = 'Dr. Farag';
@@ -75,7 +93,13 @@ class ContentSeeder extends Seeder
         'legal-training-second-year' => ['legal-training', 'Legal Training', 'التدريب القانوني'],
         'criminal-law-second-year-arabic' => ['criminal-law-arabic', 'Criminal Law', 'القانون الجنائي'],
         'criminal-law-third-year-arabic' => ['criminal-law-arabic', 'Criminal Law', 'القانون الجنائي'],
-        'administrative-judiciary-arabic' => ['administrative-judiciary-arabic', 'Administrative Judiciary (Arabic)', 'القضاء الإداري (بالعربية)'],
+        'administrative-judiciary-arabic' => ['administrative-judiciary-arabic', 'Administrative Judiciary (Arabic, Second Term)', 'القضاء الإداري (الفصل الثاني)'],
+        'administrative-judiciary-first-term-arabic' => ['administrative-judiciary-first-term-arabic', 'Administrative Judiciary (Arabic, First Term)', 'القضاء الإداري (الفصل الأول)'],
+        'islamic-sharia-arabic' => ['islamic-sharia-arabic', 'Islamic Sharia', 'الشريعة الإسلامية'],
+        'islamic-sharia-second-year-arabic' => ['islamic-sharia-arabic', 'Islamic Sharia', 'الشريعة الإسلامية'],
+        'civil-law-arabic' => ['civil-law-arabic', 'Civil Law', 'القانون المدني'],
+        'civil-law-third-year-arabic' => ['civil-law-arabic', 'Civil Law', 'القانون المدني'],
+        'civil-law-fourth-year-arabic' => ['civil-law-arabic', 'Civil Law', 'القانون المدني'],
     ];
 
     private const FEATURED = ['anglo-american-law', 'international-law', 'legal-training'];
@@ -95,7 +119,7 @@ class ContentSeeder extends Seeder
             ]);
         }
 
-        $arabic = array_map(fn (array $course) => [...$course, null, null, Term::Second, CourseLanguage::Arabic], self::ARABIC_COURSES);
+        $arabic = array_map(fn (array $course) => [...array_slice($course, 0, 4), null, null, $course[4], CourseLanguage::Arabic], self::ARABIC_COURSES);
         foreach ([...self::COURSES, ...$arabic] as $index => $details) {
             [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr, $term] = $details;
             $language = $details[7] ?? CourseLanguage::English;

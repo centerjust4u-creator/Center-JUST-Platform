@@ -69,7 +69,7 @@ class BackupTest extends TestCase
         file_put_contents($log->path(), substr(file_get_contents($log->path()), 0, -200));
         $this->assertFalse(DatabaseCopy::isComplete($log->path()));
         $this->artisan('backup:restore', ['file' => $log->file_name, '--force' => true])->assertFailed();
-        $this->assertDatabaseCount('courses', 35);
+        $this->assertDatabaseCount('courses', 53);
     }
 
     public function test_old_copies_go_except_one_of_each_month(): void
