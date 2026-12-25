@@ -31,6 +31,15 @@ class Course extends Model
 
     protected $attributes = ['language' => 'english'];
 
+    protected static function booted(): void
+    {
+        static::saved(function (self $course) {
+            if ($course->wasRecentlyCreated || $course->wasChanged(['language', 'subject_id'])) {
+                $course->subject()->first()?->followCourses();
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [

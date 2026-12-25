@@ -87,7 +87,7 @@ class ExamResultResource extends Resource
 
         return [
             'year' => AcademicYear::whereKey($courses->pluck('academic_year_id'))->orderBy('position')->get()->mapWithKeys(fn (AcademicYear $year) => [$year->id => $year->text('name')])->all(),
-            'subject' => Subject::whereKey($courses->pluck('subject_id'))->orderBy('name_en')->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all(),
+            'subject' => Subject::whereKey($courses->pluck('subject_id'))->byName()->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all(),
             'course' => Fields::courseChoices(),
             'instructor' => Instructor::whereHas('courses')->orderBy('position')->get()->mapWithKeys(fn (Instructor $instructor) => [$instructor->id => $instructor->text('name')])->all(),
             'exam' => Exam::whereIn('course_id', $courses->pluck('id'))->where('status', '!=', 'draft')->latest()->get()->mapWithKeys(fn (Exam $exam) => [$exam->id => $exam->text('title')])->all(),

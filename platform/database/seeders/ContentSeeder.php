@@ -128,7 +128,7 @@ class ContentSeeder extends Seeder
             }
             $year = AcademicYear::where('slug', $year)->firstOrFail();
             [$subjectSlug, $subjectEn, $subjectAr] = self::SUBJECTS[$slug] ?? [$slug, $en, $ar];
-            $subject = Subject::firstOrCreate(['slug' => $subjectSlug], ['name_en' => $subjectEn, 'name_ar' => $subjectAr]);
+            $subject = Subject::firstOrCreate(['slug' => $subjectSlug], ['name_en' => $subjectEn, 'name_ar' => $subjectAr, 'language' => $language]);
             $subject->academicYears()->syncWithoutDetaching($year);
             $course = Course::create([
                 'slug' => $slug,

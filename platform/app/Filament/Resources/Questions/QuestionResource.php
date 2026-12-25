@@ -90,7 +90,7 @@ class QuestionResource extends Resource
     /** @return array<string, string> */
     public static function subjectChoices(): array
     {
-        return self::subjects()->orderBy('name_en')->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all();
+        return self::subjects()->byName()->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all();
     }
 
     public static function form(Schema $schema): Schema
@@ -127,7 +127,7 @@ class QuestionResource extends Resource
                     ->where(fn (Builder $query) => $query->where('academic_year_id', $year)
                         ->orWhere(fn (Builder $query) => $query->whereNull('academic_year_id')->whereHas('subject.academicYears', fn (Builder $query) => $query->whereKey($year)))))),
             SelectFilter::make('chapter_id')->label(__('Chapter'))->searchable()
-                ->options(fn () => $subjects()->with('chapters')->orderBy('name_en')->get()
+                ->options(fn () => $subjects()->with('chapters')->byName()->get()
                     ->mapWithKeys(fn (Subject $subject) => [$subject->text('name') => $subject->chapters->mapWithKeys(fn ($chapter) => [$chapter->id => $chapter->text('name')])->all()])->filter()),
             SelectFilter::make('topic')->label(__('Topic'))->searchable()
                 ->options(fn () => Topic::whereHas('chapter', fn (Builder $query) => $query->whereIn('subject_id', $subjects()->select('id')))->with('chapter')->orderBy('position')->get()
