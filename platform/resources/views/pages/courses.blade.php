@@ -18,14 +18,9 @@
         </nav>
       @endif
       @foreach ($shown as $year)
-        <section class="year-courses">
+        <section class="year-courses by-language">
           <h2>{{ $year->text('name') }}</h2>
-          <fieldset class="course-tabs">
-            <legend>{{ __('Language of the course') }}</legend>
-            @foreach (\App\Enums\CourseLanguage::cases() as $choice)
-              <label><input type="radio" name="{{ $year->slug }}" value="{{ $choice->value }}" @checked($language === $choice)><span>{{ $choice->tab() }}</span></label>
-            @endforeach
-          </fieldset>
+          <x-language-tabs :year="$year" :courses="$courses->get($year->id, collect())->when($term, fn ($all) => $all->where('term', $term))" :chosen="$language"/>
           @foreach (\App\Enums\CourseLanguage::cases() as $choice)
             @php($taught = $courses->get($year->id, collect())->where('language', $choice))
             <div class="taught-in-{{ $choice->value }}">
