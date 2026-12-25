@@ -40,6 +40,7 @@
           <a class="bell" href="{{ route('learn.notifications') }}" aria-label="{{ $unread ? __('Notifications, :count new', ['count' => $unread]) : __('Notifications') }}"><x-icon name="bell"/>@if ($unread)<span class="count" aria-hidden="true">{{ min($unread, 99) }}</span>@endif</a>
         @endif
         <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
+        <x-my-name class="login"/>
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
         @if ($links)
           <button class="menu" id="menu" type="button" aria-controls="nav" aria-expanded="false" aria-label="{{ __('Menu') }}"><x-icon name="menu"/><x-icon name="close"/></button>
@@ -47,6 +48,7 @@
       </div>
     </div>
   </header>
+  <x-my-name class="my-name-line"/>
   <div @class(['portal', 'wrap', 'no-menu' => ! $links])>
     @if ($links)
       <nav id="nav" class="portal-nav" aria-label="{{ __('Learning portal') }}">

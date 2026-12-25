@@ -7,6 +7,7 @@ The Laravel application behind https://centerjust.com. The static website in the
 Foundation (Phase 1):
 - All public pages in English and Arabic, filled from the database.
 - Student accounts: registration, email confirmation, sign-in, forgotten password, personal details, language choice.
+- Whoever is signed in sees their name at the top of every page, as a link to their account.
 - A student can ask for a place in a course. The request is saved and emailed to the center. It never opens access by itself.
 - The contact form saves each message and emails it to the center.
 - Six roles with their permissions, checked on the server, and a permanent record of important changes.

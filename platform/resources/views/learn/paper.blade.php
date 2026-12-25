@@ -34,6 +34,7 @@
     </header>
     <main class="wrap paper-body">
       <div class="paper-messages">
+        <p class="paper-name"><x-icon name="user"/><bdi>{{ auth()->user()->name }}</bdi></p>
         @if ($preview)<p class="notice">{{ __('This is how a student sees the exam. Nothing you do here is saved.') }} <a class="text-link" href="{{ url()->previous() }}">{{ __('Back to my pages') }}</a></p>@endif
         <p class="notice bad" id="problem" role="alert" hidden></p>
         <p class="sr" id="announce" role="status"></p>

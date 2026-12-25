@@ -63,7 +63,6 @@ progress::-moz-progress-bar{background:var(--gold-deep)}
 .completed{display:flex;align-items:center;gap:8px;font-weight:700;color:#2c6b3a}
 .lines{white-space:pre-line;margin-top:8px}
 .portal .filters{justify-content:flex-start;margin-bottom:20px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1000px){.two{grid-template-columns:1fr}}
 @media(max-width:1220px){
   .portal{grid-template-columns:1fr;padding-top:24px}
@@ -212,3 +211,8 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-inlin
 /* Small phones: the bell, the language and the menu button need the room. */
 @media(max-width:400px){.brand-emblem{width:52px}.brand-name{width:96px}.brand .slogan{display:none}.bar{gap:10px}}
 @media(max-width:335px){.brand-name{width:72px}}
+.paper-name{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:12px}
+.paper-name .icon{flex:none;width:20px;height:20px}
+.paper-name bdi{min-width:0;overflow-wrap:anywhere}
+/* This bar has no menu of pages, so the name fits in it from tablets up. */
+@media(min-width:901px){.my-name-line{display:none}.login.my-name{display:flex}.login.my-name bdi{max-width:220px}}
