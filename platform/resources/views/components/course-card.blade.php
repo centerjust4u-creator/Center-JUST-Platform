@@ -9,9 +9,9 @@
 <article>
   <p class="tag">{{ $course->yearAndTerm() }}</p>
   <{{ $level }}><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></{{ $level }}>
-  @if ($course->subject->text('name') !== $course->text('title'))
+  @unless (str_starts_with($course->text('title'), $course->subject->text('name')))
     <p>{{ __('Subject') }}: {{ $course->subject->text('name') }}</p>
-  @endif
+  @endunless
   <p class="terms">{{ $terms ? implode(' · ', $terms) : __('Instructor, price and dates on request.') }}</p>
   <div class="card-links">
     @if ($course->is_enrollment_open)

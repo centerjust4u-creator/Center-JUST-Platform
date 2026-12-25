@@ -31,13 +31,13 @@ class ContentSeeder extends Seeder
         ['economic-legislation', 'second-year', 'Economic Legislation', 'التشريعات الاقتصادية', 'Economic legal frameworks.', 'الأطر القانونية الاقتصادية.', Term::First],
         ['money-banking', 'second-year', 'Money & Banking', 'النقود والبنوك', 'Financial and banking studies.', 'الدراسات المالية والمصرفية.', Term::First],
         ['ai-law', 'second-year', 'AI & Law', 'الذكاء الاصطناعي والقانون', 'Law and emerging technologies.', 'القانون والتقنيات الحديثة.', Term::First],
-        ['legal-training', 'fourth-year', 'Legal Training', 'التدريب القانوني', 'Practical legal skills.', 'المهارات القانونية العملية.', Term::First],
+        ['legal-training', 'fourth-year', 'Legal Training (4th)', 'التدريب القانوني (الفرقة الرابعة)', 'Practical legal skills.', 'المهارات القانونية العملية.', Term::First],
         ['economics', 'first-year', 'Economics', 'الاقتصاد', null, null, Term::Second],
         ['criminology', 'first-year', 'Criminology', 'علم الإجرام', null, null, Term::Second],
         ['legal-research', 'first-year', 'Legal Research', 'البحث القانوني', null, null, Term::Second],
         ['contract-law', 'second-year', 'Contract Law', 'قانون العقود', null, null, Term::Second],
         ['international-law-part-2', 'second-year', 'International Law (Part 2)', 'القانون الدولي (الجزء الثاني)', null, null, Term::Second],
-        ['legal-training-second-year', 'second-year', 'Legal Training', 'التدريب القانوني', null, null, Term::Second],
+        ['legal-training-second-year', 'second-year', 'Legal Training (2nd)', 'التدريب القانوني (الفرقة الثانية)', null, null, Term::Second],
         ['arbitration', 'third-year', 'Arbitration', 'التحكيم', null, null, Term::Second],
         ['administrative-judiciary', 'third-year', 'Administrative Judiciary', 'القضاء الإداري', null, null, Term::Second],
         ['business-law', 'third-year', 'Business Law', 'قانون الأعمال', null, null, Term::Second],
@@ -51,8 +51,12 @@ class ContentSeeder extends Seeder
 
     private const SECOND_TERM_INSTRUCTOR = 'Dr. Farag';
 
-    /** Courses of a subject that another year also has. */
-    private const SUBJECTS = ['legal-training-second-year' => 'legal-training'];
+    /** Courses whose subject has another name, because two years share it. */
+    private const SUBJECTS = [
+        // course slug => slug, English, Arabic of the subject
+        'legal-training' => ['legal-training', 'Legal Training', 'التدريب القانوني'],
+        'legal-training-second-year' => ['legal-training', 'Legal Training', 'التدريب القانوني'],
+    ];
 
     private const FEATURED = ['anglo-american-law', 'international-law', 'legal-training'];
 
@@ -76,7 +80,8 @@ class ContentSeeder extends Seeder
                 continue;
             }
             $year = AcademicYear::where('slug', $year)->firstOrFail();
-            $subject = Subject::firstOrCreate(['slug' => self::SUBJECTS[$slug] ?? $slug], ['name_en' => $en, 'name_ar' => $ar]);
+            [$subjectSlug, $subjectEn, $subjectAr] = self::SUBJECTS[$slug] ?? [$slug, $en, $ar];
+            $subject = Subject::firstOrCreate(['slug' => $subjectSlug], ['name_en' => $subjectEn, 'name_ar' => $subjectAr]);
             $subject->academicYears()->syncWithoutDetaching($year);
             $course = Course::create([
                 'slug' => $slug,
