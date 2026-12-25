@@ -334,6 +334,27 @@ class AdministrationTest extends TestCase
         $this->get('/courses/ai-law-revision')->assertSee('1,200 EGP')->assertSee('Test Instructor')->assertSee('1 February 2027');
     }
 
+    public function test_only_a_subject_taught_in_arabic_needs_arabic_names(): void
+    {
+        $this->owner();
+        $form = ['name_en' => 'Space Law', 'academicYears' => [AcademicYear::firstWhere('slug', 'fourth-year')->id]];
+        Livewire::test(CreateSubject::class)->fillForm([...$form, 'language' => CourseLanguage::Arabic])->call('create')->assertHasFormErrors(['name_ar' => 'required']);
+        Livewire::test(CreateSubject::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+        $subject = Subject::firstWhere('slug', 'space-law');
+        $this->assertNull($subject->name_ar);
+
+        $chapter = ['name_en' => 'Orbits', 'topics' => [['name_en' => 'Satellites']]];
+        $add = fn (Subject $subject) => Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), $chapter);
+        $add($subject)->assertHasNoFormErrors();
+        $this->assertSame([null, null], [$subject->chapters()->sole()->name_ar, $subject->topics()->sole()->name_ar]);
+        $add(Subject::firstWhere('slug', 'labour-law-arabic'))->assertHasFormErrors(['name_ar' => 'required']);
+
+        app()->setLocale('ar');
+        $this->assertSame('Space Law', $subject->text('name'));
+        Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])->assertSee('Orbits')->assertSee('Satellites');
+    }
+
     public function test_only_a_course_taught_in_arabic_needs_an_arabic_title(): void
     {
         $this->owner();

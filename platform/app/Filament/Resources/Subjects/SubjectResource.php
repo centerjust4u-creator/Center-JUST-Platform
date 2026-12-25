@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -62,12 +63,12 @@ class SubjectResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make(__('Subject details'))->columns(2)->components([
-                ...Fields::names('name', __('English name'), __('Arabic name')),
+                ...Fields::names('name', __('English name'), __('Arabic name'), fn (Get $get) => CourseLanguage::Arabic->is($get('language'))),
                 CheckboxList::make('academicYears')->label(__('Academic years that study it'))->required()
                     ->relationship('academicYears', 'name_en', fn ($query) => $query->orderBy('position'))
                     ->getOptionLabelFromRecordUsing(fn (AcademicYear $record) => $record->text('name'))
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])->columnSpanFull(),
-                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)
+                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)->live()
                     ->helperText(__('A subject taught in Arabic shows its Arabic name on the English pages too. When you add a course, its subject follows the language of its courses.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Toggle::make('is_active')->label(__('In use'))->default(true)->columnSpanFull()

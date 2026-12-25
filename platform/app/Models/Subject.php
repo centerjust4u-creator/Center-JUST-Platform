@@ -38,7 +38,7 @@ class Subject extends Model
     /** The subjects taught in English first, each group in the order of the names it shows. */
     public function scopeByName(Builder $query): void
     {
-        $query->orderByDesc('subjects.language')->orderByRaw("case when subjects.language = 'arabic' then subjects.name_ar else subjects.name_en end");
+        $query->orderByDesc('subjects.language')->orderByRaw("case when subjects.language = 'arabic' then coalesce(subjects.name_ar, subjects.name_en) else subjects.name_en end");
     }
 
     /** Called when a course gets this subject or changes its language: the subject is Arabic while all its courses are. */

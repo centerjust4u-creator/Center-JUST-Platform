@@ -18,11 +18,11 @@ use Illuminate\Support\Str;
 class Fields
 {
     /** @return array{TextInput, TextInput} */
-    public static function names(string $field, string $english, string $arabic): array
+    public static function names(string $field, string $english, string $arabic, bool|Closure $arabicRequired = true): array
     {
         return [
             TextInput::make($field.'_en')->label($english)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'ltr', 'lang' => 'en']),
-            TextInput::make($field.'_ar')->label($arabic)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
+            TextInput::make($field.'_ar')->label($arabic)->required($arabicRequired)->maxLength(255)->trim()->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
         ];
     }
 
@@ -35,13 +35,13 @@ class Fields
      */
     public static function titles(Closure $language, bool $showSaved = true): array
     {
-        $isArabic = fn (TextInput $component) => in_array($component->evaluate($language), [CourseLanguage::Arabic, CourseLanguage::Arabic->value], true);
+        $isArabic = fn (TextInput $component) => CourseLanguage::Arabic->is($component->evaluate($language));
         $isAsked = fn (TextInput $component, ?Model $record) => $isArabic($component) || ($showSaved && filled($record?->title_ar));
-        [$english, $arabic] = self::names('title', __('English title'), __('Arabic title'));
+        [$english, $arabic] = self::names('title', __('English title'), __('Arabic title'), $isArabic);
 
         return [
             $english->columnSpan(fn (TextInput $component, ?Model $record) => $isAsked($component, $record) ? 1 : 'full'),
-            $arabic->required($isArabic)->visible($isAsked),
+            $arabic->visible($isAsked),
         ];
     }
 

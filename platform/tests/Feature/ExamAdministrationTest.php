@@ -212,6 +212,7 @@ class ExamAdministrationTest extends TestCase
 
             return null;
         };
+        $this->course()->subject->chapters()->create(['name_en' => 'A chapter without an Arabic name']);
         $write($header, ['Multiple choice', 'Good?', '', 'A', 1952, 1956, ''], ['', ''], ['Multiple choice', 'Bad?', '', 'D', 'Yes', 'No', ''], ['Essay', 'Discuss', '', '', '', '', 'Unknown'], ['Poem', 'x', '', '', '', '', '']);
         $this->assertStringContainsString('Row 4: The correct answer "D"', $text = $problems());
         $this->assertStringContainsString('Row 5: This subject has no chapter named "Unknown"', $text);
