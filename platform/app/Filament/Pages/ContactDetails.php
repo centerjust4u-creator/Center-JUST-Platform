@@ -62,7 +62,7 @@ class ContactDetails extends Page
             Section::make(__('Shown on the website'))->columns(2)->components([
                 TextInput::make('contact_email')->label(__('Email address'))->required()->maxLength(255)->trim()->rules(['email:rfc,filter'])
                     ->helperText(__('Course requests and messages are sent to this address too.'))->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'email']),
-                TextInput::make('whatsapp')->label(__('WhatsApp number'))->rules([new PhoneNumber, 'starts_with:+'])
+                TextInput::make('whatsapp')->label(__('Phone and WhatsApp number'))->rules([new PhoneNumber, 'starts_with:+'])
                     ->validationMessages(['starts_with' => __('Begin with + and the country code, for example +20.')])
                     ->mutateStateForValidationUsing($digits)->dehydrateStateUsing($digits)
                     ->helperText(__('With the country code, for example +20 100 000 0000. Leave it empty to hide it.'))->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel']),
