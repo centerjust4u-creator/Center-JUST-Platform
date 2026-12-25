@@ -24,6 +24,28 @@
     </div>
   </section>
 
+  <section class="band common-law">
+    <div class="wrap">
+      <div class="heading">
+        <h2>{{ __('The Anglo-American Legal System') }}</h2>
+        <p>{{ __('The common law tradition, from England to the United States.') }}</p>
+      </div>
+      <div class="common-law-photos">
+        <figure>
+          <img src="{{ asset('assets/westminster.webp') }}" width="1200" height="800" loading="lazy" alt="{{ __('The Houses of Parliament in London at night') }}">
+          <figcaption>{{ __('England') }}</figcaption>
+        </figure>
+        <figure>
+          <img src="{{ asset('assets/us-constitution.webp') }}" width="1200" height="800" loading="lazy" alt="{{ __('The Constitution of the United States on an American flag') }}">
+          <figcaption>{{ __('United States') }}</figcaption>
+        </figure>
+      </div>
+      @if ($angloAmericanLaw)
+        <a class="button gold" href="{{ route('course', $angloAmericanLaw) }}">{{ $angloAmericanLaw->text('title') }}</a>
+      @endif
+    </div>
+  </section>
+
   <section class="band white">
     <div class="wrap">
       <div class="heading"><h2>{{ __('Academic Programs') }}</h2><p>{{ __('Start with your academic year.') }}</p></div>

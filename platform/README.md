@@ -108,3 +108,7 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.
 - `resources/views`: the pages.
+
+## Photos on the home page
+Public domain (CC0) from goodfreephotos.com, cropped and with colours adjusted: the Houses of Parliament (Samuel Zeller) and the United States Constitution (wynpnt).
+The photos of the earlier website are listed in the README of the folder above.

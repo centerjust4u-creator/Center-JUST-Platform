@@ -1352,5 +1352,11 @@
     "It is off. Turn it on so that a stolen password alone opens nothing.": "متوقف. شغّله حتى لا تكفي كلمة مرور مسروقة لفتح أي شيء.",
     "Manage it": "إدارته",
     "The provided two factor authentication code was invalid.": "الكود غير صحيح. من فضلك اكتب الكود الظاهر الآن في التطبيق.",
-    "The provided two factor recovery code was invalid.": "كود الاسترداد غير صحيح أو سبق استخدامه."
+    "The provided two factor recovery code was invalid.": "كود الاسترداد غير صحيح أو سبق استخدامه.",
+    "The Anglo-American Legal System": "النظام القانوني الأنجلو أمريكي",
+    "The common law tradition, from England to the United States.": "تقاليد القانون العام (Common Law)، من إنجلترا إلى الولايات المتحدة.",
+    "The Houses of Parliament in London at night": "مبنى البرلمان البريطاني في لندن ليلًا",
+    "The Constitution of the United States on an American flag": "دستور الولايات المتحدة فوق العلم الأمريكي",
+    "England": "إنجلترا",
+    "United States": "الولايات المتحدة"
 }
