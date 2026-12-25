@@ -16,15 +16,16 @@ class ContactController extends Controller
 {
     public function create(Request $request): View
     {
-        $courses = Course::published()->with('academicYear')->get();
+        $user = $request->user();
+        $courses = Course::published()->forYearOf($user)->with('academicYear')->get();
         $course = $courses->firstWhere('slug', $request->query('course'));
-        $years = AcademicYear::active()->get();
+        $years = AcademicYear::active()->forYearOf($user)->get();
 
         return view('pages.contact', [
             'years' => $years,
             'courses' => $courses,
             'course' => $course,
-            'year' => $course?->academicYear ?? $years->firstWhere('slug', $request->query('year')),
+            'year' => $course?->academicYear ?? ($user?->student ? $years->first() : $years->firstWhere('slug', $request->query('year'))),
             'topic' => InquiryTopic::tryFrom((string) $request->string('topic')),
         ]);
     }
@@ -36,8 +37,8 @@ class ContactController extends Controller
             'email' => ['required', 'string', 'email:rfc,filter', 'max:255'],
             'phone' => ['required', 'string', new PhoneNumber],
             'topic' => ['required', Rule::enum(InquiryTopic::class)->only(InquiryTopic::forContactForm())],
-            'academic_year_id' => ['nullable', 'uuid', Rule::exists(AcademicYear::class, 'id')],
-            'course_id' => ['nullable', Rule::in(Course::published()->pluck('id'))],
+            'academic_year_id' => ['nullable', 'uuid', Rule::in(AcademicYear::forYearOf($request->user())->pluck('id'))],
+            'course_id' => ['nullable', Rule::in(Course::published()->forYearOf($request->user())->pluck('id'))],
             'message' => ['required', 'string', 'max:5000'],
         ]);
 

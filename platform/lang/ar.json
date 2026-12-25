@@ -1413,5 +1413,13 @@
     "Volume": "مستوى الصوت",
     "Speed": "السرعة",
     "Full screen": "ملء الشاشة",
-    "Leave full screen": "الخروج من ملء الشاشة"
+    "Leave full screen": "الخروج من ملء الشاشة",
+    "The courses of your academic year.": "كورسات فرقتك الدراسية.",
+    "That course is for another academic year. These are the courses of your year.": "هذا الكورس لفرقة دراسية أخرى. هذه كورسات فرقتك.",
+    "Is your year wrong? Write to us": "هل فرقتك غير صحيحة؟ راسلنا",
+    "Only the center can change your year.": "المركز فقط يمكنه تغيير فرقتك.",
+    "Change academic year": "تغيير الفرقة الدراسية",
+    "New academic year": "الفرقة الدراسية الجديدة",
+    "They will see only the courses of the new year. Courses already open for them stay open.": "سيرون كورسات الفرقة الجديدة فقط. الكورسات المفتوحة لهم بالفعل تظل مفتوحة.",
+    "The academic year is changed": "تم تغيير الفرقة الدراسية"
 }

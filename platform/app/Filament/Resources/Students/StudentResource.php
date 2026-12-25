@@ -8,6 +8,7 @@ use App\Filament\Support\Fields;
 use App\Models\AcademicYear;
 use App\Models\Student;
 use BackedEnum;
+use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
@@ -20,6 +21,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use UnitEnum;
 
 class StudentResource extends Resource
@@ -122,6 +124,15 @@ class StudentResource extends Resource
                     }),
             ])
             ->recordActions([ViewAction::make(), EditAction::make()])
+            ->toolbarActions([
+                BulkAction::make('changeYear')->label(__('Change academic year'))->icon(Heroicon::OutlinedAcademicCap)
+                    ->modalDescription(__('They will see only the courses of the new year. Courses already open for them stay open.'))
+                    ->schema([Select::make('academic_year_id')->label(__('New academic year'))->required()
+                        ->options(fn () => AcademicYear::active()->get()->mapWithKeys(fn ($year) => [$year->id => $year->text('name')]))])
+                    ->authorizeIndividualRecords('update')->deselectRecordsAfterCompletion()
+                    ->action(fn (Collection $records, array $data) => $records->each->update($data))
+                    ->successNotificationTitle(__('The academic year is changed')),
+            ])
             ->emptyStateHeading(__('No students yet'))
             ->emptyStateDescription(__('Students who register on the website appear here.'));
     }

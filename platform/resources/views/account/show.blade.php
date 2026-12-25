@@ -87,7 +87,7 @@
             <x-field name="email" type="email" bag="profile" :label="__('Email address')" :value="$user->email" dir="ltr" autocomplete="username" maxlength="255" :hint="__('If you change it, you will need to confirm the new address.')" required/>
             <x-field name="current_password" id="details-password" type="password" bag="profile" :label="__('Your password')" dir="ltr" autocomplete="current-password" :hint="__('Only needed if you change the email address.')"/>
             @if ($user->student)
-              <x-field name="academic_year_id" type="select" bag="profile" :label="__('Academic year')" required><x-year-options :years="$years" :selected="$user->student->academic_year_id"/></x-field>
+              <p>{{ __('Academic year') }}: <strong>{{ $user->student->academicYear->text('name') }}</strong><br><span class="note">{{ __('Only the center can change your year.') }} <a class="text-link" href="{{ route('learn.help') }}">{{ __('Is your year wrong? Write to us') }}</a></span></p>
             @endif
             <button class="button dark" type="submit">{{ __('Save details') }}</button>
           </form>

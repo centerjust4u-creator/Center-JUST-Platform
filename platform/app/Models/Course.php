@@ -79,6 +79,21 @@ class Course extends Model
             ->orderBy('position');
     }
 
+    /** What this person may choose from: a signed-in student only the courses of their own year, everyone else every year. */
+    public function scopeForYearOf(Builder $query, ?User $user): void
+    {
+        if ($user?->student) {
+            $query->where('academic_year_id', $user->student->academic_year_id);
+        }
+    }
+
+    /** The same for one course. A student also keeps every course the center has opened for them, whatever its year. */
+    public function isFor(?User $user): bool
+    {
+        return ! $user?->student || $this->academic_year_id === $user->student->academic_year_id
+            || $user->student->enrollments()->where('course_id', $this->getKey())->exists();
+    }
+
     /** Courses still missing something a student needs to know before joining. */
     public function scopeIncomplete(Builder $query): void
     {

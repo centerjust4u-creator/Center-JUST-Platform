@@ -1,16 +1,21 @@
 @php($url = fn (array $change) => route('courses', array_filter(array_merge(['language' => $language === \App\Enums\CourseLanguage::English ? null : $language->value, 'year' => $chosen?->slug, 'term' => $term?->value], $change))))
 <x-layout :title="__('Courses')" :description="__('Law courses for each academic year of the English Section.')">
-  <x-banner photo="library" :title="__('Courses')" :text="__('Choose your year to see its subjects.')">
+  <x-banner photo="library" :title="__('Courses')" :text="$own ? __('The courses of your academic year.') : __('Choose your year to see its subjects.')">
     <p class="total">{{ __('Total courses') }}: <strong>{{ $total }}</strong></p>
   </x-banner>
   <section class="band">
     <div class="wrap">
+      @if (session('status') === 'other-year')
+        <p class="notice" role="status">{{ __('That course is for another academic year. These are the courses of your year.') }} <a class="text-link" href="{{ route('learn.help') }}">{{ __('Is your year wrong? Write to us') }}</a></p>
+      @endif
+      @unless ($own)
       <nav class="filters" aria-label="{{ __('Academic year') }}">
         <a href="{{ $url(['year' => null]) }}" @if (! $chosen) aria-current="true" @endif>{{ __('All years') }}</a>
         @foreach ($years as $year)
           <a href="{{ $url(['year' => $year->slug]) }}" @if ($chosen?->is($year)) aria-current="true" @endif>{{ $year->text('name') }}</a>
         @endforeach
       </nav>
+      @endunless
       @if ($hasTerms)
         <nav class="filters" aria-label="{{ __('Term') }}">
           <a href="{{ $url(['term' => null]) }}" @if (! $term) aria-current="true" @endif>{{ __('Both terms') }}</a>
@@ -18,6 +23,9 @@
             <a href="{{ $url(['term' => $choice->value]) }}" @if ($term === $choice) aria-current="true" @endif>{{ $choice->getLabel() }}</a>
           @endforeach
         </nav>
+      @endif
+      @if ($shown->isEmpty())
+        <p class="none-yet">{{ __('New courses will be listed here. Tell us which subject you need.') }} <a class="text-link" href="{{ route('contact') }}">{{ __('Contact Us') }}</a></p>
       @endif
       @foreach ($shown as $year)
         <section class="year-courses by-language">
