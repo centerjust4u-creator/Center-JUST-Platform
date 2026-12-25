@@ -317,13 +317,14 @@ class AdministrationTest extends TestCase
         $subject = Subject::firstWhere('slug', 'ai-law');
         $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي']);
         $form = [
-            'title_en' => 'AI & Law: revision', 'title_ar' => 'مراجعة', 'academic_year_id' => $subject->academicYears->first()->id,
+            'title_en' => 'AI & Law: revision', 'academic_year_id' => $subject->academicYears->first()->id,
             'subject_id' => $subject->id, 'instructors' => [$instructor->id], 'price_egp' => 1200,
             'starts_on' => '2027-02-01', 'ends_on' => '2027-01-01', 'status' => CourseStatus::Draft, 'is_enrollment_open' => true,
         ];
         Livewire::test(CreateCourse::class)->fillForm($form)->call('create')->assertHasFormErrors(['ends_on']);
         Livewire::test(CreateCourse::class)->fillForm([...$form, 'ends_on' => '2027-05-01'])->call('create')->assertHasNoFormErrors();
-        $course = Course::firstWhere('title_ar', 'مراجعة');
+        $course = Course::firstWhere('title_en', 'AI & Law: revision');
+        $this->assertNull($course->title_ar);
         $this->assertSame('ai-law-revision', $course->slug);
         $this->assertSame('2027-02-01', $course->starts_on->toDateString());
         $this->assertDatabaseHas(AuditLog::class, ['action' => 'instructor-assigned', 'subject_id' => $course->id]);
@@ -331,6 +332,54 @@ class AdministrationTest extends TestCase
 
         Livewire::test(EditCourse::class, ['record' => $course->slug])->fillForm(['status' => CourseStatus::Published])->call('save')->assertHasNoFormErrors();
         $this->get('/courses/ai-law-revision')->assertSee('1,200 EGP')->assertSee('Test Instructor')->assertSee('1 February 2027');
+    }
+
+    public function test_only_a_subject_taught_in_arabic_needs_arabic_names(): void
+    {
+        $this->owner();
+        $form = ['name_en' => 'Space Law', 'academicYears' => [AcademicYear::firstWhere('slug', 'fourth-year')->id]];
+        Livewire::test(CreateSubject::class)->fillForm([...$form, 'language' => CourseLanguage::Arabic])->call('create')->assertHasFormErrors(['name_ar' => 'required']);
+        Livewire::test(CreateSubject::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+        $subject = Subject::firstWhere('slug', 'space-law');
+        $this->assertNull($subject->name_ar);
+
+        $chapter = ['name_en' => 'Orbits', 'topics' => [['name_en' => 'Satellites']]];
+        $add = fn (Subject $subject) => Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), $chapter);
+        $add($subject)->assertHasNoFormErrors();
+        $this->assertSame([null, null], [$subject->chapters()->sole()->name_ar, $subject->topics()->sole()->name_ar]);
+        $add(Subject::firstWhere('slug', 'labour-law-arabic'))->assertHasFormErrors(['name_ar' => 'required']);
+
+        app()->setLocale('ar');
+        $this->assertSame('Space Law', $subject->text('name'));
+        Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])->assertSee('Orbits')->assertSee('Satellites');
+    }
+
+    public function test_only_a_course_taught_in_arabic_needs_an_arabic_title(): void
+    {
+        $this->owner();
+        $subject = Subject::firstWhere('slug', 'ai-law');
+        $form = ['title_en' => 'Revision', 'academic_year_id' => $subject->academicYears->first()->id, 'subject_id' => $subject->id];
+        Livewire::test(CreateCourse::class)->assertFormFieldHidden('title_ar')
+            ->fillForm([...$form, 'language' => CourseLanguage::Arabic])->assertFormFieldVisible('title_ar')
+            ->call('create')->assertHasFormErrors(['title_ar' => 'required'])
+            ->fillForm(['title_ar' => 'مراجعة'])->call('create')->assertHasNoFormErrors();
+        $this->assertSame('مراجعة', Course::firstWhere('slug', 'revision')->title_ar);
+        Livewire::test(CreateCourse::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+        $course = Course::firstWhere('slug', 'revision-2');
+        Livewire::test(EditCourse::class, ['record' => $course->slug])->assertFormFieldHidden('title_ar');
+
+        // An Arabic title saved earlier stays, and can be emptied.
+        $saved = $this->course();
+        $old = $saved->title_ar;
+        $edit = fn () => Livewire::test(EditCourse::class, ['record' => $saved->slug])->assertFormFieldVisible('title_ar');
+        $edit()->fillForm(['price_egp' => 900])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($old, $saved->refresh()->title_ar);
+        $edit()->fillForm(['title_ar' => ''])->call('save')->assertHasNoFormErrors();
+        $this->assertNull($saved->refresh()->title_ar);
+
+        $course->update(['status' => CourseStatus::Published]);
+        $this->withSession(['locale' => 'ar'])->get('/courses/revision-2')->assertOk()->assertSee('Revision');
     }
 
     public function test_a_course_cannot_have_a_subject_of_another_year(): void

@@ -37,7 +37,7 @@ class LecturesRelationManager extends ContentRelationManager
         return $schema->columns(2)->components([
             Select::make('course_section_id')->label(__('Section'))->required()->columnSpanFull()
                 ->options(fn () => $this->getOwnerRecord()->sections()->get()->mapWithKeys(fn (CourseSection $section) => [$section->id => $section->text('title')]))
-                ->createOptionForm(Fields::names('title', __('English title'), __('Arabic title')))
+                ->createOptionForm($this->titles(showSaved: false))
                 ->createOptionUsing(function (array $data) {
                     abort_unless($this->mayChange(), 403);
 
@@ -45,7 +45,7 @@ class LecturesRelationManager extends ContentRelationManager
                 })
                 ->createOptionModalHeading(__('Add a section'))
                 ->helperText(__('Press + to add a section, such as "Week 1".')),
-            ...Fields::names('title', __('English title'), __('Arabic title')),
+            ...$this->titles(),
             ...Fields::texts('description', __('English description'), __('Arabic description')),
             Radio::make('status')->label(__('Publication'))->options(CourseStatus::class)->default(CourseStatus::Draft)->required()
                 ->descriptions([
