@@ -152,6 +152,46 @@
   showTime();
 })();
 
+/* A game in its closed frame. It cannot reach this page; it only sends the text it wants to keep, such as a best score. */
+(() => {
+  const box = document.getElementById("game");
+  if (!box) return;
+  const frame = box.querySelector("iframe");
+  const key = box.dataset.saved;
+  window.addEventListener("message", (event) => {
+    const text = event.data?.game;
+    if (event.source !== frame.contentWindow || typeof text !== "string" || text.length > 200000) return;
+    try { localStorage.setItem(key, text); } catch { /* no room: the game goes on without it */ }
+  });
+  // The keys work at once, without a click into the game first.
+  frame.addEventListener("load", () => { if (document.activeElement === document.body) frame.focus({ preventScroll: true }); });
+  let kept = "";
+  try { kept = localStorage.getItem(key) ?? ""; } catch { /* nothing kept */ }
+  // What follows the "#" stays in the browser and is not sent to the server.
+  frame.src = `${frame.dataset.src}#${encodeURIComponent(kept)}`;
+
+  const button = document.getElementById("game-full");
+  const label = button.querySelector("span");
+  const off = label.textContent;
+  const show = () => {
+    const full = (document.fullscreenElement ?? document.webkitFullscreenElement) === box || box.classList.contains("filled");
+    box.classList.toggle("full", full);
+    label.textContent = full ? button.dataset.on : off;
+  };
+  // An iPhone has no full screen for pages: the game covers the page instead.
+  const fill = (on) => { box.classList.toggle("filled", on); show(); };
+  button.addEventListener("click", async () => {
+    if (box.classList.contains("filled")) fill(false);
+    else if (box.classList.contains("full")) (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+    else {
+      const ask = box.requestFullscreen ?? box.webkitRequestFullscreen;
+      try { if (ask) await ask.call(box); else fill(true); } catch { fill(true); }
+    }
+    frame.focus({ preventScroll: true });
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((event) => document.addEventListener(event, show));
+})();
+
 /* Paying for a course: copy buttons, and one press of the send button is enough. */
 (() => {
   if (navigator.clipboard) {

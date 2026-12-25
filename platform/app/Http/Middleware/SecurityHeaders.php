@@ -13,9 +13,10 @@ class SecurityHeaders
         $response = $next($request);
         $response->headers->add([
             'X-Content-Type-Options' => 'nosniff',
-            'X-Frame-Options' => 'DENY',
+            // Only a game may be framed, and only by our own page.
+            'X-Frame-Options' => $response->headers->get('X-Frame-Options', 'DENY'),
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
-            'Referrer-Policy' => 'strict-origin-when-cross-origin',
+            'Referrer-Policy' => $response->headers->get('Referrer-Policy', 'strict-origin-when-cross-origin'),
         ]);
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');

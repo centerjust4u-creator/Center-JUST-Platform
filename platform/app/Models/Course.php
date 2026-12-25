@@ -179,6 +179,11 @@ class Course extends Model
         return $this->hasMany(Material::class)->orderBy('position');
     }
 
+    public function games(): HasMany
+    {
+        return $this->hasMany(Game::class)->orderBy('position');
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
