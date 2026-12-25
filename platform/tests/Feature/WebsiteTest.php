@@ -207,6 +207,24 @@ class WebsiteTest extends TestCase
         $this->get('/courses')->assertDontSee('Second Year');
     }
 
+    public function test_the_courses_page_begins_with_the_total_of_published_courses(): void
+    {
+        $total = Course::count();
+        $see = fn (string $address, int $number, string $words = 'Total courses') => $this->get($address)
+            ->assertSeeInOrder([$words.': <strong>'.$number.'</strong>', 'class="filters"'], false);
+
+        $see('/courses', $total);
+        $see('/courses?year=first-year&term=first&language=arabic', $total);
+        $see('/courses?lang=ar', $total, 'إجمالي الكورسات');
+        $this->get('/programs?lang=en')->assertDontSee('Total courses');
+
+        $this->course('ai-law')->update(['status' => CourseStatus::Draft]);
+        $see('/courses', $total - 1);
+        $year = AcademicYear::firstWhere('slug', 'first-year');
+        $year->update(['is_active' => false]);
+        $see('/courses', $total - 1 - $year->courses()->count());
+    }
+
     public function test_only_published_instructors_are_shown(): void
     {
         $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي']);

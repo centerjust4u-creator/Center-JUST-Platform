@@ -86,14 +86,16 @@ class AdministrationTest extends TestCase
         ]);
     }
 
-    public function test_the_subjects_page_begins_with_the_total_of_all_courses(): void
+    public function test_the_subjects_and_courses_pages_begin_with_the_total_of_all_courses(): void
     {
         $this->owner();
         Course::first()->update(['status' => CourseStatus::Archived]);
         $total = Course::count();
 
-        $this->get(SubjectResource::getUrl())->assertOk()
-            ->assertSeeInOrder(['Total courses', '<strong>'.$total.'</strong>', 'fi-ta-table'], false);
+        foreach ([SubjectResource::getUrl(), CourseResource::getUrl()] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSeeInOrder(['Total courses', '<strong>'.$total.'</strong>', 'fi-ta-table'], false);
+        }
         Course::first()->delete();
         $this->get(SubjectResource::getUrl())->assertSee('<strong>'.($total - 1).'</strong>', false);
     }

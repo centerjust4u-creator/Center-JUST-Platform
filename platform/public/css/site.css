@@ -78,6 +78,8 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .banner .wrap{padding-block:clamp(48px,7vw,92px)}
 .banner h1{font-size:clamp(34px,4.4vw,56px)}
 .banner p{margin-top:12px;font-size:19px;color:#e3eaf3;max-width:46ch}
+.banner .total{font-weight:600;color:#fff}
+.banner .total strong{color:#f5d77f;font-size:1.4em}
 .banner.library{--photo:url(../assets/library.webp);--at:50% 42%}
 .banner.campus{--photo:url(../assets/cairo-university.webp);--at:50% 24%}
 .banner.writing{--photo:url(../assets/writing.webp);--at:50% 60%}

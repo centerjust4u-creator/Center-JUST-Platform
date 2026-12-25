@@ -29,7 +29,7 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 .cj-changes th{background:#f7f6f1;font-weight:600}
 .cj-changes tr+tr td{border-top:1px solid #e2ddcf}
 
-/* The number of all courses, under the title of the subjects page. */
+/* The number of all courses, under the title of the subjects and courses pages. */
 .cj-total{color:#071b36;font-size:17px}
 .cj-total strong{font-size:20px;font-weight:700}
 
