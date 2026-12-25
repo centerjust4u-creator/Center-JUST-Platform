@@ -16,7 +16,7 @@ enum AnswerReview: string implements HasDescription, HasLabel
     {
         return match ($this) {
             self::Never => __('Never'),
-            self::AfterClose => __('After the exam has closed for everybody'),
+            self::AfterClose => __('After it has closed for everybody'),
             self::WithResult => __('Together with the result'),
         };
     }

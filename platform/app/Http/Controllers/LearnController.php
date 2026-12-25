@@ -67,14 +67,14 @@ class LearnController extends Controller
 
         $course->load([
             'subject', 'instructors', 'academicYear',
-            'sections.lectures' => fn ($query) => $query->published()->with(['video', 'progress' => $this->own($student)]),
+            'lectures' => fn ($query) => $query->published()->with(['video', 'progress' => $this->own($student)]),
             'materials' => fn ($query) => $query->whereNull('lecture_id')->open(),
+            'quizzes' => fn ($query) => $query->published()->with(['attempts' => fn ($query) => $query->counted()->where('student_id', $student?->id)]),
         ]);
-        $course->sections->flatMap->lectures->each->setRelation('course', $course);
+        $course->lectures->concat($course->quizzes)->each->setRelation('course', $course);
 
         return view('learn.course', [
             'course' => $course,
-            'sections' => $course->sections->filter(fn ($section) => $section->lectures->isNotEmpty()),
             'enrollment' => $staff ? null : $this->enrollments($student)->firstWhere('course_id', $course->id),
         ]);
     }
@@ -82,9 +82,7 @@ class LearnController extends Controller
     public function lectures(Request $request): View
     {
         return view('learn.lectures', $this->filtered($request, fn (Student $student, $courses) => Lecture::open()
-            ->join('course_sections', 'course_sections.id', '=', 'lectures.course_section_id')->select('lectures.*')
-            ->whereIn('lectures.course_id', $courses)->with(['section', 'video', 'progress' => $this->own($student)])
-            ->orderBy('course_sections.position')->orderBy('lectures.position')->get()));
+            ->whereIn('course_id', $courses)->with(['video', 'progress' => $this->own($student)])->orderBy('position')->get()));
     }
 
     public function materials(Request $request): View
@@ -108,10 +106,9 @@ class LearnController extends Controller
     {
         Gate::authorize('view', $lecture);
         $student = $request->user()->student;
-        $lecture->load(['course', 'section', 'video', 'materials' => fn ($query) => $query->open()]);
+        $lecture->load(['course', 'video', 'materials' => fn ($query) => $query->open()]);
 
-        // In the order of the course page: by section, then by lecture.
-        $all = $lecture->course->sections()->with(['lectures' => fn ($query) => $query->open()])->get()->flatMap->lectures;
+        $all = $lecture->course->lectures()->open()->get();
         $index = $all->search(fn (Lecture $other) => $other->is($lecture));
 
         $staff = Gate::allows('manageContent', $lecture->course);

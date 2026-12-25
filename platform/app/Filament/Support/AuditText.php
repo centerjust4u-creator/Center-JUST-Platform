@@ -116,7 +116,7 @@ class AuditText
             'duration_minutes' => __('Duration in minutes'), 'attempts_allowed' => __('Attempts for each student'), 'pass_percent' => __('Passing score'),
             'opens_at' => __('Opens on'), 'closes_at' => __('Closes on'), 'selection' => __('How are the questions chosen?'),
             'draw_for_each' => __('Draw new questions for each attempt'), 'shuffle_questions' => __('Mix the order of the questions'), 'shuffle_options' => __('Mix the order of the choices'),
-            'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'),
+            'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'), 'is_quiz' => __('Quiz'),
             'received_egp' => __('Money received'), 'approved_reference' => __('Approved transaction number'), 'subscription_id' => __('Period of access'),
             'body_en' => __('Text in English'), 'body_ar' => __('Text in Arabic'), 'kind' => __('Kind'), 'audience' => __('Who receives it?'), 'send_email' => __('Also send it by email'),
             'publish_at' => __('Goes out on'), 'sent_at' => __('Sent on'), 'withdrawn_at' => __('Taken back on'), 'reminded_at' => __('Reminded on'), 'report' => __('Report'), 'format' => __('File'),
