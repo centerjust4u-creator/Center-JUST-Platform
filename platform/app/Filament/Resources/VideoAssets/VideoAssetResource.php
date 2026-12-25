@@ -40,7 +40,7 @@ class VideoAssetResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return __('Videos and space');
+        return __('Videos');
     }
 
     public static function table(Table $table): Table

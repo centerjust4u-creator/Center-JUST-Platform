@@ -7,7 +7,7 @@
         'messages' => [
             'type' => __('Please choose an MP4 video. If yours is another kind, save or export it as MP4 first.'),
             'size' => __('This video is larger than 3 GB. Export it in 720p, which is clear enough for a lecture and much smaller.'),
-            'space' => __('There is not enough space left on the server. Delete videos you no longer use, under "Videos and space".'),
+            'space' => __('There is not enough space left on the server. Delete videos you no longer use, under "Videos".'),
             'signin' => __('You are no longer signed in, or may not change this lecture. Sign in again, choose the same file, and the upload continues.'),
             'failed' => __('The upload stopped. Choose the same file again and it continues where it stopped.'),
         ],
