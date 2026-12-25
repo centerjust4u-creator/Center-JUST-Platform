@@ -48,6 +48,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/lectures', 'lectures')->name('learn.lectures');
         Route::get('/lectures/{lecture}', 'lecture')->name('learn.lecture');
         Route::post('/lectures/{lecture}/progress', 'saveProgress')->middleware('throttle:60,1')->name('learn.progress.save');
+        Route::post('/lectures/{lecture}/video-rule', 'acceptVideoRule')->name('learn.video-rule');
         Route::post('/lectures/{lecture}/complete', 'complete')->name('learn.complete');
         Route::get('/materials', 'materials')->name('learn.materials');
         Route::get('/progress', 'progress')->name('learn.progress');

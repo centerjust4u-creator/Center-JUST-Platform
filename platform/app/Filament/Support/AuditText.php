@@ -222,6 +222,7 @@ class AuditText
                     'contact_email' => __('Email address'),
                     'whatsapp' => __('WhatsApp'),
                     'slogan_en', 'slogan_ar' => __('Slogan under the logo'),
+                    'video_rule_en', 'video_rule_ar' => __('Rule for videos'),
                     'instapay_name' => __('Account name'),
                     'instapay_address' => __('InstaPay address'),
                     'instapay_phone' => __('Mobile number for InstaPay'),
