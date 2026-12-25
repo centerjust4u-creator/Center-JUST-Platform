@@ -26,6 +26,7 @@
   @endif
   <link rel="icon" type="image/png" href="{{ asset('assets/icon.png') }}">
   <link rel="apple-touch-icon" href="{{ asset('assets/icon.png') }}">
+  <script src="{{ $file('js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ $file('css/site.css') }}">
   {{ $head ?? '' }}
 </head>

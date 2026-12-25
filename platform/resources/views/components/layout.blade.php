@@ -38,8 +38,10 @@
           <a class="menu-only" href="{{ route('login') }}">{{ __('Student Login') }}</a>
           <a class="menu-only" href="{{ route('register') }}">{{ __('Register Now') }}</a>
         @endauth
+        <x-theme class="menu-only"/>
       </nav>
       <div class="actions">
+        <x-theme/>
         <a class="lang" href="{{ $switchUrl }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
         @auth
           @if ($isStudent)<a class="login" href="{{ route('learn') }}"><x-icon name="play"/><span>{{ __('My Learning') }}</span></a>@endif

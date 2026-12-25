@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
+use App\Enums\Role;
 use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
@@ -329,5 +330,15 @@ class WebsiteTest extends TestCase
         config(['app.debug' => false]);
         $response = $this->get('/')->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertStringContainsString("default-src 'self'", $response->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_dark_mode_has_a_button_everywhere_and_is_chosen_before_anything_is_drawn(): void
+    {
+        foreach (['/', '/login'] as $page) {
+            $this->get($page)->assertSeeInOrder(['js/theme.js', 'css/site.css', 'class="theme', 'Dark mode'], false);
+        }
+        $this->actingAs($this->enrolled())->get('/learn')->assertSeeInOrder(['js/theme.js', 'css/site.css', 'class="theme'], false);
+        $this->actingAs($this->staff(Role::SuperAdministrator))->get('/admin')->assertSee('class="theme', false)->assertSee('js/theme.js', false);
+        $this->actingAs($this->instructor($this->course()))->get('/teach')->assertSee('class="theme', false)->assertSee('js/theme.js', false);
     }
 }

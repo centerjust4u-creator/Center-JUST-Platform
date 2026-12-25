@@ -50,6 +50,10 @@ Security and daily operation (Phase 7), in English and Arabic:
 - A changed password signs out every other device, and a new email address needs the password.
 - A copy of the whole database every night at 3:30 Cairo time. Kept for 14 days, and one a month for six months. Only the Super Administrator can download one, at `/admin/backups`. If a copy fails or is late, they get an email or a warning on the dashboard.
 
+Dark mode, everywhere:
+- The moon button beside the language (in the menu on phones) turns every page dark, the sun turns it light again. The choice stays in that browser; a new visitor starts with light.
+- The colours are variables at the top of `site.css` and `admin.css`. New pages use those, so they work in both.
+
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.

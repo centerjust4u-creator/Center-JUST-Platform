@@ -28,6 +28,7 @@
       <div class="wrap">
         <img src="{{ asset('assets/logo-emblem.webp') }}" width="300" height="189" alt="CENTER JUST">
         <h1>{{ $exam->text('title') }}</h1>
+        <x-theme/>
         <a class="lang" href="?lang={{ $other }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
         <p class="clock"><span class="sr">{{ __('Time left') }}</span> <b id="clock" dir="ltr">{{ gmdate('G:i:s', $attempt->secondsLeft()) }}</b></p>
       </div>

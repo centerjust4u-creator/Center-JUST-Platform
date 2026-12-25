@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Http\Middleware\BlockDeactivatedUsers;
 use Filament\Actions\Action;
+use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -34,7 +35,7 @@ class PanelLook
             ->brandLogo(fn () => view('admin.logo'))
             ->brandLogoHeight('2.75rem')
             ->favicon(fn () => asset('assets/icon.png'))
-            ->darkMode(false)
+            ->defaultThemeMode(ThemeMode::Light)
             ->globalSearch(false)
             ->defaultAvatarProvider(InitialsAvatar::class)
             ->userMenuItems([
