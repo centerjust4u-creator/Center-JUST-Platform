@@ -3,7 +3,21 @@
 @font-face{font-family:Cairo;src:url(../assets/fonts/cairo-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 @font-face{font-family:Cairo;src:url(../assets/fonts/cairo-arabic-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
 
-body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
+/* The same two sets of colours as the website (site.css). Dark mode is chosen with the moon button (js/theme.js). */
+:root{
+  --cj-page:#f7f6f1;--cj-card:#fff;--cj-line:#e2ddcf;--cj-track:#e7e2d4;--cj-ink:#071b36;--cj-muted:#4d5d72;--cj-link:#10365c;--cj-chosen:#eef3f9;--cj-chosen-line:#bfd0e3;
+  --cj-good:#2c6b3a;--cj-good-back:#eef5ee;--cj-good-line:#9dbf9d;--cj-bad:#b3261e;--cj-bad-back:#fbeeed;--cj-bad-line:#dda19c;
+}
+:root.dark{
+  --cj-page:#0c1626;--cj-card:#17263c;--cj-line:#2b3c55;--cj-track:#2b3c55;--cj-ink:#e9eef5;--cj-muted:#adbaca;--cj-link:#a9cbef;--cj-chosen:#1d3654;--cj-chosen-line:#3a5678;
+  --cj-good:#8fd3a0;--cj-good-back:#16301f;--cj-good-line:#37663f;--cj-bad:#ffb4ab;--cj-bad-back:#3b1d1f;--cj-bad-line:#7c3d3c;
+  /* Filament's own greys and blues, turned to the same navy. */
+  --gray-950:#0c1626;--gray-900:#17263c;--gray-800:#22344f;--gray-700:#33475f;--gray-600:#4c5f78;--gray-500:#97a6b9;--gray-400:#adbaca;
+  --primary-400:#a9cbef;--primary-500:#34699f;--primary-600:#2a5a8f;
+}
+.dark .fi-fo-radio-label-description{color:var(--gray-400)}
+
+body.fi-body{background:var(--cj-page);font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 :root[lang=ar] body.fi-body{font-family:Cairo,Tahoma,sans-serif}
 
 .cj-logo{display:flex;align-items:center;gap:8px;height:100%}
@@ -21,21 +35,21 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 
 .fi-topbar{background:#071b36!important;border-bottom:2px solid #e9bf5b;box-shadow:none!important}
 .fi-topbar :is(.fi-topbar-open-sidebar-btn,.fi-topbar-close-sidebar-btn,.fi-topbar-open-collapse-sidebar-btn,.fi-topbar-close-collapse-sidebar-btn){color:#fff}
-.fi-sidebar.fi-sidebar-open{background:#fff}
+.fi-sidebar.fi-sidebar-open{background:var(--cj-card)}
 .fi-ta-table td{vertical-align:middle}
 
 /* Phone numbers and email addresses keep their direction in Arabic, but stay on the right-hand side. */
 .cj-ltr{unicode-bidi:isolate}
 :root[dir=rtl] .cj-ltr{text-align:right}
 
-.cj-changes{overflow-x:auto;border:1px solid #e2ddcf;border-radius:10px}
+.cj-changes{overflow-x:auto;border:1px solid var(--cj-line);border-radius:10px}
 .cj-changes table{width:100%;border-collapse:collapse;font-size:14px}
 .cj-changes :is(th,td){padding:9px 12px;text-align:start;vertical-align:top;overflow-wrap:anywhere}
-.cj-changes th{background:#f7f6f1;font-weight:600}
-.cj-changes tr+tr td{border-top:1px solid #e2ddcf}
+.cj-changes th{background:var(--cj-page);font-weight:600}
+.cj-changes tr+tr td{border-top:1px solid var(--cj-line)}
 
 /* The number of all courses, under the title of the subjects and courses pages. */
-.cj-total{color:#071b36;font-size:17px}
+.cj-total{color:var(--cj-ink);font-size:17px}
 .cj-total strong{font-size:20px;font-weight:700}
 
 /* On a phone the logo stays in the bar, beside the menu button. */
@@ -53,78 +67,87 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 
 /* Uploading a lecture video. */
 .cj-upload{display:grid;gap:10px;font-size:14px}
-.cj-upload-button{display:grid;place-items:center;min-height:96px;padding:16px;border:2px dashed #8793a3;border-radius:10px;font-weight:600;color:#10365c;text-align:center;overflow-wrap:anywhere;cursor:pointer}
-.cj-upload-button:hover{background:#f7f6f1}
+.cj-upload-button{display:grid;place-items:center;min-height:96px;padding:16px;border:2px dashed #8793a3;border-radius:10px;font-weight:600;color:var(--cj-link);text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.cj-upload-button:hover{background:var(--cj-page)}
 .cj-upload-button:focus-within{outline:3px solid #e9bf5b;outline-offset:2px}
 .cj-upload-button.busy{cursor:default;border-style:solid}
 .cj-upload-button input{position:absolute;opacity:0;width:1px;height:1px}
-.cj-upload progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;background:#e7e2d4;overflow:hidden}
-.cj-upload progress::-webkit-progress-bar{background:#e7e2d4}
-.cj-upload progress::-webkit-progress-value{background:#10365c}
-.cj-upload progress::-moz-progress-bar{background:#10365c}
-.cj-good{color:#2c6b3a;font-weight:600}
-.cj-bad{color:#b3261e;font-weight:600}
+.cj-upload progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:5px;background:var(--cj-track);overflow:hidden}
+.cj-upload progress::-webkit-progress-bar{background:var(--cj-track)}
+.cj-upload progress::-webkit-progress-value{background:var(--cj-link)}
+.cj-upload progress::-moz-progress-bar{background:var(--cj-link)}
+.cj-good{color:var(--cj-good);font-weight:600}
+.cj-bad{color:var(--cj-bad);font-weight:600}
 
 /* Marking a paper. */
 .cj-answer{display:grid;gap:12px;font-size:15px}
 .cj-question{font-weight:600;font-size:16px;white-space:pre-line}
 .cj-lines,.answer-text{white-space:pre-line;overflow-wrap:anywhere}
-.answer-text{padding:12px 14px;background:#f7f6f1;border-radius:8px}
-.answer-none{color:#4d5d72;font-style:italic}
-.cj-small{font-size:13px;color:#4d5d72}
+.answer-text{padding:12px 14px;background:var(--cj-page);border-radius:8px}
+.answer-none{color:var(--cj-muted);font-style:italic}
+.cj-small{font-size:13px;color:var(--cj-muted)}
 .answer-choices{display:grid;gap:6px}
-.answer-choices li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:8px 12px;border:1px solid #e2ddcf;border-radius:8px}
+.answer-choices li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:8px 12px;border:1px solid var(--cj-line);border-radius:8px}
 .answer-choices li>span{flex:1 1 60%}
-.answer-choices .right{background:#eef5ee;border-color:#9dbf9d}.answer-choices .right strong{color:#2c6b3a}
-.answer-choices .wrong{background:#fbeeed;border-color:#dda19c}.answer-choices .wrong strong{color:#b3261e}
+.answer-choices .right{background:var(--cj-good-back);border-color:var(--cj-good-line)}.answer-choices .right strong{color:var(--cj-good)}
+.answer-choices .wrong{background:var(--cj-bad-back);border-color:var(--cj-bad-line)}.answer-choices .wrong strong{color:var(--cj-bad)}
 
 /* The analysis of results. */
 .cj-analysis{display:grid;gap:28px}
 .cj-analysis h2{font-size:18px;font-weight:700;margin-bottom:10px}
-.cj-analysis .cj-changes{background:#fff}
+.cj-analysis .cj-changes{background:var(--cj-card)}
 .cj-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
-.cj-figures div{background:#fff;border:1px solid #e2ddcf;border-radius:10px;padding:16px 18px}
-.cj-figures dt{font-size:14px;color:#4d5d72}
-.cj-figures dd{font-size:28px;font-weight:700;color:#071b36}
+.cj-figures div{background:var(--cj-card);border:1px solid var(--cj-line);border-radius:10px;padding:16px 18px}
+.cj-figures dt{font-size:14px;color:var(--cj-muted)}
+.cj-figures dd{font-size:28px;font-weight:700;color:var(--cj-ink)}
 .cj-changes .cj-bar-cell{width:38%;min-width:150px}
 .cj-bar{display:flex;align-items:center;gap:10px}
 .cj-bar b{min-width:3.6em;font-weight:600}
-.cj-bar progress{appearance:none;flex:1;min-width:0;height:10px;border:0;border-radius:4px;background:#ece8dc;overflow:hidden}
-.cj-bar progress::-webkit-progress-bar{background:#ece8dc}
-.cj-bar progress::-webkit-progress-value{background:#10365c}
-.cj-bar progress::-moz-progress-bar{background:#10365c}
-.cj-empty{padding:28px;text-align:center;color:#4d5d72;background:#fff;border:1px solid #e2ddcf;border-radius:10px}
+.cj-bar progress{appearance:none;flex:1;min-width:0;height:10px;border:0;border-radius:4px;background:var(--cj-track);overflow:hidden}
+.cj-bar progress::-webkit-progress-bar{background:var(--cj-track)}
+.cj-bar progress::-webkit-progress-value{background:var(--cj-link)}
+.cj-bar progress::-moz-progress-bar{background:var(--cj-link)}
+.cj-empty{padding:28px;text-align:center;color:var(--cj-muted);background:var(--cj-card);border:1px solid var(--cj-line);border-radius:10px}
 
 /* Checking a payment. */
 .cj-receipt{display:grid;gap:10px;justify-items:start}
-.cj-receipt img{max-width:100%;max-height:520px;border:1px solid #e2ddcf;border-radius:10px}
-.cj-receipt-link{font-weight:600;color:#10365c;text-decoration:underline;text-underline-offset:4px}
+.cj-receipt img{max-width:100%;max-height:520px;border:1px solid var(--cj-line);border-radius:10px}
+.cj-receipt-link{font-weight:600;color:var(--cj-link);text-decoration:underline;text-underline-offset:4px}
 
 /* A conversation with a student, and the center's news for instructors. */
 .cj-talk{display:grid;gap:12px}
-.cj-talk article{max-width:min(100%,46rem);justify-self:start;padding:12px 16px;border:1px solid #e2ddcf;border-radius:10px;background:#f7f6f1;overflow-wrap:anywhere}
-.cj-talk .ours{justify-self:end;background:#eef3f9;border-color:#bfd0e3}
+.cj-talk article{max-width:min(100%,46rem);justify-self:start;padding:12px 16px;border:1px solid var(--cj-line);border-radius:10px;background:var(--cj-page);overflow-wrap:anywhere}
+.cj-talk .ours{justify-self:end;background:var(--cj-chosen);border-color:var(--cj-chosen-line)}
 .cj-talk h3{font-size:14px;font-weight:700;margin-bottom:4px}
-.cj-talk h3 span{font-weight:400;color:#4d5d72;margin-inline-start:8px}
-.cj-news details{background:#fff;border:1px solid #e2ddcf;border-inline-start:4px solid #e9bf5b;border-radius:10px;padding:14px 18px;overflow-wrap:anywhere}
+.cj-talk h3 span{font-weight:400;color:var(--cj-muted);margin-inline-start:8px}
+.cj-news details{background:var(--cj-card);border:1px solid var(--cj-line);border-inline-start:4px solid #e9bf5b;border-radius:10px;padding:14px 18px;overflow-wrap:anywhere}
 .cj-news details+details{margin-top:10px}
 .cj-news summary{cursor:pointer;font-weight:700}
-.cj-news summary span{font-weight:400;font-size:14px;color:#4d5d72;margin-inline-start:8px}
+.cj-news summary span{font-weight:400;font-size:14px;color:var(--cj-muted);margin-inline-start:8px}
 .cj-news p{margin-top:8px}
-.cj-news a{color:#10365c;text-decoration:underline;text-underline-offset:3px}
+.cj-news a{color:var(--cj-link);text-decoration:underline;text-underline-offset:3px}
 
 /* Reports. */
 .cj-report{display:grid;gap:14px}
 .cj-report h2{font-size:18px;font-weight:700}
-.cj-report .cj-changes{background:#fff;overflow-x:auto}
+.cj-report .cj-changes{background:var(--cj-card);overflow-x:auto}
 .cj-report :is(th,td){white-space:nowrap}
 
 .cj-report .number{text-align:end;font-variant-numeric:tabular-nums}
-.cj-report tfoot td{font-weight:700;border-top:2px solid #10365c}
+.cj-report tfoot td{font-weight:700;border-top:2px solid var(--cj-link)}
 
 /* Reminders on the first page */
 .cj-reminders{display:grid;gap:10px}
-.cj-reminders div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;background:#fff;border:1px solid #e2ddcf;border-inline-start:4px solid #e9bf5b;border-radius:10px;padding:12px 18px;font-size:15px}
+.cj-reminders div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;background:var(--cj-card);border:1px solid var(--cj-line);border-inline-start:4px solid #e9bf5b;border-radius:10px;padding:12px 18px;font-size:15px}
 .cj-reminders p{flex:1 1 22rem}
 .cj-reminders strong{display:block}
-.cj-reminders a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#10365c;text-decoration:underline;text-underline-offset:4px}
+.cj-reminders a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--cj-link);text-decoration:underline;text-underline-offset:4px}
+
+/* The button for dark mode: a moon in the light, a sun in the dark. Filament's own switch in the account menu would be a second one. */
+.theme{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:8px;color:#fff;cursor:pointer}
+.theme:hover{color:#f5d77f}
+.theme:focus-visible{outline:3px solid #e9bf5b;outline-offset:2px}
+.theme span{display:grid}
+.theme .icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.theme b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root:not(.dark) .to-light,:root.dark .to-dark,.fi-theme-switcher{display:none}

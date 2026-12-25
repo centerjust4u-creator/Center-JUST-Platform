@@ -52,11 +52,17 @@ Security and daily operation (Phase 7), in English and Arabic:
 - A changed password signs out every other device, and a new email address needs the password.
 - A copy of the whole database every night at 3:30 Cairo time. Kept for 14 days, and one a month for six months. Only the Super Administrator can download one, at `/admin/backups`. If a copy fails or is late, they get an email or a warning on the dashboard.
 
+<<<<<<< HEAD
+Dark mode, everywhere:
+- The moon button beside the language (in the menu on phones) turns every page dark, the sun turns it light again. The choice stays in that browser; a new visitor starts with light.
+- The colours are variables at the top of `site.css` and `admin.css`. New pages use those, so they work in both.
+=======
 Protecting the lecture videos, in English and Arabic:
 - The name and phone number of whoever watches move over the video, also in full screen. The player is our own, because the browser's full screen would show the video without them.
 - A student account works on the device that signed in last; the one before it is signed out at its next click. Only an exam already begun there can still be finished. Staff may use several devices.
 - Before the first video each student accepts the rule at `/admin/video-rule`. What they accepted, word for word, and when is kept. Changed words ask everyone again.
 - This makes copying harder and shows where a copy came from. It cannot stop a camera, or someone who knows how to take the file out of the browser.
+>>>>>>> origin/main
 
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).

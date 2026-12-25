@@ -39,6 +39,7 @@
         @if ($links)
           <a class="bell" href="{{ route('learn.notifications') }}" aria-label="{{ $unread ? __('Notifications, :count new', ['count' => $unread]) : __('Notifications') }}"><x-icon name="bell"/>@if ($unread)<span class="count" aria-hidden="true">{{ min($unread, 99) }}</span>@endif</a>
         @endif
+        <x-theme/>
         <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
         <x-my-name class="login"/>
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
@@ -55,6 +56,7 @@
         @foreach ($links as [$route, $icon, $label, $active])
           <a href="{{ route($route) }}" @if ($active && request()->routeIs($active)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if ($route === 'learn.notifications' && $unread)<span class="count">{{ $unread }}</span>@endif</a>
         @endforeach
+        <x-theme/>
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
       </nav>
     @endif
