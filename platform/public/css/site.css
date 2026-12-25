@@ -68,8 +68,8 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .hero p{margin:20px 0 30px;font-size:19px;color:#e3eaf3;max-width:42ch}
 .hero-photo{position:absolute;inset-block:0;inset-inline-end:0;width:min(68%,1360px)}
 .hero-photo img{width:100%;height:100%;object-fit:cover;object-position:70% 100%}
-.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy),#071b36cc 20%,#071b3600 48%)}
-[dir=rtl] .hero-photo::after{background:linear-gradient(270deg,var(--navy),#071b36cc 20%,#071b3600 48%)}
+.hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy),#071b36cc 18%,#071b3600 38%)}
+[dir=rtl] .hero-photo::after{background:linear-gradient(270deg,var(--navy),#071b36cc 18%,#071b3600 38%)}
 
 /* Inner page banner */
 .banner{color:#fff;background:var(--navy) center/cover;border-bottom:1px solid #e9bf5b80}
