@@ -12,7 +12,6 @@
   @if ($course->subject->text('name') !== $course->text('title'))
     <p>{{ __('Subject') }}: {{ $course->subject->text('name') }}</p>
   @endif
-  <p>{{ $course->text('description') }}</p>
   <p class="terms">{{ $terms ? implode(' · ', $terms) : __('Instructor, price and dates on request.') }}</p>
   <div class="card-links">
     @if ($course->is_enrollment_open)

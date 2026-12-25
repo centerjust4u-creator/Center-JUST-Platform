@@ -23,7 +23,7 @@ class ContentSeeder extends Seeder
 
     private const COURSES = [
         // slug, year, English, Arabic, English description, Arabic description
-        ['political-studies', 'first-year', 'Political Studies', 'الدراسات السياسية', 'Political systems and ideas.', 'النظم والأفكار السياسية.'],
+        ['political-studies', 'first-year', 'Political Systems', 'النظم السياسية', 'Political systems and ideas.', 'النظم والأفكار السياسية.'],
         ['anglo-american-law', 'first-year', 'Anglo-American Law', 'القانون الأنجلو أمريكي', 'Legal systems and principles.', 'النظم والمبادئ القانونية.'],
         ['international-organizations', 'first-year', 'International Organizations', 'المنظمات الدولية', 'International institutions.', 'المؤسسات الدولية.'],
         ['international-law', 'second-year', 'International Law', 'القانون الدولي', 'Public international law.', 'القانون الدولي العام.'],

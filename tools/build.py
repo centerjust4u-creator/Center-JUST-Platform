@@ -55,7 +55,7 @@ YEAR = {y[0]: y for y in YEARS}
 
 # id, year, English name, Arabic name, English description, Arabic description
 COURSES = [
-    ("political-studies", "1", "Political Studies", "الدراسات السياسية", "Political systems and ideas.", "النظم والأفكار السياسية."),
+    ("political-studies", "1", "Political Systems", "النظم السياسية", "Political systems and ideas.", "النظم والأفكار السياسية."),
     ("anglo-american-law", "1", "Anglo-American Law", "القانون الأنجلو أمريكي", "Legal systems and principles.", "النظم والمبادئ القانونية."),
     ("international-organizations", "1", "International Organizations", "المنظمات الدولية", "International institutions.", "المؤسسات الدولية."),
     ("international-law", "2", "International Law", "القانون الدولي", "Public international law.", "القانون الدولي العام."),
@@ -171,7 +171,6 @@ def course_card(c, level="h3"):
     return f"""          <article data-year="{y}">
             {T("p", YEAR[y][1], YEAR[y][2], 'class="tag"')}
             {T(level, en, ar)}
-            {T("p", d_en, d_ar)}
             {T("p", terms_en, terms_ar, 'class="terms"')}
             <div class="card-links">
               {T("a", "Register", "سجل", f'class="button dark" href="register.html?course={cid}"')}
