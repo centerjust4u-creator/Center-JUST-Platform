@@ -55,7 +55,7 @@ Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.
 2. `composer install`
 3. `php artisan key:generate`
-4. `php artisan migrate --seed` creates the tables, the roles, the four years and the twenty-three courses. It is safe to run again.
+4. `php artisan migrate --seed` creates the tables, the roles, the four years and the thirty-five courses. It is safe to run again.
 5. `php artisan admin:create` creates the owner's account.
 6. `php artisan serve`, and in a second window `php artisan schedule:work`, which sends emails and planned announcements, and hands in exams whose time is over.
    With `MAIL_MAILER=log` they are written to `storage/logs/laravel.log` instead of being sent.

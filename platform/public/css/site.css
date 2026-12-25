@@ -115,6 +115,7 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .years ul{list-style:none;padding:10px 20px 0}
 .years li+li{border-top:1px solid var(--line)}
 .years li a{display:flex;align-items:center;min-height:46px;padding-block:6px;font-weight:500}
+.years li small{display:block;margin-top:-10px;padding-bottom:10px;color:#5b6675}
 .years li a:hover{text-decoration:underline;text-underline-offset:4px}
 .years .text-link{margin:auto 20px 12px;padding-top:8px;width:fit-content}
 
