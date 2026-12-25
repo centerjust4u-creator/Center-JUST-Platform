@@ -1,6 +1,11 @@
 <x-layout>
   <section class="hero">
-    <div class="hero-photo"><img src="{{ asset('assets/cairo-university.webp') }}" width="1500" height="1060" alt="{{ __('The dome of Cairo University') }}"></div>
+    <div class="hero-photo">
+      <picture>
+        <source media="(max-width:900px)" srcset="{{ asset('assets/banner-phone.webp') }}" width="1000" height="800">
+        <img src="{{ asset('assets/banner.webp') }}" width="2200" height="1150" alt="{{ __('Cairo University, the Houses of Parliament in London and the Constitution of the United States') }}">
+      </picture>
+    </div>
     <div class="wrap">
       <div class="hero-text">
         <h1>{{ __('Your Success in Law Begins with the Right Foundation.') }}</h1>

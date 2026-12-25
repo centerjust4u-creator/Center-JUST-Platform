@@ -108,3 +108,7 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.
 - `resources/views`: the pages.
+
+## Photos on the home page
+The banner blends three public domain (CC0) photos from goodfreephotos.com, with colours adjusted: Cairo University (Citadelite), the Houses of Parliament (Samuel Zeller) and the United States Constitution (wynpnt). `banner.webp` is for computers, `banner-phone.webp` for phones and tablets.
+The other photos are listed in the README of the folder above.
