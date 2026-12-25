@@ -317,7 +317,7 @@ class AdministrationTest extends TestCase
         $others = Course::whereKeyNot($course->id)->get();
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
-        $this->assertSame(13, Course::where('term', Term::Second)->count());
+        $this->assertSame(22, Course::where('term', Term::Second)->count());
     }
 
     public function test_bulk_changes_and_the_incomplete_filter(): void

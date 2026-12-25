@@ -6,11 +6,12 @@ use App\Enums\CourseStatus;
 use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
+use App\Models\Instructor;
 use App\Models\Setting;
 use App\Models\Subject;
 use Illuminate\Database\Seeder;
 
-/** The academic years and courses of the owner's existing website. Prices, dates and instructors are not known yet. */
+/** The academic years and courses the owner gave. Prices and dates are not known yet; the owner types them in the administration. */
 class ContentSeeder extends Seeder
 {
     private const YEARS = [
@@ -37,7 +38,18 @@ class ContentSeeder extends Seeder
         ['contract-law', 'second-year', 'Contract Law', 'قانون العقود', null, null, Term::Second],
         ['international-law-part-2', 'second-year', 'International Law (Part 2)', 'القانون الدولي (الجزء الثاني)', null, null, Term::Second],
         ['legal-training-second-year', 'second-year', 'Legal Training', 'التدريب القانوني', null, null, Term::Second],
+        ['arbitration', 'third-year', 'Arbitration', 'التحكيم', null, null, Term::Second],
+        ['administrative-judiciary', 'third-year', 'Administrative Judiciary', 'القضاء الإداري', null, null, Term::Second],
+        ['business-law', 'third-year', 'Business Law', 'قانون الأعمال', null, null, Term::Second],
+        ['public-finance', 'third-year', 'Public Finance', 'المالية العامة', null, null, Term::Second],
+        ['conflict-of-laws', 'fourth-year', 'Conflict of Laws', 'تنازع القوانين', null, null, Term::Second],
+        ['administrative-contracts', 'fourth-year', 'Administrative Contracts', 'العقود الإدارية', null, null, Term::Second],
+        ['intellectual-property-rights', 'fourth-year', 'Intellectual Property Rights (IPR)', 'حقوق الملكية الفكرية', null, null, Term::Second],
+        ['maritime-law', 'fourth-year', 'Maritime Law', 'القانون البحري', null, null, Term::Second],
+        ['commercial-contracts', 'fourth-year', 'Commercial Contracts', 'العقود التجارية', null, null, Term::Second],
     ];
+
+    private const SECOND_TERM_INSTRUCTOR = 'Dr. Farag';
 
     /** Courses of a subject that another year also has. */
     private const SUBJECTS = ['legal-training-second-year' => 'legal-training'];
@@ -66,7 +78,7 @@ class ContentSeeder extends Seeder
             $year = AcademicYear::where('slug', $year)->firstOrFail();
             $subject = Subject::firstOrCreate(['slug' => self::SUBJECTS[$slug] ?? $slug], ['name_en' => $en, 'name_ar' => $ar]);
             $subject->academicYears()->syncWithoutDetaching($year);
-            Course::create([
+            $course = Course::create([
                 'slug' => $slug,
                 'academic_year_id' => $year->id,
                 'subject_id' => $subject->id,
@@ -78,6 +90,10 @@ class ContentSeeder extends Seeder
                 'is_featured' => in_array($slug, self::FEATURED, true),
                 'position' => $index + 1,
             ]);
+            // The owner said who teaches the second term. The profile is one the owner made, so a new site does not have it.
+            if ($term === Term::Second) {
+                $course->instructors()->attach(Instructor::where('name_en', self::SECOND_TERM_INSTRUCTOR)->first());
+            }
         }
     }
 }
