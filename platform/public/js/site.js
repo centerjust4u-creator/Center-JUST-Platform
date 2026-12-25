@@ -1,4 +1,4 @@
-/* The mobile menu, and the chosen language of the courses. Everything else on the site works without JavaScript. */
+/* The mobile menu, the chosen language of the courses, and the eye that shows a password. Everything else on the site works without JavaScript. */
 (() => {
   const nav = document.getElementById("nav");
   const menu = document.getElementById("menu");
@@ -36,3 +36,19 @@
     });
   });
 })();
+
+/* The eye in a password box. The password is hidden again before the form is sent, so that browsers do not keep it as ordinary text. */
+document.querySelectorAll(".reveal").forEach((eye) => {
+  const box = document.getElementById(eye.getAttribute("aria-controls"));
+  const show = eye.title;
+  const set = (shown) => {
+    box.type = shown ? "text" : "password";
+    box.spellcheck = false;
+    box.autocapitalize = "none";
+    eye.setAttribute("aria-pressed", String(shown));
+    eye.title = shown ? eye.dataset.hide : show;
+  };
+  eye.hidden = false;
+  eye.addEventListener("click", () => set(box.type === "password"));
+  box.form.addEventListener("submit", () => set(false));
+});

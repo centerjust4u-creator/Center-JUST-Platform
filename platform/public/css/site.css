@@ -176,6 +176,15 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:#fff;border:
 label{display:block;font-weight:600;margin-bottom:6px}
 input,select,textarea{display:block;width:100%;min-height:48px;padding:10px 12px;background:#fff;border:1px solid #8793a3;border-radius:8px}
 textarea{resize:vertical}
+/* The eye that shows a password, at the end of the line: on the right in English, on the left in Arabic. */
+.password{position:relative}
+.password input{padding-right:52px}
+:root[dir=rtl] .password input{padding-right:12px;padding-left:52px}
+.password input::-ms-reveal{display:none}
+.reveal{position:absolute;top:0;inset-inline-end:0;display:grid;place-items:center;width:48px;height:100%;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.reveal:hover{color:var(--navy)}
+.reveal .icon{width:24px;height:24px}
+.reveal[aria-pressed=false] .icon:last-child,.reveal[aria-pressed=true] .icon:first-child{display:none}
 :root[dir=rtl] #phone{text-align:right}
 [aria-invalid=true]{border-color:#b3261e}
 .error{margin-top:5px;font-size:14px;color:#b3261e}
