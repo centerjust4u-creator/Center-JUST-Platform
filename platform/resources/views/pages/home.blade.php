@@ -1,6 +1,11 @@
 <x-layout>
   <section class="hero">
-    <div class="hero-photo"><img src="{{ asset('assets/cairo-university.webp') }}" width="1500" height="1060" alt="{{ __('The dome of Cairo University') }}"></div>
+    <div class="hero-photo">
+      <picture>
+        <source media="(max-width:900px)" srcset="{{ asset('assets/banner-phone.webp') }}" width="1000" height="800">
+        <img src="{{ asset('assets/banner.webp') }}" width="2200" height="1150" alt="{{ __('Cairo University, the Houses of Parliament in London and the Constitution of the United States') }}">
+      </picture>
+    </div>
     <div class="wrap">
       <div class="hero-text">
         <h1>{{ __('Your Success in Law Begins with the Right Foundation.') }}</h1>
@@ -21,28 +26,6 @@
         <a class="text-link" href="{{ route('about') }}">{{ __('More about us') }}</a>
       </div>
       <x-why-list/>
-    </div>
-  </section>
-
-  <section class="band common-law">
-    <div class="wrap">
-      <div class="heading">
-        <h2>{{ __('The Anglo-American Legal System') }}</h2>
-        <p>{{ __('The common law tradition, from England to the United States.') }}</p>
-      </div>
-      <div class="common-law-photos">
-        <figure>
-          <img src="{{ asset('assets/westminster.webp') }}" width="1200" height="800" loading="lazy" alt="{{ __('The Houses of Parliament in London at night') }}">
-          <figcaption>{{ __('England') }}</figcaption>
-        </figure>
-        <figure>
-          <img src="{{ asset('assets/us-constitution.webp') }}" width="1200" height="800" loading="lazy" alt="{{ __('The Constitution of the United States on an American flag') }}">
-          <figcaption>{{ __('United States') }}</figcaption>
-        </figure>
-      </div>
-      @if ($angloAmericanLaw)
-        <a class="button gold" href="{{ route('course', $angloAmericanLaw) }}">{{ $angloAmericanLaw->text('title') }}</a>
-      @endif
     </div>
   </section>
 

@@ -19,7 +19,6 @@ class WebsiteController extends Controller
         return view('pages.home', [
             'years' => $this->yearsWithCourses(),
             'featured' => Course::published()->where('is_featured', true)->with(self::CARD)->limit(3)->get(),
-            'angloAmericanLaw' => Course::published()->where('slug', 'anglo-american-law')->first(),
         ]);
     }
 
