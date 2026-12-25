@@ -334,6 +334,14 @@ class AdministrationTest extends TestCase
         $this->get('/courses/ai-law-revision')->assertSee('1,200 EGP')->assertSee('Test Instructor')->assertSee('1 February 2027');
     }
 
+    public function test_an_instructor_needs_no_arabic_name(): void
+    {
+        $this->owner();
+        Livewire::test(CreateInstructor::class)->fillForm(['name_en' => 'English Only', 'is_published' => true])->call('create')->assertHasNoFormErrors();
+        $this->assertNull(Instructor::firstWhere('name_en', 'English Only')->name_ar);
+        $this->get('/instructors?lang=ar')->assertOk()->assertSee('English Only');
+    }
+
     public function test_only_a_subject_taught_in_arabic_needs_arabic_names(): void
     {
         $this->owner();

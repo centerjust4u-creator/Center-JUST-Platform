@@ -63,7 +63,7 @@ class InstructorResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make(__('Profile on the website'))->columns(2)->components([
-                ...Fields::names('name', __('English name'), __('Arabic name')),
+                ...Fields::names('name', __('English name'), __('Arabic name'), arabicRequired: false),
                 ...Fields::texts('bio', __('About the instructor, in English'), __('About the instructor, in Arabic')),
                 FileUpload::make('photo_path')->label(__('Photo'))->columnSpanFull()
                     ->disk('uploads')->directory('instructors')->visibility('private')
