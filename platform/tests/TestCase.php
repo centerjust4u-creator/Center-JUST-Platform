@@ -58,9 +58,8 @@ abstract class TestCase extends BaseTestCase
     protected function lecture(array $details = [], ?Course $course = null): Lecture
     {
         $course ??= $this->course();
-        $section = $course->sections()->first() ?? $course->sections()->create(['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول']);
 
-        return $section->lectures()->create(['course_id' => $course->id, 'title_en' => 'First lecture', 'title_ar' => 'المحاضرة الأولى', 'status' => 'published', ...$details]);
+        return $course->lectures()->create(['title_en' => 'First lecture', 'title_ar' => 'المحاضرة الأولى', 'status' => 'published', ...$details]);
     }
 
     /** A student with an open course. */

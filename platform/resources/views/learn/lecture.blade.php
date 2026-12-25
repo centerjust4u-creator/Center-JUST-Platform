@@ -1,5 +1,5 @@
 <x-portal :title="$lecture->text('title')">
-  <p class="crumbs"><a class="text-link" href="{{ route('learn.course', $lecture->course) }}"><x-course-title :course="$lecture->course"/></a> <span>{{ $lecture->section->text('title') }}</span></p>
+  <p class="crumbs"><a class="text-link" href="{{ route('learn.course', $lecture->course) }}"><x-course-title :course="$lecture->course"/></a></p>
   @if ($lecture->video?->isReady())
     <video class="player" controls playsinline preload="metadata" controlslist="nodownload" src="{{ route('learn.video', $lecture) }}"
       @if ($tracked)

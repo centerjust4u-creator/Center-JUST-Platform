@@ -154,14 +154,9 @@ class Course extends Model
         $query->whereHas('instructors', fn (Builder $query) => $query->where('user_id', $user->getKey()));
     }
 
-    public function sections(): HasMany
-    {
-        return $this->hasMany(CourseSection::class)->orderBy('position');
-    }
-
     public function lectures(): HasMany
     {
-        return $this->hasMany(Lecture::class);
+        return $this->hasMany(Lecture::class)->orderBy('position');
     }
 
     public function materials(): HasMany
@@ -182,6 +177,12 @@ class Course extends Model
     public function exams(): HasMany
     {
         return $this->hasMany(Exam::class);
+    }
+
+    /** The short exams that belong on the page of the course, in the order they were made. */
+    public function quizzes(): HasMany
+    {
+        return $this->exams()->where('is_quiz', true)->orderBy('created_at')->orderBy('id');
     }
 
     public function instructors(): BelongsToMany
