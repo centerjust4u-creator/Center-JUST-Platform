@@ -22,7 +22,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    use Bilingual, HasPosition, HasSlug, HasUuids, RecordsChanges;
+    use Bilingual {
+        text as private bilingualText;
+    }
+    use HasPosition, HasSlug, HasUuids, RecordsChanges;
 
     protected $guarded = [];
 
@@ -40,6 +43,18 @@ class Course extends Model
             'is_enrollment_open' => 'boolean',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /** A course taught in Arabic keeps its Arabic name on the English pages too, as the owner asked. */
+    public function text(string $field): ?string
+    {
+        return $field === 'title' && $this->language === CourseLanguage::Arabic && $this->title_ar ? $this->title_ar : $this->bilingualText($field);
+    }
+
+    /** The name of its subject, in Arabic wherever the name of the course is. */
+    public function subjectName(): string
+    {
+        return $this->language === CourseLanguage::Arabic && $this->subject->name_ar ? $this->subject->name_ar : $this->subject->text('name');
     }
 
     public function getRouteKeyName(): string

@@ -8,9 +8,9 @@
 @endphp
 <article>
   <p class="tag">{{ $course->yearAndTerm() }}</p>
-  <{{ $level }}><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></{{ $level }}>
-  @unless (str_starts_with($course->text('title'), $course->subject->text('name')) || str_starts_with($course->subject->text('name'), $course->text('title')))
-    <p>{{ __('Subject') }}: {{ $course->subject->text('name') }}</p>
+  <{{ $level }}><a href="{{ route('course', $course) }}"><x-course-title :course="$course"/></a></{{ $level }}>
+  @unless (str_starts_with($course->text('title'), $course->subjectName()) || str_starts_with($course->subjectName(), $course->text('title')))
+    <p>{{ __('Subject') }}: {{ $course->subjectName() }}</p>
   @endunless
   <p class="terms">{{ $terms ? implode(' · ', $terms) : __('Instructor, price and dates on request.') }}</p>
   <div class="card-links">

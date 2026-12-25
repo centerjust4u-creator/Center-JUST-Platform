@@ -7,7 +7,7 @@
       <ul class="items">
         @foreach ($enrollments as $enrollment)
           <li class="with-meter">
-            <h3>{{ $enrollment->course->text('title') }}</h3>
+            <h3><x-course-title :course="$enrollment->course"/></h3>
             <x-progress-bar :enrollment="$enrollment"/>
             <strong>{{ $enrollment->percent() }}%</strong>
           </li>
@@ -18,7 +18,7 @@
       <section class="panel">
         <h2>{{ __('Your exam results over time') }}</h2>
         @foreach ($results as $attempts)
-          <h3 class="group">{{ $attempts->first()->exam->course->text('title') }}</h3>
+          <h3 class="group"><x-course-title :course="$attempts->first()->exam->course"/></h3>
           <ul class="items">
             @foreach ($attempts as $attempt)
               <li class="with-meter">
@@ -40,7 +40,7 @@
         @forelse ($done as $progress)
           <li>
             <x-icon name="done"/>
-            <div><h3>{{ $progress->lecture->text('title') }}</h3><p>{{ $progress->lecture->course->text('title') }}</p></div>
+            <div><h3>{{ $progress->lecture->text('title') }}</h3><p><x-course-title :course="$progress->lecture->course"/></p></div>
             <span class="state">{{ $progress->completed_at->timezone(config('app.display_timezone'))->translatedFormat('j F Y') }}</span>
           </li>
         @empty

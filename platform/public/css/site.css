@@ -7,7 +7,7 @@
 :root{
   --navy:#071b36;--blue:#10365c;--gold:#e9bf5b;--gold-light:#f5d77f;--gold-deep:#80601a;
   --cream:#f7f6f1;--line:#e2ddcf;--muted:#4d5d72;
-  --body:"DM Sans",Arial,sans-serif;--title:"Playfair Display",Georgia,serif;--header:76px;
+  --body:"DM Sans",Cairo,Arial,sans-serif;--title:"Playfair Display",Cairo,Georgia,serif;--header:76px;
 }
 :root[lang=ar]{--body:Cairo,Tahoma,sans-serif;--title:Cairo,Tahoma,sans-serif}
 

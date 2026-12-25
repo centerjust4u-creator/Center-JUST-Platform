@@ -5,7 +5,7 @@
     <x-course-filter :courses="$courses" :chosen="$chosen" route="learn.materials"/>
     @foreach ($shown as $course)
       <section class="panel">
-        <h2>{{ $course->text('title') }}</h2>
+        <h2><x-course-title :course="$course"/></h2>
         <ul class="items">
           @forelse ($items->get($course->id, collect()) as $material)
             <x-material-row :material="$material" :about="$material->lecture?->text('title')"/>

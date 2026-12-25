@@ -8,7 +8,7 @@
 <li>
   <x-icon name="wallet"/>
   <div>
-    <h3>{{ $payment->course->text('title') }}</h3>
+    <h3><x-course-title :course="$payment->course"/></h3>
     <p>{{ $payment->received() }} · {{ __('Sent on :date', ['date' => $payment->created_at->timezone(config('app.display_timezone'))->translatedFormat('j F Y')]) }} · {{ __('Transaction number') }} <bdi>{{ $payment->reference }}</bdi></p>
     @if ($why)<p class="why-not" dir="auto">{{ $why }}</p>@endif
     @if ($payment->status === PaymentStatus::Pending)<p>{{ __('We check your payment and send you an email. The course opens after that.') }}</p>@endif

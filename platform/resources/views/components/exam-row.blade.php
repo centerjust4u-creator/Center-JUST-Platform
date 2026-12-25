@@ -5,7 +5,7 @@
   <x-icon name="check"/>
   <div>
     <h3><a href="{{ route('learn.exam', $exam) }}">{{ $exam->text('title') }}</a></h3>
-    <p>{{ $exam->course->text('title') }} · {{ __(':count minutes', ['count' => $exam->duration_minutes]) }}</p>
+    <p><x-course-title :course="$exam->course"/> · {{ __(':count minutes', ['count' => $exam->duration_minutes]) }}</p>
   </div>
   <span class="state">
     @if ($exam->attempts->contains->isRunning()){{ __('You have started it') }}
