@@ -1,0 +1,2 @@
+{{-- Who is signed in, as a link to their account: in the bar at the top, or in a line under it where the bar is full. --}}
+<a {{ $attributes->class('my-name') }} href="{{ route('account') }}" title="{{ auth()->user()->name }}" @if (request()->routeIs('account')) aria-current="page" @endif><x-icon name="user"/><span class="sr">{{ __('My Account') }}:</span> <bdi>{{ auth()->user()->name }}</bdi></a>

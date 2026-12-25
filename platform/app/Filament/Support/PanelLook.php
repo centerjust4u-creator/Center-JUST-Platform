@@ -42,6 +42,8 @@ class PanelLook
                 Action::make('website')->label(fn () => __('View the website'))->icon(Heroicon::OutlinedGlobeAlt)->url(fn () => route('home'), shouldOpenInNewTab: true),
             ])
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('admin.language'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('admin.my-name', ['place' => 'cj-in-bar']))
+            ->renderHook(PanelsRenderHook::TOPBAR_AFTER, fn () => view('admin.my-name', ['place' => 'cj-under-bar']))
             ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('admin.scripts'))
             ->databaseTransactions()
             ->unsavedChangesAlerts()
