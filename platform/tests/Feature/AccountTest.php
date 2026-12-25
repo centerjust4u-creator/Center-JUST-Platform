@@ -112,6 +112,18 @@ class AccountTest extends TestCase
         $this->get('/account')->assertRedirect('/login');
     }
 
+    public function test_every_password_box_has_an_eye(): void
+    {
+        $eyes = fn (string $page) => substr_count($this->get($page)->assertOk()->getContent(), 'class="reveal"');
+        $this->assertSame(1, $eyes('/login'));
+        $this->assertSame(2, $eyes('/register'));
+        $this->assertSame(2, $eyes('/reset-password/some-token'));
+        $this->get('/login?lang=ar')->assertSee('إظهار كلمة المرور');
+        $this->actingAs($this->student());
+        $this->assertSame(4, $eyes('/account'));
+        $this->assertSame(1, $eyes('/user/confirm-password'));
+    }
+
     public function test_a_forgotten_password_can_be_replaced(): void
     {
         Notification::fake();
