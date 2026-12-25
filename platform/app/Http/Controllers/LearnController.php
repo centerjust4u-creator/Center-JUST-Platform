@@ -69,6 +69,7 @@ class LearnController extends Controller
             'subject', 'instructors', 'academicYear',
             'lectures' => fn ($query) => $query->published()->with(['video', 'progress' => $this->own($student)]),
             'materials' => fn ($query) => $query->whereNull('lecture_id')->open(),
+            'games' => fn ($query) => $query->open(),
             'quizzes' => fn ($query) => $query->published()->with(['attempts' => fn ($query) => $query->counted()->where('student_id', $student?->id)]),
         ]);
         $course->lectures->concat($course->quizzes)->each->setRelation('course', $course);

@@ -7,7 +7,7 @@
     $unread = $user->student ? $user->notices()->shown()->unread()->count() : 0;
     $links = $user->student ? [
         ['learn', 'home', __('Dashboard'), ['learn']],
-        ['learn.courses', 'book', __('My Courses'), ['learn.courses', 'learn.course']],
+        ['learn.courses', 'book', __('My Courses'), ['learn.courses', 'learn.course', 'learn.game']],
         ['learn.lectures', 'play', __('Video Lectures'), ['learn.lectures', 'learn.lecture']],
         ['learn.materials', 'file', __('Study Materials'), ['learn.materials']],
         ['learn.exams', 'check', __('Online Exams'), ['learn.exams', 'learn.exam']],

@@ -4,18 +4,18 @@ namespace App\Models;
 
 use App\Models\Concerns\Bilingual;
 use App\Models\Concerns\HasPosition;
+use App\Models\Concerns\HasUploadedFile;
 use App\Models\Concerns\RecordsChanges;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /** A study file. The file itself is on the private "uploads" disk and only leaves it through LearningFileController. */
 class Material extends Model
 {
-    use Bilingual, HasPosition, HasUuids, RecordsChanges;
+    use Bilingual, HasPosition, HasUploadedFile, HasUuids, RecordsChanges;
 
     /** The file types we accept, by ending. */
     public const TYPES = [
@@ -46,20 +46,11 @@ class Material extends Model
     protected static function booted(): void
     {
         static::saving(function (self $material) {
-            if ($material->isDirty('path')) {
-                $material->size_bytes = Storage::disk('uploads')->size($material->path);
-            }
             // A Word or PowerPoint file cannot be read online, so without a download it would be useless.
             if (! $material->canBeViewed()) {
                 $material->can_download = true;
             }
         });
-        static::updated(function (self $material) {
-            if ($material->wasChanged('path')) {
-                Storage::disk('uploads')->delete($material->getPrevious()['path']);
-            }
-        });
-        static::deleted(fn (self $material) => Storage::disk('uploads')->delete($material->path));
     }
 
     /** What a student with access to the course may see. */

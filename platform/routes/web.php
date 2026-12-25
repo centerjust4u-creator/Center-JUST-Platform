@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LearningFileController;
@@ -88,6 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/learn/materials/{material}', 'view')->name('learn.material');
         Route::get('/learn/materials/{material}/download', 'download')->name('learn.material.download');
     });
+    Route::get('/learn/games/{game}', [GameController::class, 'show'])->name('learn.game');
     Route::controller(VideoUploadController::class)->group(function () {
         Route::post('/video-uploads/{lecture}', 'start')->middleware('throttle:60,1')->name('video-uploads.start');
         Route::put('/video-uploads/{video}', 'piece')->name('video-uploads.piece');
@@ -99,6 +101,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/account/course-requests', [AccountController::class, 'requestPlace'])
         ->middleware('throttle:inquiries')->name('course-requests.store');
 });
+
+// The game inside its closed frame, which has no cookies. Without the web group a stranger's code can never touch a session.
+Route::get('/learn/games/{game}/file', [GameController::class, 'file'])->withoutMiddleware('web')->middleware('signed:relative')->name('learn.game.file');
 
 // Addresses of the earlier static website keep working.
 Route::get('/{page}.html', function (Request $request, string $page) {

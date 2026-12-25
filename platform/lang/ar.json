@@ -1423,5 +1423,18 @@
     "Change academic year": "تغيير الفرقة الدراسية",
     "New academic year": "الفرقة الدراسية الجديدة",
     "They will see only the courses of the new year. Courses already open for them stay open.": "سيرون كورسات الفرقة الجديدة فقط. الكورسات المفتوحة لهم بالفعل تظل مفتوحة.",
-    "The academic year is changed": "تم تغيير الفرقة الدراسية"
+    "The academic year is changed": "تم تغيير الفرقة الدراسية",
+    "Games and activities": "الألعاب والأنشطة",
+    "HTML file": "ملف HTML",
+    "One HTML file with its pictures and sounds inside it, up to :size. Use only games you made or have permission to use.": "ملف HTML واحد بداخله الصور والأصوات، حتى :size. استخدم فقط الألعاب التي صنعتها أو لديك إذن باستخدامها.",
+    "game": "لعبة",
+    "games": "ألعاب",
+    "Game": "اللعبة",
+    "No games yet": "لا توجد ألعاب بعد",
+    "Students play on the page of the course. Scores are not saved in the reports; for marks, use a quiz.": "يلعب الطلاب من صفحة الكورس. لا تُحفظ النتائج في التقارير، وللدرجات استخدم اختبارًا قصيرًا.",
+    "Add an HTML file, then press \"Play\" to try it.": "أضف ملف HTML، ثم اضغط \"تشغيل\" لتجربته.",
+    "This kind of file is not accepted. Choose an HTML file.": "هذا النوع من الملفات غير مقبول. اختر ملف HTML.",
+    "This game needs another file that is not inside it: :file. Use a game that is complete in one HTML file.": "تحتاج هذه اللعبة إلى ملف آخر غير موجود بداخلها: :file. استخدم لعبة كاملة في ملف HTML واحد.",
+    "Games and activities: one HTML file for each game. Students play it inside the course.": "الألعاب والأنشطة: ملف HTML واحد لكل لعبة، يلعبها الطلاب داخل الكورس.",
+    "This is for practice. Its score does not count in your results.": "هذه اللعبة للتدريب، ولا تُحسب نتيجتها ضمن نتائجك."
 }

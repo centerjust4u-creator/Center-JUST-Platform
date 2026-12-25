@@ -26,4 +26,18 @@
       </ul>
     </section>
   @endif
+  @if ($course->games->isNotEmpty())
+    <section class="panel">
+      <h2>{{ __('Games and activities') }}</h2>
+      <ul class="items">
+        @foreach ($course->games as $game)
+          <li>
+            <x-icon name="game"/>
+            <div><h3><a href="{{ route('learn.game', $game) }}">{{ $game->text('title') }}</a></h3></div>
+            <span class="row-links"><a class="text-link" href="{{ route('learn.game', $game) }}">{{ __('Play') }}<span class="sr">: {{ $game->text('title') }}</span></a></span>
+          </li>
+        @endforeach
+      </ul>
+    </section>
+  @endif
 </x-portal>
