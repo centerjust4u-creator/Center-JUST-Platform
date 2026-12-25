@@ -217,6 +217,7 @@ class AuditText
                 $type === 'Setting' => match ($record->key) {
                     'contact_email' => __('Email address'),
                     'whatsapp' => __('WhatsApp'),
+                    'slogan_en', 'slogan_ar' => __('Slogan under the logo'),
                     'instapay_name' => __('Account name'),
                     'instapay_address' => __('InstaPay address'),
                     'instapay_phone' => __('Mobile number for InstaPay'),

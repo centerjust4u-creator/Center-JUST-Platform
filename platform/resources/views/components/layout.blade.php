@@ -21,7 +21,10 @@
     <div class="wrap bar">
       <a class="brand" href="{{ route('home') }}">
         <img class="brand-emblem" src="{{ asset('assets/logo-emblem.webp') }}" width="300" height="189" alt="">
-        <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
+        <span class="brand-text">
+          <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
+          <x-slogan/>
+        </span>
       </a>
       <nav id="nav" aria-label="{{ __('Main menu') }}">
         @foreach ($links as $route => $label)
@@ -57,7 +60,10 @@
 
   <footer>
     <div class="wrap footer-grid">
-      <img src="{{ asset('assets/logo-full.webp') }}" width="640" height="467" loading="lazy" alt="CENTER JUST {{ __('Legal Education Center') }}">
+      <div class="footer-logo">
+        <img src="{{ asset('assets/logo-full.webp') }}" width="640" height="467" loading="lazy" alt="CENTER JUST {{ __('Legal Education Center') }}">
+        <x-slogan/>
+      </div>
       <nav aria-label="{{ __('Footer links') }}">
         @foreach ($links as $route => $label)
           <a href="{{ route($route) }}">{{ $label }}</a>

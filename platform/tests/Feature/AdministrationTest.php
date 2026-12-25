@@ -57,6 +57,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Once;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
@@ -437,6 +438,22 @@ class AdministrationTest extends TestCase
         Livewire::test(ContactDetails::class)->fillForm(['contact_email' => 'new@example.com', 'whatsapp' => '+٢٠ 101 234 5678'])
             ->call('save')->assertHasNoFormErrors();
         $this->get('/contact')->assertSee('new@example.com')->assertSee('https://wa.me/201012345678');
+    }
+
+    public function test_the_slogan_under_the_logo_can_be_changed_and_hidden(): void
+    {
+        $this->get('/')->assertSee('The Center You Can Trust');
+        $this->get('/login?lang=ar')->assertSee('المركز الجدير بثقتك');
+        $this->owner();
+        Livewire::test(ContactDetails::class)->assertSchemaStateSet(['slogan_en' => 'The Center You Can Trust'])
+            ->fillForm(['slogan_en' => str_repeat('a', 46)])->call('save')->assertHasFormErrors(['slogan_en']);
+        Livewire::test(ContactDetails::class)->fillForm(['slogan_en' => 'A new slogan', 'slogan_ar' => ''])
+            ->call('save')->assertHasNoFormErrors();
+        Once::flush();
+        $this->get('/?lang=ar')->assertSee('A new slogan')->assertDontSee('المركز الجدير بثقتك');
+        Livewire::test(ContactDetails::class)->fillForm(['slogan_en' => '', 'slogan_ar' => ''])->call('save');
+        Once::flush();
+        $this->get('/?lang=en')->assertDontSee('class="slogan"', false);
     }
 
     public function test_the_activity_record_reads_as_plain_words(): void

@@ -30,7 +30,10 @@
     <div class="wrap bar">
       <a class="brand" href="{{ $user->student ? route('learn') : $user->homeUrl() }}">
         <img class="brand-emblem" src="{{ asset('assets/logo-emblem.webp') }}" width="300" height="189" alt="">
-        <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
+        <span class="brand-text">
+          <img class="brand-name" src="{{ asset('assets/logo-name.webp') }}" width="520" height="79" alt="CENTER JUST">
+          <x-slogan/>
+        </span>
       </a>
       <div class="actions">
         @if ($links)

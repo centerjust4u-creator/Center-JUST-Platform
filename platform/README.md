@@ -14,7 +14,7 @@ Foundation (Phase 1):
 Administration pages at `/admin` (Phase 2), in English and Arabic:
 - Dashboard, course requests and messages, students.
 - Academic years, subjects with chapters and topics, courses, instructors.
-- Staff, roles and permissions, contact details, and the record of who changed what.
+- Staff, roles and permissions, contact details with the slogan under the logo, and the record of who changed what.
 - Each role sees only its own pages. New staff and students choose their own password from an email.
 
 Learning portal (Phase 3), in English and Arabic:
