@@ -97,12 +97,12 @@ class WebsiteTest extends TestCase
         $page->assertSee('name="first-year" value="english" checked', false)->assertDontSee('value="arabic" checked', false);
 
         $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
-        $this->get('/courses?year=first-year')->assertSeeInOrder(['taught-in-english', 'Criminology', 'taught-in-arabic', 'Second Term', 'Economics'], false)
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['taught-in-english', 'Criminology', 'taught-in-arabic', 'Second Term', 'الاقتصاد'], false)
             ->assertDontSee('New courses will be listed here.');
         $this->get('/courses?language=arabic&year=first-year')->assertSee('name="first-year" value="arabic" checked', false)
             ->assertSee('/courses?language=arabic&amp;year=first-year&amp;term=second', false);
         $this->get('/courses/economics')->assertSee('First Year · Second Term · Taught in Arabic')->assertSee('/courses?language=arabic&amp;year=first-year', false);
-        $this->get('/programs')->assertSeeInOrder(['Economics', 'Taught in Arabic', 'Criminology']);
+        $this->get('/programs')->assertSeeInOrder(['الاقتصاد', 'Taught in Arabic', 'Criminology']);
         $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
         $this->get('/courses?language[]=arabic')->assertOk();
         $this->get('/courses?lang=ar')->assertSee('كورسات بالعربية');
@@ -123,6 +123,22 @@ class WebsiteTest extends TestCase
             $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['taught-in-arabic', ...$titles], false);
         }
         $this->get('/courses?year=third-year&lang=en')->assertDontSee('Subject:');
+    }
+
+    public function test_courses_taught_in_arabic_keep_their_arabic_name_on_the_english_pages(): void
+    {
+        foreach (['/courses', '/programs', '/', '/instructors', '/contact'] as $page) {
+            $this->get($page)->assertSee('lang="en"', false)->assertSee('القانون الجنائي (الفرقة الثانية)')->assertDontSee('Criminal Law')->assertDontSee('Critical Thinking');
+        }
+        $this->get('/courses/criminal-law-third-year-arabic')->assertSee('<h1>القانون الجنائي (الفرقة الثالثة)</h1>', false)
+            ->assertSee('<dd>القانون الجنائي</dd>', false)->assertDontSee('Criminal Law');
+        // The English course of the same subject keeps its English name, and its Arabic one on the Arabic pages.
+        $this->get('/courses/administrative-judiciary')->assertSee('<h1>Administrative Judiciary</h1>', false);
+        $this->get('/courses/administrative-judiciary?lang=ar')->assertSee('<h1>القضاء الإداري</h1>', false);
+
+        // A course the owner adds or moves later follows its language.
+        $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->get('/courses/economics?lang=en')->assertSee('<h1>الاقتصاد</h1>', false)->assertSee('<dd>الاقتصاد</dd>', false);
     }
 
     public function test_arabic_and_english_questions_of_one_subject_stay_apart(): void

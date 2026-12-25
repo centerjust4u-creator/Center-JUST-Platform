@@ -52,7 +52,7 @@
               <ul class="rows">
                 @foreach ($requests as $item)
                   <li>
-                    <div><h3>{{ $item->course->text('title') }}</h3><p>{{ __('Sent on :date', ['date' => $item->created_at->timezone(config('app.display_timezone'))->translatedFormat('j F Y')]) }}</p></div>
+                    <div><h3><x-course-title :course="$item->course"/></h3><p>{{ __('Sent on :date', ['date' => $item->created_at->timezone(config('app.display_timezone'))->translatedFormat('j F Y')]) }}</p></div>
                     <span>{{ $item->handled_at ? __('Answered') : __('Waiting for our reply') }}</span>
                   </li>
                 @endforeach

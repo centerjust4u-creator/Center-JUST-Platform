@@ -3,13 +3,13 @@
 @php
     $open = $lecture->isOpen() || auth()->user()->can('update', $lecture);
     $done = $lecture->progress->first()?->completed_at !== null;
-    $about = array_filter([$course?->text('title'), $lecture->video?->length()]);
+    $length = $lecture->video?->length();
 @endphp
 <li @class(['locked' => ! $open])>
   <x-icon :name="! $open ? 'lock' : ($done ? 'done' : 'play')"/>
   <div>
     <h3>@if ($open)<a href="{{ route('learn.lecture', $lecture) }}">{{ $lecture->text('title') }}</a>@else{{ $lecture->text('title') }}@endif</h3>
-    @if ($about)<p>{{ implode(' · ', $about) }}</p>@endif
+    @if ($course || $length)<p>@if ($course)<x-course-title :course="$course"/>@endif{{ $course && $length ? ' · ' : '' }}{{ $length }}</p>@endif
   </div>
   <span class="state">
     @if (! $lecture->isOpen() && $lecture->available_from)

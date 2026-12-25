@@ -15,7 +15,7 @@
       <div>
         <h2>{{ __('Course details') }}</h2>
         <dl class="facts">
-          <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
+          <dt>{{ __('Subject') }}</dt><dd>{{ $course->subjectName() }}</dd>
           @if ($course->term)<dt>{{ __('Term') }}</dt><dd>{{ $course->term->getLabel() }}</dd>@endif
           <dt>{{ __('Language') }}</dt><dd>{{ $course->language->getLabel() }}</dd>
           <dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) ?: __('On request') }}</dd>

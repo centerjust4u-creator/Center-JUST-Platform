@@ -5,7 +5,7 @@
     <x-course-filter :courses="$courses" :chosen="$chosen" route="learn.lectures"/>
     @foreach ($shown as $course)
       <section class="panel">
-        <h2>{{ $course->text('title') }}</h2>
+        <h2><x-course-title :course="$course"/></h2>
         @forelse ($items->get($course->id, collect())->groupBy('course_section_id') as $lectures)
           <h3 class="group">{{ $lectures->first()->section->text('title') }}</h3>
           <ul class="items">
