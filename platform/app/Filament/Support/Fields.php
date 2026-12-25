@@ -2,9 +2,11 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\CourseLanguage;
 use App\Models\Course;
 use App\Models\User;
 use App\Rules\PhoneNumber;
+use Closure;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
@@ -21,6 +23,25 @@ class Fields
         return [
             TextInput::make($field.'_en')->label($english)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'ltr', 'lang' => 'en']),
             TextInput::make($field.'_ar')->label($arabic)->required()->maxLength(255)->trim()->extraInputAttributes(['dir' => 'rtl', 'lang' => 'ar']),
+        ];
+    }
+
+    /**
+     * The titles of a course and of what is in it. Only a course taught in Arabic needs the Arabic one.
+     * In other courses it is not asked for, but one saved earlier can still be changed or emptied.
+     *
+     * @param  Closure  $language  gives the language the course is taught in
+     * @return array{TextInput, TextInput}
+     */
+    public static function titles(Closure $language, bool $showSaved = true): array
+    {
+        $isArabic = fn (TextInput $component) => in_array($component->evaluate($language), [CourseLanguage::Arabic, CourseLanguage::Arabic->value], true);
+        $isAsked = fn (TextInput $component, ?Model $record) => $isArabic($component) || ($showSaved && filled($record?->title_ar));
+        [$english, $arabic] = self::names('title', __('English title'), __('Arabic title'));
+
+        return [
+            $english->columnSpan(fn (TextInput $component, ?Model $record) => $isAsked($component, $record) ? 1 : 'full'),
+            $arabic->required($isArabic)->visible($isAsked),
         ];
     }
 

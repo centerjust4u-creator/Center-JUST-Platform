@@ -99,13 +99,13 @@ class TeachingTest extends TestCase
     {
         $this->as($this->instructor($this->course()), 'teach');
         $this->lists(SectionsRelationManager::class)
-            ->callAction(TestAction::make(CreateAction::class)->table(), ['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول'])->assertHasNoFormErrors();
+            ->callAction(TestAction::make(CreateAction::class)->table(), ['title_en' => 'Week 1'])->assertHasNoFormErrors();
         $section = $this->course()->sections()->sole();
 
         $lectures = $this->lists(LecturesRelationManager::class);
         foreach (['One', 'Two'] as $title) {
             $lectures->callAction(TestAction::make(CreateAction::class)->table(), [
-                'course_section_id' => $section->id, 'title_en' => $title, 'title_ar' => $title, 'status' => 'draft',
+                'course_section_id' => $section->id, 'title_en' => $title, 'status' => 'draft',
             ])->assertHasNoFormErrors();
         }
         [$one, $two] = Lecture::orderBy('position')->get()->all();
@@ -121,6 +121,29 @@ class TeachingTest extends TestCase
         $lectures = $this->lists(LecturesRelationManager::class)->assertActionHidden(TestAction::make(DeleteAction::class)->table($one));
         $lectures->callAction(TestAction::make(DeleteAction::class)->table($two));
         $this->assertModelMissing($two);
+    }
+
+    public function test_only_lectures_of_a_course_taught_in_arabic_need_arabic_titles(): void
+    {
+        $english = $this->course();
+        $arabic = $this->course('civil-law-arabic');
+        $this->as($this->instructor($english, $arabic), 'teach');
+        $add = fn (Course $course, string $list, array $details) => Livewire::test($list, ['ownerRecord' => $course, 'pageClass' => ManageCourseContent::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), $details);
+
+        $add($arabic, SectionsRelationManager::class, ['title_en' => 'Week 1'])->assertHasFormErrors(['title_ar' => 'required']);
+        $section = $arabic->sections()->create(['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول']);
+        $add($arabic, LecturesRelationManager::class, ['course_section_id' => $section->id, 'title_en' => 'One', 'status' => 'draft'])->assertHasFormErrors(['title_ar' => 'required']);
+
+        // A title saved earlier is still there after an unrelated change, and can be emptied.
+        $lecture = $this->lecture();
+        $edit = fn (array $details) => $this->lists(LecturesRelationManager::class)->callAction(TestAction::make(EditAction::class)->table($lecture), $details)->assertHasNoFormErrors();
+        $edit(['title_en' => 'Renamed']);
+        $this->assertSame(['Renamed', 'المحاضرة الأولى'], [$lecture->refresh()->title_en, $lecture->title_ar]);
+        $edit(['title_ar' => '']);
+        $this->assertNull($lecture->refresh()->title_ar);
+        app()->setLocale('ar');
+        $this->assertSame('Renamed', $lecture->text('title'));
     }
 
     public function test_a_lecture_cannot_go_into_another_course(): void
@@ -213,7 +236,7 @@ class TeachingTest extends TestCase
         $this->as($this->instructor($this->course()), 'teach');
         $list = $this->lists(MaterialsRelationManager::class);
         $pdf = fn (string $name) => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\n%%EOF");
-        $list->callAction(TestAction::make(CreateAction::class)->table(), ['path' => $pdf('Notes.pdf'), 'title_en' => 'Notes', 'title_ar' => 'ملاحظات'])->assertHasNoFormErrors();
+        $list->callAction(TestAction::make(CreateAction::class)->table(), ['path' => $pdf('Notes.pdf'), 'title_en' => 'Notes'])->assertHasNoFormErrors();
         $material = Material::sole();
         $this->assertSame('Notes.pdf', $material->file_name);
         $this->assertGreaterThan(0, $material->size_bytes);

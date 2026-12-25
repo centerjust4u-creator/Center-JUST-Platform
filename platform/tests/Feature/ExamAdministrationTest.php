@@ -230,11 +230,13 @@ class ExamAdministrationTest extends TestCase
     {
         $this->as($this->instructor($this->course()), 'teach');
         $questions = collect(range(1, 5))->map(fn (int $number) => $this->question(QuestionType::TrueFalse, ['text_en' => "Statement $number"]));
-        $details = ['course_id' => $this->course()->id, 'title_en' => 'Midterm', 'title_ar' => 'امتحان', 'duration_minutes' => 30, 'attempts_allowed' => 1, 'pass_percent' => 50, 'selection' => 'manual', 'review' => 'after-close'];
+        $details = ['course_id' => $this->course()->id, 'title_en' => 'Midterm', 'duration_minutes' => 30, 'attempts_allowed' => 1, 'pass_percent' => 50, 'selection' => 'manual', 'review' => 'after-close'];
         Livewire::test(CreateExam::class)->fillForm($details)->call('create')->assertHasFormErrors(['closes_at']);
         Livewire::test(CreateExam::class)->fillForm([...$details, 'course_id' => $this->course('money-banking')->id, 'closes_at' => now()->addWeek()])->call('create')->assertHasFormErrors(['course_id']);
         Livewire::test(CreateExam::class)->fillForm([...$details, 'closes_at' => now()->addWeek()])->call('create')->assertHasNoFormErrors();
         $exam = Exam::sole();
+        $this->assertNull($exam->title_ar);
+        Livewire::test(CreateExam::class)->assertFormFieldHidden('title_ar')->fillForm(['course_id' => $this->course()->id])->assertFormFieldHidden('title_ar');
         $page = fn () => Livewire::test(EditExam::class, ['record' => $exam->id]);
         $list = fn () => Livewire::test(QuestionsRelationManager::class, ['ownerRecord' => $exam->refresh(), 'pageClass' => EditExam::class]);
 
