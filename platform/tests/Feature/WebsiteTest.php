@@ -6,6 +6,7 @@ use App\Enums\CourseStatus;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Instructor;
+use App\Models\Setting;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -107,8 +108,19 @@ class WebsiteTest extends TestCase
 
     public function test_visitors_see_the_contact_details(): void
     {
-        $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
+        $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 115 319 2007')
+            ->assertSee('https://wa.me/201153192007')->assertSee('tel:+201153192007');
         $this->get('/?lang=ar')->assertSee('واتساب');
+    }
+
+    public function test_the_old_contact_number_is_replaced_but_a_number_the_owner_typed_is_kept(): void
+    {
+        $migration = require database_path('migrations/2026_12_29_000001_change_the_contact_number.php');
+        foreach (['+20 109 712 3654' => '+20 115 319 2007', '+20 100 000 0000' => '+20 100 000 0000'] as $before => $after) {
+            Setting::where('key', 'whatsapp')->update(['value' => $before]);
+            $migration->up();
+            $this->assertSame($after, Setting::where('key', 'whatsapp')->value('value'));
+        }
     }
 
     public function test_pages_carry_security_headers(): void
