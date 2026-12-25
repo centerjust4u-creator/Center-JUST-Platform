@@ -132,6 +132,8 @@ form :focus-visible{outline-color:var(--link);outline-offset:1px}
 .years li a{display:flex;align-items:center;min-height:46px;padding-block:6px;font-weight:500}
 .years li a:hover{text-decoration:underline;text-underline-offset:4px}
 .years .text-link{margin:auto 20px 12px;padding-top:8px;width:fit-content}
+/* A signed-in student sees only the card of their own year. */
+.years article:only-child{grid-column:1/-1;width:100%;max-width:640px;margin-inline:auto}
 
 .filters{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:28px}
 .filters button{min-height:44px;padding:6px 18px;background:var(--card);border:1px solid var(--edge);border-radius:8px;font-weight:600}
