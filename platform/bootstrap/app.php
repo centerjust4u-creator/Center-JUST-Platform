@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\BlockDeactivatedUsers;
 use App\Http\Middleware\ConvertArabicDigits;
+use App\Http\Middleware\OneDeviceForStudents;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
         // A changed password signs out every other device.
         $middleware->authenticateSessions();
-        $middleware->web(append: [SetLocale::class, BlockDeactivatedUsers::class, ConvertArabicDigits::class]);
+        $middleware->web(append: [SetLocale::class, BlockDeactivatedUsers::class, OneDeviceForStudents::class, ConvertArabicDigits::class]);
         $middleware->redirectUsersTo('/account');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

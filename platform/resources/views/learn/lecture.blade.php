@@ -1,11 +1,17 @@
 <x-portal :title="$lecture->text('title')">
   <p class="crumbs"><a class="text-link" href="{{ route('learn.course', $lecture->course) }}"><x-course-title :course="$lecture->course"/></a></p>
-  @if ($lecture->video?->isReady())
-    <video class="player" controls playsinline preload="metadata" controlslist="nodownload" src="{{ route('learn.video', $lecture) }}"
-      @if ($tracked)
-        data-save="{{ route('learn.progress.save', $lecture) }}" data-token="{{ csrf_token() }}" data-start="{{ $tracked->completed_at ? 0 : $tracked->position_seconds }}"
-      @endif
-    ></video>
+  @if ($lecture->video?->isReady() && $mustAccept)
+    <form class="panel video-rule" method="post" action="{{ route('learn.video-rule', $lecture) }}">
+      @csrf
+      <input type="hidden" name="version" value="{{ $mustAccept }}">
+      <h2>{{ __('Before you watch') }}</h2>
+      <p class="lines">{{ App\Models\VideoAgreement::rule() }}</p>
+      <label class="check"><input type="checkbox" name="accept" value="1" required> {{ __('I have read this rule and I accept it') }}</label>
+      @error('accept')<p class="notice bad">{{ $message }}</p>@enderror
+      <button class="button gold" type="submit">{{ __('Accept and watch') }}</button>
+    </form>
+  @elseif ($lecture->video?->isReady())
+    <x-player :lecture="$lecture" :tracked="$tracked"/>
     <p class="notice bad" id="video-problem" hidden>{{ __('The video cannot be played. Check your internet connection, then reload the page. If it goes on, please contact us.') }}</p>
   @else
     <section class="panel"><p class="empty">{{ __('This lecture has no video yet.') }}</p></section>
