@@ -34,7 +34,7 @@
     </header>
     <main class="wrap paper-body">
       <div class="paper-messages">
-        @if ($preview)<p class="notice">{{ __('This is how a student sees the exam. Nothing you do here is saved.') }} <a class="text-link" href="{{ url()->previous() }}">{{ __('Back to my pages') }}</a></p>@endif
+        @if ($preview)<p class="notice">{{ $exam->is_quiz ? __('This is how a student sees the quiz. Nothing you do here is saved.') : __('This is how a student sees the exam. Nothing you do here is saved.') }} <a class="text-link" href="{{ url()->previous() }}">{{ __('Back to my pages') }}</a></p>@endif
         <p class="notice bad" id="problem" role="alert" hidden></p>
         <p class="sr" id="announce" role="status"></p>
       </div>
@@ -80,7 +80,7 @@
         <div class="paper-steps">
           <button class="button plain" type="button" id="previous" hidden>{{ __('Previous') }}</button>
           <button class="button dark" type="button" id="next" hidden>{{ __('Next') }}</button>
-          <button class="button gold" type="submit" id="finish" @disabled($preview)>{{ __('Hand in the exam') }}</button>
+          <button class="button gold" type="submit" id="finish" @disabled($preview)>{{ $exam->is_quiz ? __('Hand in the quiz') : __('Hand in the exam') }}</button>
         </div>
       </div>
       <aside class="panel paper-map">
@@ -93,7 +93,7 @@
       </aside>
     </main>
     <dialog id="confirm" aria-labelledby="confirm-title">
-      <h2 id="confirm-title">{{ __('Hand in the exam?') }}</h2>
+      <h2 id="confirm-title">{{ $exam->is_quiz ? __('Hand in the quiz?') : __('Hand in the exam?') }}</h2>
       <p id="confirm-text"></p>
       <p id="confirm-flagged"></p>
       <p>{{ __('After this you cannot change your answers.') }}</p>

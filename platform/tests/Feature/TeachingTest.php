@@ -2,14 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\QuestionType;
 use App\Enums\Role;
 use App\Enums\VideoStatus;
 use App\Filament\Resources\CourseContent\Pages\ManageCourseContent;
 use App\Filament\Resources\CourseContent\RelationManagers\LecturesRelationManager;
 use App\Filament\Resources\CourseContent\RelationManagers\MaterialsRelationManager;
-use App\Filament\Resources\CourseContent\RelationManagers\SectionsRelationManager;
+use App\Filament\Resources\CourseContent\RelationManagers\QuizzesRelationManager;
 use App\Filament\Resources\Enrollments\Pages\ListEnrollments;
 use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
+use App\Filament\Resources\Exams\Pages\ListExams;
 use App\Filament\Resources\Inquiries\Pages\ViewInquiry;
 use App\Filament\Resources\Instructors\Pages\EditInstructor;
 use App\Filament\Resources\Students\Pages\ViewStudent;
@@ -95,17 +97,13 @@ class TeachingTest extends TestCase
         }
     }
 
-    public function test_sections_and_lectures_are_added_published_ordered_and_deleted(): void
+    public function test_lectures_are_added_published_ordered_and_deleted(): void
     {
         $this->as($this->instructor($this->course()), 'teach');
-        $this->lists(SectionsRelationManager::class)
-            ->callAction(TestAction::make(CreateAction::class)->table(), ['title_en' => 'Week 1'])->assertHasNoFormErrors();
-        $section = $this->course()->sections()->sole();
-
         $lectures = $this->lists(LecturesRelationManager::class);
         foreach (['One', 'Two'] as $title) {
             $lectures->callAction(TestAction::make(CreateAction::class)->table(), [
-                'course_section_id' => $section->id, 'title_en' => $title, 'status' => 'draft',
+                'title_en' => $title, 'status' => 'draft',
             ])->assertHasNoFormErrors();
         }
         [$one, $two] = Lecture::orderBy('position')->get()->all();
@@ -116,7 +114,6 @@ class TeachingTest extends TestCase
         $lectures->callAction(TestAction::make(EditAction::class)->table($one), ['status' => 'published', 'available_from' => '2027-01-10 18:00'])->assertHasNoFormErrors();
         $this->assertSame('2027-01-10 16:00:00', $one->refresh()->available_from->toDateTimeString(), 'Typed in Egypt time, stored in UTC.');
 
-        $this->lists(SectionsRelationManager::class)->assertActionHidden(TestAction::make(DeleteAction::class)->table($section));
         $one->progress()->create(['student_id' => $this->enrolled()->student->id]);
         $lectures = $this->lists(LecturesRelationManager::class)->assertActionHidden(TestAction::make(DeleteAction::class)->table($one));
         $lectures->callAction(TestAction::make(DeleteAction::class)->table($two));
@@ -131,9 +128,8 @@ class TeachingTest extends TestCase
         $add = fn (Course $course, string $list, array $details) => Livewire::test($list, ['ownerRecord' => $course, 'pageClass' => ManageCourseContent::class])
             ->callAction(TestAction::make(CreateAction::class)->table(), $details);
 
-        $add($arabic, SectionsRelationManager::class, ['title_en' => 'Week 1'])->assertHasFormErrors(['title_ar' => 'required']);
-        $section = $arabic->sections()->create(['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول']);
-        $add($arabic, LecturesRelationManager::class, ['course_section_id' => $section->id, 'title_en' => 'One', 'status' => 'draft'])->assertHasFormErrors(['title_ar' => 'required']);
+        $add($arabic, QuizzesRelationManager::class, ['title_en' => 'Quiz 1'])->assertHasFormErrors(['title_ar' => 'required']);
+        $add($arabic, LecturesRelationManager::class, ['title_en' => 'One', 'status' => 'draft'])->assertHasFormErrors(['title_ar' => 'required']);
 
         // A title saved earlier is still there after an unrelated change, and can be emptied.
         $lecture = $this->lecture();
@@ -146,15 +142,40 @@ class TeachingTest extends TestCase
         $this->assertSame('Renamed', $lecture->text('title'));
     }
 
-    public function test_a_lecture_cannot_go_into_another_course(): void
+    public function test_a_quiz_is_added_on_the_course_page_and_taken_by_its_students(): void
     {
         $this->as($this->instructor($this->course()), 'teach');
-        $foreign = $this->course('money-banking')->sections()->create(['title_en' => 'X', 'title_ar' => 'X']);
-        $this->course()->sections()->create(['title_en' => 'Y', 'title_ar' => 'Y']);
-        $this->lists(LecturesRelationManager::class)
-            ->callAction(TestAction::make(CreateAction::class)->table(), ['course_section_id' => $foreign->id, 'title_en' => 'A', 'title_ar' => 'A', 'status' => 'draft'])
-            ->assertHasFormErrors(['course_section_id']);
-        $this->assertDatabaseCount('lectures', 0);
+        $lists = $this->lists(QuizzesRelationManager::class)
+            ->callAction(TestAction::make(CreateAction::class)->table(), ['title_en' => 'Quiz 1', 'duration_minutes' => 10, 'attempts_allowed' => 2])->assertHasNoFormErrors();
+        $quiz = $this->course()->quizzes()->sole();
+        $lists->assertRedirect("/teach/exams/$quiz->id/edit#questions");
+        $this->assertTrue($quiz->is_quiz && $quiz->release_automatically && $quiz->created_by === auth()->id());
+        foreach (['en' => 'Publish the quiz', 'ar' => 'نشر الاختبار القصير'] as $locale => $text) {
+            $this->get("/teach/exams/$quiz->id/edit?lang=$locale")->assertOk()->assertSee($text)->assertSee('/teach/content/ai-law"', false);
+        }
+        $this->get('/teach/content/ai-law?lang=en')->assertSee('Quizzes')->assertDontSee('Sections');
+        $exam = $this->exam([QuestionType::TrueFalse]);
+        Livewire::test(ListExams::class)->assertCanSeeTableRecords([$exam])->assertCanNotSeeTableRecords([$quiz]);
+        $this->lists(QuizzesRelationManager::class)->assertCanSeeTableRecords([$quiz])->assertCanNotSeeTableRecords([$exam]);
+
+        $student = $this->enrolled();
+        $this->flushSession()->actingAs($student)->get('/learn/courses/ai-law')->assertDontSee('Quiz 1');
+        $quiz->questions()->create(['question_id' => $this->question(QuestionType::MultipleChoice)->id, 'marks' => 2, 'position' => 1]);
+        $quiz->publish();
+        $this->get('/learn/courses/ai-law')->assertSeeInOrder(['Lectures', 'Quizzes', 'Quiz 1', '10 minutes'])->assertDontSee('Midterm');
+        $this->get('/learn/exams')->assertSee('Quiz 1')->assertSee('Midterm');
+        $this->get("/learn/exams/$quiz->id")->assertSee('Start the quiz now');
+        $this->post("/learn/exams/$quiz->id/start")->assertRedirect();
+        $attempt = $quiz->attempts()->sole();
+        $this->get("/learn/attempts/$attempt->id")->assertSee('Hand in the quiz');
+        $attempt->submit([]);
+        $this->get("/learn/attempts/$attempt->id")->assertSee('Not passed')->assertSee('Why it is correct');
+
+        // Staff who look at the course as a student come to the preview, and another instructor to nothing.
+        $this->flushSession()->actingAs($this->instructor($this->course()))->get('/learn/courses/ai-law')->assertSee("/learn/exams/$quiz->id/preview", false);
+        $this->as($this->instructor($this->course('money-banking')), 'teach');
+        $this->get("/teach/exams/$quiz->id/edit")->assertNotFound();
+        $this->lists(QuizzesRelationManager::class)->assertForbidden();
     }
 
     public function test_an_instructor_who_leaves_a_course_can_no_longer_change_it(): void

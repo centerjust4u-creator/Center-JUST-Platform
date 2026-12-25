@@ -1,5 +1,5 @@
 <x-portal :title="$lecture->text('title')">
-  <p class="crumbs"><a class="text-link" href="{{ route('learn.course', $lecture->course) }}"><x-course-title :course="$lecture->course"/></a> <span>{{ $lecture->section->text('title') }}</span></p>
+  <p class="crumbs"><a class="text-link" href="{{ route('learn.course', $lecture->course) }}"><x-course-title :course="$lecture->course"/></a></p>
   @if ($lecture->video?->isReady() && $mustAccept)
     <form class="panel video-rule" method="post" action="{{ route('learn.video-rule', $lecture) }}">
       @csrf

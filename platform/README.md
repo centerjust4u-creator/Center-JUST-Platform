@@ -19,13 +19,14 @@ Administration pages at `/admin` (Phase 2), in English and Arabic:
 
 Learning portal (Phase 3), in English and Arabic:
 - Students, at `/learn`: dashboard, courses, video lectures, study materials and progress. A video goes on where it stopped.
-- Instructors, at `/teach`: lectures, videos and materials of their own courses, and the progress of their students.
+- Instructors, at `/teach`: lectures, videos, materials and quizzes of their own courses, and the progress of their students.
 - Administrators, at `/admin`: the same for every course, instructor photos, the space videos use, and who may open which course until when.
 - A course opens for a student only when a member of staff opens it. Every video and file request is checked on the server.
 
 Question bank and exams (Phase 4), in English and Arabic:
 - Question bank: six types of questions, in one language or both, with search, filters, copies, archive and Excel import and export.
 - Exams: questions chosen by hand or drawn at random by chapter, topic, difficulty and marks, with duration, dates, attempts and passing score. Publishing an exam freezes its questions.
+- Quizzes: short exams on the page of their course, made there beside its lectures and materials. Students see the result and the correct answers at once, unless its settings say otherwise.
 - Students: a clock kept by the server, saving while they work, going on after a lost connection, and handing in by itself when the time is over.
 - Marking: automatic where possible; essays, and short answers that are not on the list, wait for a person. Every mark given is recorded.
 - Results and correct answers appear only when the exam's settings allow it. Analysis by exam, subject, chapter, topic, student and month.
