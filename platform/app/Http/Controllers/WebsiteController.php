@@ -61,7 +61,7 @@ class WebsiteController extends Controller
     public function instructors(): View
     {
         return view('pages.instructors', [
-            'instructors' => Instructor::published()->with(['courses' => fn ($query) => $query->published()])->get(),
+            'instructors' => Instructor::published()->get(),
             'courses' => Course::published()->with('academicYear')->get(),
         ]);
     }
