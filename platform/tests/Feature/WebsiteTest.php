@@ -102,7 +102,10 @@ class WebsiteTest extends TestCase
         $this->get('/courses?language=arabic&year=first-year')->assertSee('name="first-year" value="arabic" checked', false)
             ->assertSee('/courses?language=arabic&amp;year=first-year&amp;term=second', false);
         $this->get('/courses/economics')->assertSee('First Year · Second Term · Taught in Arabic')->assertSee('/courses?language=arabic&amp;year=first-year', false);
-        $this->get('/programs')->assertSeeInOrder(['الاقتصاد', 'Taught in Arabic', 'Criminology']);
+        foreach (['/programs', '/'] as $page) {
+            $this->get($page)->assertSeeInOrder(['First Year', 'English Courses (5)', 'Arabic Courses (1)', 'Criminology', 'taught-in-arabic', 'الاقتصاد', '/courses?language=arabic&amp;year=first-year', 'Second Year', 'Arabic Courses (0)'], false);
+        }
+        $this->get('/courses?year=first-year&term=first')->assertSeeInOrder(['English Courses (3)', 'Arabic Courses (0)']);
         $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
         $this->get('/courses?language[]=arabic')->assertOk();
         $this->get('/courses?lang=ar')->assertSee('كورسات بالعربية');

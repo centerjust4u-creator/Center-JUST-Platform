@@ -18,7 +18,7 @@ enum CourseLanguage: string implements HasLabel
         };
     }
 
-    /** The name of its tab on the Courses page. */
+    /** The name of its tab in each academic year. */
     public function tab(): string
     {
         return match ($this) {

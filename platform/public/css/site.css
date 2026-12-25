@@ -115,7 +115,6 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .years ul{list-style:none;padding:10px 20px 0}
 .years li+li{border-top:1px solid var(--line)}
 .years li a{display:flex;align-items:center;min-height:46px;padding-block:6px;font-weight:500}
-.years li small{display:block;margin-top:-10px;padding-bottom:10px;color:#5b6675}
 .years li a:hover{text-decoration:underline;text-underline-offset:4px}
 .years .text-link{margin:auto 20px 12px;padding-top:8px;width:fit-content}
 
@@ -236,14 +235,17 @@ footer a:hover{color:var(--gold-light)}
 .filters a{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;background:#fff;border:1px solid #c9c3b2;border-radius:8px;font-weight:600}
 .filters a:hover{border-color:var(--navy)}
 .filters [aria-current]{background:var(--navy);border-color:var(--navy);color:#fff}
-.course-tabs{display:grid;grid-template-columns:1fr 1fr;width:min(520px,100%);margin:0 0 8px;padding:0;border:0;border-bottom:2px solid #c9c3b2}
+.course-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,100%);margin:0 0 8px;padding:0;border:0}
 .course-tabs legend,.course-tabs input{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);appearance:none}
 .course-tabs label{position:relative;display:grid;margin:0;cursor:pointer}
-.course-tabs span{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 10px;margin-bottom:-2px;border-bottom:4px solid transparent;color:var(--muted);font-size:clamp(16px,2vw,19px);font-weight:700;text-align:center}
-.course-tabs label:hover span{color:var(--navy);border-color:#c9c3b2}
-.course-tabs input:checked+span{color:var(--navy);border-color:var(--gold)}
-.course-tabs input:focus-visible+span{outline:3px solid var(--gold);outline-offset:3px}
-.year-courses:has([value=english]:checked) .taught-in-arabic,.year-courses:has([value=arabic]:checked) .taught-in-english{display:none}
+.course-tabs span{display:flex;align-items:center;justify-content:center;min-height:54px;padding:8px 10px;background:#fff;border:2px solid var(--navy);border-radius:8px;font-size:clamp(16px,2vw,19px);font-weight:700;line-height:1.3;text-align:center}
+.course-tabs label:hover span{background:#f5ecd2}
+.course-tabs input:checked+span{background:var(--gold);border-color:var(--gold-deep)}
+.course-tabs input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.by-language:has([value=english]:checked) .taught-in-arabic,.by-language:has([value=arabic]:checked) .taught-in-english{display:none}
+.years .course-tabs{gap:8px;width:auto;margin:16px 16px 0}
+.years .course-tabs span{min-height:48px;padding:6px 4px;font-size:15px}
+.years :where([class^=taught-in]){display:flex;flex-direction:column;flex:1}
 .none-yet{padding:18px 0;color:var(--muted)}
 .courses :is(h2,h3,h4) a:hover{text-decoration:underline;text-underline-offset:4px}
 .courses h4{font-size:22px;margin:0}

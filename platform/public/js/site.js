@@ -17,13 +17,22 @@
   });
 })();
 
-/* On the Courses page, choosing another year or term keeps the language chosen last. */
+/* The English and Arabic tabs. The style sheet shows the chosen one; this does it in browsers too old for that (no :has).
+   On the Courses page, choosing another year or term keeps the language chosen last. */
 (() => {
-  document.querySelectorAll(".course-tabs input").forEach((tab) => tab.addEventListener("change", () => {
-    document.querySelectorAll(".filters a").forEach((link) => {
-      const url = new URL(link.href);
-      url.searchParams.set("language", tab.value);
-      link.href = url;
+  const old = !window.CSS?.supports?.("selector(:has(a))");
+  document.querySelectorAll(".course-tabs input").forEach((tab) => {
+    const show = () => {
+      if (old && tab.checked) tab.closest(".by-language").querySelectorAll("[class^=taught-in]").forEach((part) => { part.hidden = part.className !== `taught-in-${tab.value}`; });
+    };
+    show();
+    tab.addEventListener("change", () => {
+      show();
+      document.querySelectorAll(".filters a").forEach((link) => {
+        const url = new URL(link.href);
+        url.searchParams.set("language", tab.value);
+        link.href = url;
+      });
     });
-  }));
+  });
 })();
