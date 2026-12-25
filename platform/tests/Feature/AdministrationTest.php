@@ -35,6 +35,7 @@ use App\Filament\Resources\Students\Pages\ViewStudent;
 use App\Filament\Resources\Students\StudentResource;
 use App\Filament\Resources\Subjects\Pages\CreateSubject;
 use App\Filament\Resources\Subjects\Pages\EditSubject;
+use App\Filament\Resources\Subjects\Pages\ListSubjects;
 use App\Filament\Resources\Subjects\RelationManagers\ChaptersRelationManager;
 use App\Filament\Resources\Subjects\SubjectResource;
 use App\Filament\Resources\VideoAssets\VideoAssetResource;
@@ -262,6 +263,26 @@ class AdministrationTest extends TestCase
         $order = AcademicYear::orderByDesc('position')->pluck('id')->all();
         Livewire::test(ManageAcademicYears::class)->call('reorderTable', $order);
         $this->assertSame($order, AcademicYear::orderBy('position')->pluck('id')->all());
+    }
+
+    public function test_arabic_subjects_keep_their_arabic_name_in_the_english_administration(): void
+    {
+        $this->owner();
+        $this->assertSame([22, 26], [Subject::where('language', CourseLanguage::English)->count(), Subject::where('language', CourseLanguage::Arabic)->count()]);
+        $labour = Subject::firstWhere('slug', 'labour-law-arabic');
+        Livewire::test(ListSubjects::class)->filterTable('language', CourseLanguage::Arabic->value)
+            ->assertSee('قانون العمل')->assertDontSee('Labour Law')->searchTable('Labour')->assertCanSeeTableRecords([$labour]);
+        Livewire::test(ListSubjects::class)->filterTable('language', CourseLanguage::English->value)->assertSee('Maritime Law')->assertDontSee('قانون العمل');
+        Livewire::test(EditSubject::class, ['record' => $labour->getKey()])->assertFormSet(['language' => CourseLanguage::Arabic, 'name_en' => 'Labour Law'])->assertSee('Edit قانون العمل');
+        $this->get(CourseResource::getUrl('edit', ['record' => Course::firstWhere('slug', 'labour-law-arabic')]))->assertSee('قانون العمل');
+        $this->assertSame('Labour Law', $labour->name_en);
+
+        // The subject follows its courses.
+        $subject = Subject::firstWhere('slug', 'economics');
+        Course::firstWhere('slug', 'economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->assertSame('الاقتصاد', $subject->refresh()->text('name'));
+        Course::firstWhere('slug', 'economics')->update(['language' => CourseLanguage::English]);
+        $this->assertSame('Economics', $subject->refresh()->text('name'));
     }
 
     public function test_subjects_chapters_and_topics(): void

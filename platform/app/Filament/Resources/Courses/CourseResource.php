@@ -134,7 +134,7 @@ class CourseResource extends Resource
 
         return Subject::whereRelation('academicYears', 'academic_years.id', $yearId)
             ->where(fn (Builder $query) => $query->where('is_active', true)->orWhere('id', $record?->subject_id))
-            ->orderBy('name_en')->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all();
+            ->byName()->get()->mapWithKeys(fn (Subject $subject) => [$subject->id => $subject->text('name')])->all();
     }
 
     public static function table(Table $table): Table
