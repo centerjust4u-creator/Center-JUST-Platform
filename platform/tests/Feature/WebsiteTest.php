@@ -63,7 +63,7 @@ class WebsiteTest extends TestCase
     public function test_courses_are_divided_by_term_once_they_have_one(): void
     {
         // The starting courses are all in the first term; the second is still empty.
-        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Studies', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Systems', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
 
         Course::query()->update(['term' => null]);
         $this->get('/courses?year=first-year')->assertDontSee('First Term')->assertDontSee('Term not announced yet');
@@ -71,10 +71,10 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'anglo-american-law')->update(['term' => Term::Second]);
         Course::firstWhere('slug', 'international-organizations')->update(['term' => Term::First]);
         foreach (['/courses?year=first-year', '/programs', '/'] as $page) {
-            $this->get($page)->assertSeeInOrder(['First Term', 'International Organizations', 'Second Term', 'Anglo-American Law', 'Term not announced yet', 'Political Studies']);
+            $this->get($page)->assertSeeInOrder(['First Term', 'International Organizations', 'Second Term', 'Anglo-American Law', 'Term not announced yet', 'Political Systems']);
         }
-        $this->get('/courses?year=first-year&term=second')->assertSee('Anglo-American Law')->assertDontSee('International Organizations')->assertDontSee('Political Studies');
-        $this->get('/courses?year=first-year&term=nonsense')->assertOk()->assertSee('Political Studies');
+        $this->get('/courses?year=first-year&term=second')->assertSee('Anglo-American Law')->assertDontSee('International Organizations')->assertDontSee('Political Systems');
+        $this->get('/courses?year=first-year&term=nonsense')->assertOk()->assertSee('Political Systems');
         $this->get('/courses?term[]=first')->assertOk();
         $this->get('/courses/anglo-american-law')->assertSee('First Year · Second Term');
         $this->get('/courses?lang=ar')->assertSee('الفصل الدراسي الأول');
@@ -142,6 +142,27 @@ class WebsiteTest extends TestCase
             $migration->up();
             $this->assertSame($after, Setting::where('key', 'whatsapp')->value('value'));
         }
+    }
+
+    public function test_political_studies_is_renamed_but_a_name_the_owner_typed_is_kept(): void
+    {
+        $migration = require database_path('migrations/2026_12_30_000001_rename_political_studies.php');
+        $course = Course::firstWhere('slug', 'political-studies');
+        $course->update(['title_en' => 'Political Studies', 'title_ar' => 'الدراسات السياسية']);
+        $course->subject->update(['name_en' => 'Politics', 'name_ar' => 'الدراسات السياسية']);
+        $migration->up();
+
+        $course = $course->fresh('subject');
+        $this->assertSame(['Political Systems', 'النظم السياسية'], [$course->title_en, $course->title_ar]);
+        $this->assertSame(['Politics', 'النظم السياسية'], [$course->subject->name_en, $course->subject->name_ar]);
+    }
+
+    public function test_the_description_of_a_course_is_only_on_its_own_page(): void
+    {
+        foreach (['/', '/courses'] as $page) {
+            $this->get($page)->assertSee('Anglo-American Law')->assertDontSee('Legal systems and principles.');
+        }
+        $this->get('/courses/anglo-american-law')->assertSee('Legal systems and principles.');
     }
 
     public function test_pages_carry_security_headers(): void
