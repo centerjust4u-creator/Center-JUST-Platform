@@ -39,6 +39,8 @@ class ContentSeeder extends Seeder
     {
         Setting::firstOrCreate(['key' => 'contact_email'], ['value' => 'info@centerjust.com']);
         Setting::firstOrCreate(['key' => 'whatsapp'], ['value' => '+20 115 319 2007']);
+        Setting::firstOrCreate(['key' => 'slogan_en'], ['value' => 'The Center You Can Trust']);
+        Setting::firstOrCreate(['key' => 'slogan_ar'], ['value' => 'المركز الجدير بثقتك']);
 
         foreach (self::YEARS as $index => [$slug, $en, $ar, $summaryEn, $summaryAr]) {
             AcademicYear::firstOrCreate(['slug' => $slug], [

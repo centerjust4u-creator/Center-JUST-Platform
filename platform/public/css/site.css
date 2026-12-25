@@ -44,6 +44,8 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .bar{display:flex;align-items:center;gap:20px;height:var(--header)}
 .brand{display:flex;align-items:center;gap:10px;flex:none}
 .brand-emblem{width:84px}.brand-name{width:150px}
+.slogan{display:block;color:var(--gold-light);font-weight:500;text-wrap:balance}
+.brand .slogan{margin-top:5px;max-width:150px;font-size:11.500px;line-height:1.25}
 .site-header nav{display:flex;justify-content:center;gap:clamp(12px,1.4vw,22px);flex:1}
 .site-header nav a{padding:10px 0;font-size:14.500px;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
 .site-header nav a:hover,.site-header nav [aria-current]{color:var(--gold-light);border-color:var(--gold)}
@@ -159,6 +161,7 @@ form :focus-visible{outline-color:var(--blue);outline-offset:1px}
 .access{display:grid;place-items:center;min-height:calc(100svh - var(--header));padding:48px 18px;color:#fff;background:linear-gradient(#071b36d9,#071b36d9),url(../assets/library.webp) center/cover}
 .access-card{width:min(100%,540px);text-align:center;background:var(--navy);border:1px solid #e9bf5b80;border-radius:14px;padding:clamp(26px,5vw,44px)}
 .access-card img{width:210px;margin:0 auto 22px}
+.access-card .slogan{margin:-10px 0 22px}
 .access-card h1{font-size:34px}
 .access-card p{margin-top:14px;color:#d3deea}
 .access-card .buttons{justify-content:center;margin-top:26px}
@@ -180,6 +183,7 @@ textarea{resize:vertical}
 /* Footer */
 footer{background:var(--navy);color:#d3deea;border-top:1px solid var(--gold)}
 .footer-grid{display:grid;grid-template-columns:210px 1fr auto;gap:clamp(28px,5vw,72px);align-items:center;padding-block:40px}
+.footer-logo .slogan{margin-top:12px;font-size:14px;line-height:1.5;text-align:center}
 footer nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:40px}
 footer a{display:inline-flex;align-items:center;min-height:40px}
 footer a:hover{color:var(--gold-light)}
@@ -212,6 +216,7 @@ footer a:hover{color:var(--gold-light)}
   .login,.actions .button{display:none}
   .site-header nav .menu-only{display:block;color:var(--gold-light);font-weight:700}
   .brand{gap:7px}.brand-emblem{width:64px}.brand-name{width:120px}
+  .brand .slogan{margin-top:4px;max-width:136px;font-size:11px}
   .actions{gap:2px}
   .courses,.years,form{grid-template-columns:1fr}
   .hero .wrap{padding-block:calc(78vw + 4px) 32px}.hero-photo{height:78vw}
@@ -219,11 +224,11 @@ footer a:hover{color:var(--gold-light)}
   .hero .button,form .button,.access .button{flex:1 1 100%}
   .courses article{padding:20px}
   .photo-band,[dir=rtl] .photo-band{background:linear-gradient(#071b36d1,#071b36d1),url(../assets/writing.webp) 45% 60%/cover}
-  .footer-grid{grid-template-columns:1fr}.footer-grid img{width:190px}
+  .footer-grid{grid-template-columns:1fr}.footer-logo{width:190px}
   footer nav{grid-template-columns:auto auto}
 }
 @media(max-width:480px){.help{grid-template-columns:1fr;gap:26px}}
-@media(max-width:350px){.brand-emblem{width:52px}.brand-name{width:96px}.bar{gap:10px}}
+@media(max-width:350px){.brand-emblem{width:52px}.brand-name{width:96px}.brand .slogan{display:none}.bar{gap:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* ---------- Added for the platform ---------- */

@@ -22,7 +22,7 @@ use UnitEnum;
 /** @property-read Schema $form */
 class ContactDetails extends Page
 {
-    private const KEYS = ['contact_email', 'whatsapp'];
+    private const KEYS = ['contact_email', 'whatsapp', 'slogan_en', 'slogan_ar'];
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhone;
 
@@ -67,6 +67,12 @@ class ContactDetails extends Page
                     ->mutateStateForValidationUsing($digits)->dehydrateStateUsing($digits)
                     ->helperText(__('With the country code, for example +20 100 000 0000. Leave it empty to hide it.'))->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel']),
             ]),
+            Section::make(__('Slogan under the logo'))->columns(2)
+                ->description(__('Keep it short: it has little room on a phone. Leave both empty to hide it.'))
+                ->components([
+                    TextInput::make('slogan_en')->label(__('In English'))->maxLength(45)->trim()->extraInputAttributes(['dir' => 'ltr']),
+                    TextInput::make('slogan_ar')->label(__('In Arabic'))->maxLength(45)->trim()->extraInputAttributes(['dir' => 'rtl']),
+                ]),
         ]);
     }
 
