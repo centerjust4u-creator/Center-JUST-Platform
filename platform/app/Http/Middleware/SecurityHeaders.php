@@ -14,6 +14,7 @@ class SecurityHeaders
         $response->headers->add([
             'X-Content-Type-Options' => 'nosniff',
             'X-Frame-Options' => 'DENY',
+            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
         ]);
         if ($request->isSecure()) {

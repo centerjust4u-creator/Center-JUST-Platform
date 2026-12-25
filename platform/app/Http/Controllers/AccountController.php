@@ -36,6 +36,14 @@ class AccountController extends Controller
         ]);
     }
 
+    /** Staff turn two-step sign-in on and off here. Fortify handles the forms. */
+    public function twoStep(Request $request): View
+    {
+        abort_unless($request->user()->isStaff(), 404);
+
+        return view('account.two-step', ['user' => $request->user()]);
+    }
+
     /** A request only: it never opens access to a course. The center confirms the place. */
     public function requestPlace(Request $request): RedirectResponse
     {

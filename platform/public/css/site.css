@@ -273,3 +273,15 @@ footer a:hover{color:var(--gold-light)}
 }
 .people .photo{width:112px;height:112px;object-fit:cover;border-radius:50%;margin-bottom:16px}
 .join-link{margin-top:16px}
+.two-step{max-width:680px}
+.two-step section{margin-bottom:40px}
+.two-step h2{font-size:26px;margin-bottom:12px}
+.two-step :is(.qr,.codes,.key,form){margin-top:18px}
+.two-step form.single{grid-template-columns:1fr}
+.two-step form.plain{display:block;padding:0;border:0;background:none}
+.two-step form.plain .text-link{background:none;border:0;min-height:44px;padding:0;cursor:pointer}
+.two-step .note{margin-top:12px}
+.qr{width:232px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.qr svg{display:block;width:100%;height:auto}
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 24px;padding:18px 22px;background:#fff;border:1px solid var(--line);border-radius:12px;list-style:none;font-family:monospace;font-size:16px}
+.key{font-family:monospace;font-size:18px;font-weight:600;overflow-wrap:anywhere}

@@ -16,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -91,6 +92,7 @@ class StaffResource extends Resource
                     ->state(fn (User $record) => $record->roles->map(fn ($role) => Role::from($role->name)->label())->all()),
                 TextColumn::make('email')->label(__('Email address'))->visibleFrom('lg'),
                 TextColumn::make('phone')->label(__('Phone number'))->placeholder('-')->extraAttributes(['dir' => 'ltr', 'class' => 'cj-ltr'])->visibleFrom('lg'),
+                IconColumn::make('two_factor_confirmed_at')->label(__('Two-step sign-in'))->boolean()->state(fn (User $record) => $record->hasEnabledTwoFactorAuthentication())->visibleFrom('lg'),
                 TextColumn::make('state')->label(__('State'))->badge()->visibleFrom('sm')
                     ->state(fn (User $record) => AccountActions::state($record))->color(fn (User $record) => AccountActions::color($record)),
             ])
@@ -101,7 +103,7 @@ class StaffResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
-                ActionGroup::make([AccountActions::invitation(), AccountActions::activation()]),
+                ActionGroup::make([AccountActions::invitation(), AccountActions::resetTwoStep(), AccountActions::activation()]),
             ]);
     }
 

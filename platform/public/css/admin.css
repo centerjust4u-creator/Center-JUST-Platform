@@ -106,3 +106,10 @@ body.fi-body{background:#f7f6f1;font-family:"DM Sans",Cairo,Tahoma,sans-serif}
 
 .cj-report .number{text-align:end;font-variant-numeric:tabular-nums}
 .cj-report tfoot td{font-weight:700;border-top:2px solid #10365c}
+
+/* Reminders on the first page */
+.cj-reminders{display:grid;gap:10px}
+.cj-reminders div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;background:#fff;border:1px solid #e2ddcf;border-inline-start:4px solid #e9bf5b;border-radius:10px;padding:12px 18px;font-size:15px}
+.cj-reminders p{flex:1 1 22rem}
+.cj-reminders strong{display:block}
+.cj-reminders a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:#10365c;text-decoration:underline;text-underline-offset:4px}

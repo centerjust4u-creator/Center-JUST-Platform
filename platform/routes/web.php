@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\HelpController;
@@ -91,6 +92,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     Route::get('/account', [AccountController::class, 'show'])->name('account');
+    Route::get('/account/two-step', [AccountController::class, 'twoStep'])->middleware('password.confirm')->name('two-step');
+    Route::get('/backups/{backup}', BackupController::class)->middleware('password.confirm')->name('backup.download');
     Route::post('/account/course-requests', [AccountController::class, 'requestPlace'])
         ->middleware('throttle:inquiries')->name('course-requests.store');
 });

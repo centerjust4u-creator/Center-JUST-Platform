@@ -50,6 +50,7 @@ class AuditText
             'instructor-assigned' => __('Instructor added to a course'),
             'attempt-cancelled' => __('Exam attempt cancelled'),
             'report-exported' => __('Report downloaded'),
+            'backup-downloaded' => __('Copy of the database downloaded'),
             'instructor-unassigned' => __('Instructor removed from a course'),
         ];
     }
@@ -89,6 +90,7 @@ class AuditText
     {
         return [
             'name' => __('Full name'), 'email' => __('Email address'), 'phone' => __('Phone number'),
+            'two_factor_secret' => __('Two-step sign-in'), 'two_factor_recovery_codes' => __('Recovery codes'), 'two_factor_confirmed_at' => __('Two-step sign-in confirmed on'),
             'password' => __('Password'), 'locale' => __('Language'),
             'email_verified_at' => __('Email confirmed on'), 'deactivated_at' => __('Deactivated on'),
             'name_en' => __('English name'), 'name_ar' => __('Arabic name'),

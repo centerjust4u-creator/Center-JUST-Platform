@@ -24,6 +24,15 @@ abstract class TestCase extends BaseTestCase
     /** Every test starts with the real roles, academic years and courses. */
     protected bool $seed = true;
 
+    /** A test may change from one person to the next. In a browser that is a new session, which forgets the first one's password. */
+    public function actingAs($user, $guard = null)
+    {
+        $this->app['session']->forget('password_hash_web');
+        $this->app['session']->save();
+
+        return parent::actingAs($user, $guard);
+    }
+
     protected function student(array $details = []): User
     {
         $user = User::factory()->create($details);

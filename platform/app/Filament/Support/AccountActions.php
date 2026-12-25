@@ -48,6 +48,18 @@ class AccountActions
             ->successNotificationTitle(__('The email is on its way'));
     }
 
+    /** For a member of staff who has lost their phone. */
+    public static function resetTwoStep(): Action
+    {
+        return Action::make('resetTwoStep')->label(__('Turn off two-step sign-in'))->icon(Heroicon::OutlinedDevicePhoneMobile)->color('gray')
+            ->authorize('update')
+            ->visible(fn (User $record) => $record->hasEnabledTwoFactorAuthentication() && ! $record->is(auth()->user()))
+            ->requiresConfirmation()
+            ->modalDescription(__('Only for someone who has lost their phone. First make sure that it is really them who asks, for example by calling them. Their password alone opens the account until they turn it on again.'))
+            ->action(fn (User $record) => $record->resetTwoStep())
+            ->successNotificationTitle(__('Account updated'));
+    }
+
     public static function state(User $user): string
     {
         return match (true) {
