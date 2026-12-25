@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CourseLanguage;
 use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
@@ -34,6 +35,8 @@ class WebsiteController extends Controller
         $chosen = $years->firstWhere('slug', $request->query('year'));
         $shown = $chosen ? $years->where('id', $chosen->id) : $years;
 
+        $language = (is_string($request->query('language')) ? CourseLanguage::tryFrom($request->query('language')) : null) ?? CourseLanguage::English;
+        $taught = Course::published()->where('language', $language);
         $term = is_string($request->query('term')) ? Term::tryFrom($request->query('term')) : null;
 
         return view('pages.courses', [
@@ -41,8 +44,10 @@ class WebsiteController extends Controller
             'chosen' => $chosen,
             'shown' => $shown,
             'term' => $term,
-            'hasTerms' => $term || Course::published()->whereNotNull('term')->exists(),
-            'courses' => Course::published()->whereIn('academic_year_id', $shown->modelKeys())
+            'language' => $language,
+            'isEmpty' => $taught->clone()->doesntExist(),
+            'hasTerms' => $term || $taught->clone()->whereNotNull('term')->exists(),
+            'courses' => $taught->whereIn('academic_year_id', $shown->modelKeys())
                 ->with(self::CARD)->get()->groupBy('academic_year_id'),
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Term;
 use App\Models\AcademicYear;
@@ -82,6 +83,25 @@ class WebsiteTest extends TestCase
         $this->get('/courses?term[]=first')->assertOk();
         $this->get('/courses/anglo-american-law')->assertSee('First Year · Second Term');
         $this->get('/courses?lang=ar')->assertSee('الفصل الدراسي الأول');
+    }
+
+    public function test_courses_taught_in_arabic_have_their_own_tab(): void
+    {
+        $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
+        $this->get('/courses')->assertSeeInOrder(['English Courses', 'Arabic Courses', 'All years', 'Political Systems']);
+        $this->get('/courses?language=arabic')->assertSee('No courses here yet')->assertDontSee('All years')->assertDontSee('Political Systems');
+
+        $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->get('/courses')->assertSee('Criminology')->assertDontSee('Economics');
+        $this->get('/courses?language=arabic')->assertSeeInOrder(['All years', 'First Year', 'Second Term', 'Economics', 'Second Year'])
+            ->assertDontSee('Criminology')->assertDontSee('No courses here yet')
+            ->assertSee('/courses?language=arabic&amp;year=first-year', false);
+        $this->get('/courses?language=arabic&year=first-year&term=second')->assertSee('Economics')->assertSee('/courses?year=first-year&amp;term=second', false);
+        $this->get('/courses/economics')->assertSee('First Year · Second Term · Taught in Arabic')->assertSee('/courses?language=arabic&amp;year=first-year', false);
+        $this->get('/programs')->assertSeeInOrder(['Economics', 'Taught in Arabic', 'Criminology']);
+        $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
+        $this->get('/courses?language[]=arabic')->assertOk();
+        $this->get('/courses?lang=ar')->assertSee('كورسات بالعربية');
     }
 
     public function test_unknown_price_is_never_shown_as_zero(): void

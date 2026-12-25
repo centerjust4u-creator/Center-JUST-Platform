@@ -7,7 +7,7 @@
         @if ($group['heading'])<p class="term">{{ $group['heading'] }}</p>@endif
         <ul>
           @forelse ($group['courses'] as $course)
-            <li><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></li>
+            <li><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a>@if ($course->language === \App\Enums\CourseLanguage::Arabic) <small>({{ __('Taught in Arabic') }})</small>@endif</li>
           @empty
             <li><a href="{{ route('contact', ['year' => $year->slug]) }}">{{ __('Ask for the current subjects') }}</a></li>
           @endforelse

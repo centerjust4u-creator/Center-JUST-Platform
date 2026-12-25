@@ -11,7 +11,7 @@
             @if ($instructor->courses->isNotEmpty())
               <h3>{{ __('Courses taught by :name', ['name' => $instructor->text('name')]) }}</h3>
               @foreach ($instructor->courses as $course)
-                <div><a class="text-link" href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></div>
+                <div><a class="text-link" href="{{ route('course', $course) }}">{{ $course->text('title') }}</a>@if ($course->language === \App\Enums\CourseLanguage::Arabic) <small>({{ __('Taught in Arabic') }})</small>@endif</div>
               @endforeach
             @endif
           </article>

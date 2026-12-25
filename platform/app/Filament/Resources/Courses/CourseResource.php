@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Courses;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Term;
 use App\Filament\Support\AdminMenu;
@@ -88,8 +89,10 @@ class CourseResource extends Resource
                     ->options(fn (Get $get, ?Course $record) => self::subjects($get('academic_year_id'), $record))
                     ->placeholder(fn (Get $get) => blank($get('academic_year_id')) ? __('Choose the academic year first') : null)
                     ->helperText(__('Only subjects of the chosen year are listed. Add a missing one under "Subjects and chapters".')),
-                Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))->columnSpanFull()
+                Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))
                     ->helperText(__('The website lists the courses of each year under First Term and Second Term.')),
+                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)
+                    ->helperText(__('The language the course is taught in. The Courses page has a tab for each.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Select::make('instructors')->label(__('Instructors'))->multiple()->preload()->columnSpanFull()
                     ->relationship('instructors', 'name_en', fn ($query) => $query->orderBy('position'))
@@ -155,6 +158,7 @@ class CourseResource extends Resource
                 SelectFilter::make('academic_year_id')->label(__('Academic year'))
                     ->options(fn () => AcademicYear::orderBy('position')->get()->mapWithKeys(fn ($year) => [$year->id => $year->text('name')])),
                 SelectFilter::make('term')->label(__('Term'))->options(Term::class),
+                SelectFilter::make('language')->label(__('Language'))->options(CourseLanguage::class),
                 SelectFilter::make('status')->label(__('Publication'))->options(CourseStatus::class),
                 TernaryFilter::make('is_enrollment_open')->label(__('Registration is open')),
                 Filter::make('incomplete')->label(__('Price, date or instructor missing'))
@@ -165,6 +169,8 @@ class CourseResource extends Resource
                 BulkActionGroup::make([
                     self::bulk('firstTerm', __('Move to First Term'), Heroicon::OutlinedCalendar, ['term' => Term::First]),
                     self::bulk('secondTerm', __('Move to Second Term'), Heroicon::OutlinedCalendarDays, ['term' => Term::Second]),
+                    self::bulk('englishCourses', __('Move to English Courses'), Heroicon::OutlinedLanguage, ['language' => CourseLanguage::English]),
+                    self::bulk('arabicCourses', __('Move to Arabic Courses'), Heroicon::OutlinedLanguage, ['language' => CourseLanguage::Arabic]),
                     self::bulk('publish', __('Publish'), Heroicon::OutlinedEye, ['status' => CourseStatus::Published]),
                     self::bulk('archive', __('Archive'), Heroicon::OutlinedArchiveBox, ['status' => CourseStatus::Archived]),
                     self::bulk('openRegistration', __('Open registration'), Heroicon::OutlinedLockOpen, ['is_enrollment_open' => true]),

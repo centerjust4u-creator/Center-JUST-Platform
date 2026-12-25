@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Role;
@@ -318,6 +319,20 @@ class AdministrationTest extends TestCase
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
         $this->assertSame(22, Course::where('term', Term::Second)->count());
+    }
+
+    public function test_the_owner_chooses_the_language_of_a_course(): void
+    {
+        $this->owner();
+        $course = $this->course();
+        Livewire::test(EditCourse::class, ['record' => $course->slug])->assertFormSet(['language' => CourseLanguage::English])
+            ->fillForm(['language' => CourseLanguage::Arabic])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(CourseLanguage::Arabic, $course->refresh()->language);
+
+        $others = Course::whereKeyNot($course->id)->get();
+        Livewire::test(ListCourses::class)->filterTable('language', CourseLanguage::Arabic->value)->assertCanSeeTableRecords([$course])->assertCanNotSeeTableRecords($others);
+        Livewire::test(ListCourses::class)->callTableBulkAction('englishCourses', [$course]);
+        $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
     }
 
     public function test_bulk_changes_and_the_incomplete_filter(): void

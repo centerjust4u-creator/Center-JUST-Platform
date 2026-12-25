@@ -235,6 +235,11 @@ footer a:hover{color:var(--gold-light)}
 .filters a{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;background:#fff;border:1px solid #c9c3b2;border-radius:8px;font-weight:600}
 .filters a:hover{border-color:var(--navy)}
 .filters [aria-current]{background:var(--navy);border-color:var(--navy);color:#fff}
+.course-tabs{display:grid;grid-template-columns:1fr 1fr;width:min(620px,100%);margin:0 auto 26px;border-bottom:2px solid #c9c3b2}
+.course-tabs a{display:flex;align-items:center;justify-content:center;min-height:60px;padding:8px 12px;margin-bottom:-2px;border-bottom:4px solid transparent;color:var(--muted);font-size:clamp(17px,2.2vw,21px);font-weight:700;text-align:center}
+.course-tabs a:hover{color:var(--navy);border-color:#c9c3b2}
+.course-tabs [aria-current]{color:var(--navy);border-color:var(--gold)}
+.none-yet{text-align:center;padding:28px 0}.none-yet p{margin:10px 0 20px;color:var(--muted)}
 .courses :is(h2,h3,h4) a:hover{text-decoration:underline;text-underline-offset:4px}
 .courses h4{font-size:22px;margin:0}
 .filters+.filters{margin-top:-14px}

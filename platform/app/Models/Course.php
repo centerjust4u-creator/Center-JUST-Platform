@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Term;
@@ -25,11 +26,14 @@ class Course extends Model
 
     protected $guarded = [];
 
+    protected $attributes = ['language' => 'english'];
+
     protected function casts(): array
     {
         return [
             'status' => CourseStatus::class,
             'term' => Term::class,
+            'language' => CourseLanguage::class,
             'price_egp' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
@@ -79,10 +83,11 @@ class Course extends Model
             : ($this->ends_on?->gte($from) ? $this->ends_on->toImmutable() : null);
     }
 
-    /** First Year · First Term, or only the year while the term is not decided. */
+    /** First Year · First Term, or only the year while the term is not decided. A course taught in Arabic says so, as it can share its name with an English one. */
     public function yearAndTerm(): string
     {
-        return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel()]));
+        return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel(),
+            $this->language === CourseLanguage::Arabic ? __('Taught in Arabic') : null]));
     }
 
     /** For lists of choices: two years can have a course of the same name. */
