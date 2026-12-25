@@ -336,6 +336,7 @@ footer a:hover{color:var(--gold-light)}
 /* The button for dark mode: a moon in the light, a sun in the dark. It needs JavaScript, so without it there is no button. */
 .theme{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;background:none;border:0;color:#fff}
 .theme:hover{color:var(--gold-light)}
+.theme span{display:grid}
 .theme .icon{width:22px;height:22px}
 .actions .theme b,.paper-bar .theme b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root:not([data-theme]) .theme,:root[data-theme=light] .to-light,:root[data-theme=dark] .to-dark{display:none}
