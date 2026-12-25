@@ -10,13 +10,14 @@
           <h2>{{ __('About this course') }}</h2>
           <p>{{ $course->text('description') }}</p>
         @endif
-        <a class="text-link" href="{{ route('courses', ['year' => $course->academicYear->slug]) }}">{{ __('Other courses for this year') }}</a>
+        <a class="text-link" href="{{ route('courses', array_filter(['language' => $course->language === \App\Enums\CourseLanguage::English ? null : $course->language->value, 'year' => $course->academicYear->slug])) }}">{{ __('Other courses for this year') }}</a>
       </div>
       <div>
         <h2>{{ __('Course details') }}</h2>
         <dl class="facts">
           <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
           @if ($course->term)<dt>{{ __('Term') }}</dt><dd>{{ $course->term->getLabel() }}</dd>@endif
+          <dt>{{ __('Language') }}</dt><dd>{{ $course->language->getLabel() }}</dd>
           <dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) ?: __('On request') }}</dd>
           <dt>{{ __('Price') }}</dt><dd>{{ $course->price() ?? __('On request') }}</dd>
           <dt>{{ __('Start date') }}</dt><dd>{{ $course->starts_on?->translatedFormat('j F Y') ?? __('On request') }}</dd>
