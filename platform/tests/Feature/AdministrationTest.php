@@ -84,6 +84,18 @@ class AdministrationTest extends TestCase
         ]);
     }
 
+    public function test_the_subjects_page_ends_with_the_total_of_all_courses(): void
+    {
+        $this->owner();
+        Course::first()->update(['status' => CourseStatus::Archived]);
+        $total = Course::count();
+
+        $this->get(SubjectResource::getUrl())->assertOk()
+            ->assertSeeInOrder(['fi-ta-table', 'Total courses', '<strong>'.$total.'</strong>'], false);
+        Course::first()->delete();
+        $this->get(SubjectResource::getUrl())->assertSee('<strong>'.($total - 1).'</strong>', false);
+    }
+
     /** @return array<string, string> */
     private function pages(): array
     {
