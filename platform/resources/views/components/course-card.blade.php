@@ -7,7 +7,7 @@
     ]);
 @endphp
 <article>
-  <p class="tag">{{ $course->academicYear->text('name') }}</p>
+  <p class="tag">{{ $course->yearAndTerm() }}</p>
   <{{ $level }}><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></{{ $level }}>
   @if ($course->subject->text('name') !== $course->text('title'))
     <p>{{ __('Subject') }}: {{ $course->subject->text('name') }}</p>

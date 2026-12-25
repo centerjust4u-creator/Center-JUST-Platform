@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\CourseStatus;
+use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Instructor;
+use App\Models\Setting;
 use Illuminate\Support\Facades\File;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -55,7 +57,27 @@ class WebsiteTest extends TestCase
     public function test_courses_can_be_filtered_by_year(): void
     {
         $this->get('/courses?year=first-year')->assertSee('Anglo-American Law')->assertDontSee('Legal Training');
-        $this->get('/courses?year=third-year')->assertSee('Third Year subjects')->assertDontSee('Legal Training');
+        $this->get('/courses?year=third-year')->assertSeeInOrder(['Third Year', 'First Term', 'Second Term'])->assertDontSee('Legal Training');
+    }
+
+    public function test_courses_are_divided_by_term_once_they_have_one(): void
+    {
+        // The starting courses are all in the first term; the second is still empty.
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Studies', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
+
+        Course::query()->update(['term' => null]);
+        $this->get('/courses?year=first-year')->assertDontSee('First Term')->assertDontSee('Term not announced yet');
+
+        Course::firstWhere('slug', 'anglo-american-law')->update(['term' => Term::Second]);
+        Course::firstWhere('slug', 'international-organizations')->update(['term' => Term::First]);
+        foreach (['/courses?year=first-year', '/programs', '/'] as $page) {
+            $this->get($page)->assertSeeInOrder(['First Term', 'International Organizations', 'Second Term', 'Anglo-American Law', 'Term not announced yet', 'Political Studies']);
+        }
+        $this->get('/courses?year=first-year&term=second')->assertSee('Anglo-American Law')->assertDontSee('International Organizations')->assertDontSee('Political Studies');
+        $this->get('/courses?year=first-year&term=nonsense')->assertOk()->assertSee('Political Studies');
+        $this->get('/courses?term[]=first')->assertOk();
+        $this->get('/courses/anglo-american-law')->assertSee('First Year · Second Term');
+        $this->get('/courses?lang=ar')->assertSee('الفصل الدراسي الأول');
     }
 
     public function test_unknown_price_is_never_shown_as_zero(): void
@@ -107,8 +129,19 @@ class WebsiteTest extends TestCase
 
     public function test_visitors_see_the_contact_details(): void
     {
-        $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 109 712 3654')->assertSee('https://wa.me/201097123654');
+        $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 115 319 2007')
+            ->assertSee('https://wa.me/201153192007')->assertSee('tel:+201153192007');
         $this->get('/?lang=ar')->assertSee('واتساب');
+    }
+
+    public function test_the_old_contact_number_is_replaced_but_a_number_the_owner_typed_is_kept(): void
+    {
+        $migration = require database_path('migrations/2026_12_29_000001_change_the_contact_number.php');
+        foreach (['+20 109 712 3654' => '+20 115 319 2007', '+20 100 000 0000' => '+20 100 000 0000'] as $before => $after) {
+            Setting::where('key', 'whatsapp')->update(['value' => $before]);
+            $migration->up();
+            $this->assertSame($after, Setting::where('key', 'whatsapp')->value('value'));
+        }
     }
 
     public function test_pages_carry_security_headers(): void

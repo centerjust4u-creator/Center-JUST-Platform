@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\CourseStatus;
+use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
 use App\Models\Setting;
@@ -37,7 +38,7 @@ class ContentSeeder extends Seeder
     public function run(): void
     {
         Setting::firstOrCreate(['key' => 'contact_email'], ['value' => 'info@centerjust.com']);
-        Setting::firstOrCreate(['key' => 'whatsapp'], ['value' => '+20 109 712 3654']);
+        Setting::firstOrCreate(['key' => 'whatsapp'], ['value' => '+20 115 319 2007']);
         Setting::firstOrCreate(['key' => 'slogan_en'], ['value' => 'The Center You Can Trust']);
         Setting::firstOrCreate(['key' => 'slogan_ar'], ['value' => 'المركز الجدير بثقتك']);
 
@@ -60,6 +61,7 @@ class ContentSeeder extends Seeder
                 'slug' => $slug,
                 'academic_year_id' => $year->id,
                 'subject_id' => $subject->id,
+                'term' => Term::First,
                 'title_en' => $en, 'title_ar' => $ar,
                 'description_en' => $descriptionEn, 'description_ar' => $descriptionAr,
                 'status' => CourseStatus::Published,

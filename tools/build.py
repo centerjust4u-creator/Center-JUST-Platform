@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # The one place to change the address shown on every page and used by the forms.
 EMAIL = "info@centerjust.com"
 # Digits only, with the country code, such as 201xxxxxxxxx. While empty, no WhatsApp button or link appears.
-WHATSAPP = "201097123654"
+WHATSAPP = "201153192007"
 SITE = "https://centerjust.com/"
 
 
@@ -251,7 +251,7 @@ def whatsapp_button():
 def whatsapp_link():
     if not WHATSAPP:
         return ""
-    return f'<a href="https://wa.me/{WHATSAPP}">WhatsApp</a>\n        '
+    return f'<a href="tel:+{WHATSAPP}"><bdi dir="ltr">+{WHATSAPP}</bdi></a>\n        <a href="https://wa.me/{WHATSAPP}">WhatsApp</a>\n        '
 
 
 def form(subject_en, subject_ar, fields):

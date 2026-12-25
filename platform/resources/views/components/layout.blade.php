@@ -73,6 +73,7 @@
         @if ($contactEmail)
           <a href="mailto:{{ $contactEmail }}"><bdi>{{ $contactEmail }}</bdi></a>
         @endif
+        <x-phone/>
         <x-whatsapp/>
         @guest
           <a href="{{ route('login') }}">{{ __('Student Login') }}</a>

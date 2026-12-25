@@ -342,8 +342,8 @@ class PaymentTest extends TestCase
 
     public function test_the_list_finds_payments_by_name_and_number(): void
     {
-        $a = $this->sent($this->student(['name' => 'Mona Test']), '111111111');
-        $b = $this->sent($this->student(['name' => 'Omar Test']), '222222222');
+        $a = $this->sent($this->student(['name' => 'Mona Test', 'email' => 'mona@example.com']), '111111111');
+        $b = $this->sent($this->student(['name' => 'Omar Test', 'email' => 'omar@example.com']), '222222222');
         $this->actingAs($this->staff(Role::FinancialStaff));
         Livewire::test(ListPayments::class)->assertCanSeeTableRecords([$a, $b])
             ->searchTable('mona')->assertCanSeeTableRecords([$a])->assertCanNotSeeTableRecords([$b])
