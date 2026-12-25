@@ -63,6 +63,8 @@ class WebsiteTest extends TestCase
 
     public function test_courses_are_divided_by_term_once_they_have_one(): void
     {
+        // The tab with the courses in Arabic, all of the second term, has a test of its own.
+        Course::where('language', CourseLanguage::Arabic)->delete();
         // Every year has courses in the second term; the first term of the third year is still empty.
         $this->get('/courses?year=first-year')->assertSeeInOrder(['First Term', 'Political Systems', 'Second Term', 'Economics', 'Criminology', 'Legal Research'])
             ->assertDontSee('The courses of this term will be listed here.')->assertDontSee('Term not announced yet');
@@ -117,8 +119,7 @@ class WebsiteTest extends TestCase
         foreach ($courses as $year => $titles) {
             $arabic = Course::where('language', CourseLanguage::Arabic)->whereRelation('academicYear', 'slug', $year);
             $this->assertSame($titles, $arabic->orderBy('position')->pluck('title_ar')->all());
-            // Nobody has said the term or the instructor yet, so the website does not either.
-            $this->assertSame(0, $arabic->clone()->where(fn ($query) => $query->whereNotNull('term')->orWhereHas('instructors'))->count());
+            $this->assertSame(count($titles), $arabic->clone()->where('term', Term::Second)->count());
             $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['taught-in-arabic', ...$titles], false);
         }
         $this->get('/courses?year=third-year&lang=en')->assertDontSee('Subject:');
@@ -184,7 +185,9 @@ class WebsiteTest extends TestCase
         $this->seed();
         $this->assertSame(15, $instructor->courses()->where('term', Term::Second)->count());
         $this->assertSame(15, $instructor->courses()->count());
-        $this->get('/courses?term=second')->assertSee('Dr. Farag')->assertDontSee('Instructor, price and dates on request.');
+        $this->get('/courses?term=second')->assertSee('Dr. Farag');
+        // Nobody has said who teaches the courses in Arabic, so the website does not either.
+        $this->assertSame(0, Course::where('language', CourseLanguage::Arabic)->has('instructors')->count());
 
         // An instructor the owner takes off a course is not put back.
         Course::firstWhere('slug', 'economics')->instructors()->detach();

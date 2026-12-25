@@ -330,7 +330,7 @@ class AdministrationTest extends TestCase
         $others = Course::whereKeyNot($course->id)->where('language', CourseLanguage::English)->get();
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
-        $this->assertSame(22, Course::where('term', Term::Second)->count());
+        $this->assertSame(22, Course::where(['term' => Term::Second, 'language' => CourseLanguage::English])->count());
     }
 
     public function test_the_owner_chooses_the_language_of_a_course(): void

@@ -51,7 +51,7 @@ class ContentSeeder extends Seeder
     ];
 
     private const ARABIC_COURSES = [
-        // slug, year, English, Arabic. Taught in Arabic; the owner has not said their terms and instructors yet.
+        // slug, year, English, Arabic. Taught in Arabic, all in the second term; the owner has not said their instructors yet.
         ['constitutional-law-arabic', 'first-year', 'Constitutional Law', 'قانون دستوري'],
         ['personal-status-non-muslims-arabic', 'first-year', 'Personal Status for Non-Muslims', 'أحوال شخصية لغير المسلمين'],
         ['islamic-sharia-arabic', 'first-year', 'Islamic Sharia', 'الشريعة الإسلامية'],
@@ -95,9 +95,10 @@ class ContentSeeder extends Seeder
             ]);
         }
 
-        $arabic = array_map(fn (array $course) => [...$course, null, null, null, CourseLanguage::Arabic], self::ARABIC_COURSES);
+        $arabic = array_map(fn (array $course) => [...$course, null, null, Term::Second, CourseLanguage::Arabic], self::ARABIC_COURSES);
         foreach ([...self::COURSES, ...$arabic] as $index => $details) {
             [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr, $term] = $details;
+            $language = $details[7] ?? CourseLanguage::English;
             if (Course::where('slug', $slug)->exists()) {
                 continue;
             }
@@ -110,7 +111,7 @@ class ContentSeeder extends Seeder
                 'academic_year_id' => $year->id,
                 'subject_id' => $subject->id,
                 'term' => $term,
-                'language' => $details[7] ?? CourseLanguage::English,
+                'language' => $language,
                 'title_en' => $en, 'title_ar' => $ar,
                 'description_en' => $descriptionEn, 'description_ar' => $descriptionAr,
                 'status' => CourseStatus::Published,
@@ -118,8 +119,8 @@ class ContentSeeder extends Seeder
                 'is_featured' => in_array($slug, self::FEATURED, true),
                 'position' => $index + 1,
             ]);
-            // The owner said who teaches the second term. The profile is one the owner made, so a new site does not have it.
-            if ($term === Term::Second) {
+            // The owner said who teaches the English courses of the second term. The profile is one the owner made, so a new site does not have it.
+            if ($term === Term::Second && $language === CourseLanguage::English) {
                 $course->instructors()->attach(Instructor::where('name_en', self::SECOND_TERM_INSTRUCTOR)->first());
             }
         }
