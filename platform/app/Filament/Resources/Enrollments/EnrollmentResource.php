@@ -122,7 +122,7 @@ class EnrollmentResource extends Resource
             ->filters([
                 SelectFilter::make('course_id')->label(__('Course'))
                     ->options(fn () => Course::when(self::isTeaching(), fn (Builder $query) => $query->taughtBy(auth()->user()))
-                        ->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->text('title')])),
+                        ->with('academicYear')->orderBy('position')->get()->mapWithKeys(fn (Course $course) => [$course->id => $course->titleAndYear()])),
                 SelectFilter::make('state')->label(__('Access'))
                     ->options([AccessState::Active->value => __('Open today'), AccessState::Ended->value => __('Not open today')])
                     ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {

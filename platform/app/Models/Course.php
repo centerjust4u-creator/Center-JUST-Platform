@@ -85,6 +85,12 @@ class Course extends Model
         return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel()]));
     }
 
+    /** For lists of choices: two years can have a course of the same name. */
+    public function titleAndYear(): string
+    {
+        return $this->text('title').' ('.$this->yearAndTerm().')';
+    }
+
     public function price(): ?string
     {
         return $this->price_egp === null ? null : self::pounds($this->price_egp);

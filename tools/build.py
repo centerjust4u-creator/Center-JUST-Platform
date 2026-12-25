@@ -58,12 +58,20 @@ COURSES = [
     ("political-studies", "1", "Political Systems", "النظم السياسية", "Political systems and ideas.", "النظم والأفكار السياسية."),
     ("anglo-american-law", "1", "Anglo-American Law", "القانون الأنجلو أمريكي", "Legal systems and principles.", "النظم والمبادئ القانونية."),
     ("international-organizations", "1", "International Organizations", "المنظمات الدولية", "International institutions.", "المؤسسات الدولية."),
+    ("economics", "1", "Economics", "الاقتصاد", "", ""),
+    ("criminology", "1", "Criminology", "علم الإجرام", "", ""),
+    ("legal-research", "1", "Legal Research", "البحث القانوني", "", ""),
     ("international-law", "2", "International Law", "القانون الدولي", "Public international law.", "القانون الدولي العام."),
     ("economic-legislation", "2", "Economic Legislation", "التشريعات الاقتصادية", "Economic legal frameworks.", "الأطر القانونية الاقتصادية."),
     ("money-banking", "2", "Money &amp; Banking", "النقود والبنوك", "Financial and banking studies.", "الدراسات المالية والمصرفية."),
     ("ai-law", "2", "AI &amp; Law", "الذكاء الاصطناعي والقانون", "Law and emerging technologies.", "القانون والتقنيات الحديثة."),
+    ("contract-law", "2", "Contract Law", "قانون العقود", "", ""),
+    ("international-law-part-2", "2", "International Law (Part 2)", "القانون الدولي (الجزء الثاني)", "", ""),
+    ("legal-training-second-year", "2", "Legal Training", "التدريب القانوني", "", ""),
     ("legal-training", "4", "Legal Training", "التدريب القانوني", "Practical legal skills.", "المهارات القانونية العملية."),
 ]
+# Second-term courses: instructor, price and day are not known yet, so they have no entry in DETAILS.
+SECOND_TERM = ["economics", "criminology", "legal-research", "contract-law", "international-law-part-2", "legal-training-second-year"]
 DETAILS = {     "political-studies": ("Dr. Farag", "Thursday", "د. فراج", "الخميس"),     "anglo-american-law": ("Dr. Kamel", "Friday", "د. كامل", "الجمعة"),     "international-organizations": ("Dr. Samir", "Monday", "د. سمير", "الاثنين"),     "international-law": ("Dr. Hany", "Tuesday", "د. هاني", "الثلاثاء"),     "economic-legislation": ("Dr. Farag", "Wednesday", "د. فراج", "الأربعاء"),     "money-banking": ("Dr. Ayman", "Saturday", "د. أيمن", "السبت"),     "ai-law": ("Dr. Samy", "Sunday", "د. سامي", "الأحد"),     "legal-training": ("Dr. Farag", "Monday", "د. فراج", "الاثنين"), }; FEATURED = ["anglo-american-law", "international-law", "legal-training"]
 
 
@@ -167,11 +175,16 @@ def closing(en, ar, sub_en, sub_ar, button_en="Register Now", button_ar="سجل 
 
 
 def course_card(c, level="h3"):
-    cid, y, en, ar, d_en, d_ar = c; inst, day, inst_ar, day_ar = DETAILS[cid]; terms_en = f"{inst} · 200 EGP per course · Every {day}, 2 hours · Online · Already started — join now"; terms_ar = f"{inst_ar} · 200 جنيه للمقرر · كل {day_ar}، ساعتان · أونلاين · بدأ بالفعل — انضم الآن"
+    cid, y, en, ar, d_en, d_ar = c
+    tag_en, tag_ar, terms = YEAR[y][1], YEAR[y][2], ""
+    if cid in DETAILS:
+        inst, day, inst_ar, day_ar = DETAILS[cid]
+        terms = "\n            " + T("p", f"{inst} · 200 EGP per course · Every {day}, 2 hours · Online · Already started — join now", f"{inst_ar} · 200 جنيه للمقرر · كل {day_ar}، ساعتان · أونلاين · بدأ بالفعل — انضم الآن", 'class="terms"')
+    if cid in SECOND_TERM:
+        tag_en, tag_ar = f"{tag_en} · Second Term", f"{tag_ar} · الفصل الدراسي الثاني"
     return f"""          <article data-year="{y}">
-            {T("p", YEAR[y][1], YEAR[y][2], 'class="tag"')}
-            {T(level, en, ar)}
-            {T("p", terms_en, terms_ar, 'class="terms"')}
+            {T("p", tag_en, tag_ar, 'class="tag"')}
+            {T(level, en, ar)}{terms}
             <div class="card-links">
               {T("a", "Register", "سجل", f'class="button dark" href="register.html?course={cid}"')}
               {T("a", "Ask a question", "اسأل", f'class="text-link" href="contact.html?course={cid}"')}

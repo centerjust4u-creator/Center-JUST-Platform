@@ -301,7 +301,7 @@ class AdministrationTest extends TestCase
     {
         $this->owner();
         $course = Course::firstWhere('slug', 'ai-law');
-        $other = Subject::firstWhere('slug', 'legal-training');
+        $other = Subject::firstWhere('slug', 'criminology');
         Livewire::test(EditCourse::class, ['record' => $course->slug])->set('data.subject_id', $other->id)->call('save')->assertHasFormErrors(['subject_id']);
         Livewire::test(EditCourse::class, ['record' => $course->slug])
             ->set('data.academic_year_id', AcademicYear::firstWhere('slug', 'fourth-year')->id)->assertFormSet(['subject_id' => null]);
@@ -317,7 +317,7 @@ class AdministrationTest extends TestCase
         $others = Course::whereKeyNot($course->id)->get();
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
-        $this->assertSame(7, Course::where('term', Term::Second)->count());
+        $this->assertSame(13, Course::where('term', Term::Second)->count());
     }
 
     public function test_bulk_changes_and_the_incomplete_filter(): void

@@ -62,8 +62,11 @@ class WebsiteTest extends TestCase
 
     public function test_courses_are_divided_by_term_once_they_have_one(): void
     {
-        // The starting courses are all in the first term; the second is still empty.
-        $this->get('/courses?year=first-year')->assertSeeInOrder(['Political Systems', 'Second Term', 'The courses of this term will be listed here.'])->assertDontSee('Term not announced yet');
+        // The first two years have courses in the second term; in the other years it is still empty.
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['First Term', 'Political Systems', 'Second Term', 'Economics', 'Criminology', 'Legal Research'])
+            ->assertDontSee('The courses of this term will be listed here.')->assertDontSee('Term not announced yet');
+        $this->get('/courses?year=second-year')->assertSeeInOrder(['AI &amp; Law', 'Second Term', 'Contract Law', 'International Law (Part 2)', 'Legal Training'], false);
+        $this->get('/courses?year=fourth-year')->assertSeeInOrder(['Legal Training', 'Second Term', 'The courses of this term will be listed here.']);
 
         Course::query()->update(['term' => null]);
         $this->get('/courses?year=first-year')->assertDontSee('First Term')->assertDontSee('Term not announced yet');
@@ -124,7 +127,7 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
         $this->seed();
         $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
-        $this->assertSame(8, Course::count());
+        $this->assertSame(14, Course::count());
     }
 
     public function test_visitors_see_the_contact_details(): void
@@ -162,7 +165,12 @@ class WebsiteTest extends TestCase
         foreach (['/', '/courses'] as $page) {
             $this->get($page)->assertSee('Anglo-American Law')->assertDontSee('Legal systems and principles.');
         }
-        $this->get('/courses/anglo-american-law')->assertSee('Legal systems and principles.');
+        $this->get('/courses/anglo-american-law')->assertSee('About this course')->assertSee('Legal systems and principles.');
+        // A course without a description has no empty heading.
+        $this->get('/courses/economics')->assertOk()->assertSee('First Year · Second Term')->assertDontSee('About this course');
+        $this->get('/courses/legal-training-second-year')->assertSee('Second Year · Second Term');
+        $this->get('/courses/legal-training')->assertSee('Fourth Year · First Term');
+        $this->get('/courses/economics?lang=ar')->assertSee('الاقتصاد');
     }
 
     public function test_pages_carry_security_headers(): void

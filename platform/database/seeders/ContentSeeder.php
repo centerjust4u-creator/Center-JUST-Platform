@@ -22,16 +22,25 @@ class ContentSeeder extends Seeder
     ];
 
     private const COURSES = [
-        // slug, year, English, Arabic, English description, Arabic description
-        ['political-studies', 'first-year', 'Political Systems', 'النظم السياسية', 'Political systems and ideas.', 'النظم والأفكار السياسية.'],
-        ['anglo-american-law', 'first-year', 'Anglo-American Law', 'القانون الأنجلو أمريكي', 'Legal systems and principles.', 'النظم والمبادئ القانونية.'],
-        ['international-organizations', 'first-year', 'International Organizations', 'المنظمات الدولية', 'International institutions.', 'المؤسسات الدولية.'],
-        ['international-law', 'second-year', 'International Law', 'القانون الدولي', 'Public international law.', 'القانون الدولي العام.'],
-        ['economic-legislation', 'second-year', 'Economic Legislation', 'التشريعات الاقتصادية', 'Economic legal frameworks.', 'الأطر القانونية الاقتصادية.'],
-        ['money-banking', 'second-year', 'Money & Banking', 'النقود والبنوك', 'Financial and banking studies.', 'الدراسات المالية والمصرفية.'],
-        ['ai-law', 'second-year', 'AI & Law', 'الذكاء الاصطناعي والقانون', 'Law and emerging technologies.', 'القانون والتقنيات الحديثة.'],
-        ['legal-training', 'fourth-year', 'Legal Training', 'التدريب القانوني', 'Practical legal skills.', 'المهارات القانونية العملية.'],
+        // slug, year, English, Arabic, English description, Arabic description (null: not known yet), term
+        ['political-studies', 'first-year', 'Political Systems', 'النظم السياسية', 'Political systems and ideas.', 'النظم والأفكار السياسية.', Term::First],
+        ['anglo-american-law', 'first-year', 'Anglo-American Law', 'القانون الأنجلو أمريكي', 'Legal systems and principles.', 'النظم والمبادئ القانونية.', Term::First],
+        ['international-organizations', 'first-year', 'International Organizations', 'المنظمات الدولية', 'International institutions.', 'المؤسسات الدولية.', Term::First],
+        ['international-law', 'second-year', 'International Law', 'القانون الدولي', 'Public international law.', 'القانون الدولي العام.', Term::First],
+        ['economic-legislation', 'second-year', 'Economic Legislation', 'التشريعات الاقتصادية', 'Economic legal frameworks.', 'الأطر القانونية الاقتصادية.', Term::First],
+        ['money-banking', 'second-year', 'Money & Banking', 'النقود والبنوك', 'Financial and banking studies.', 'الدراسات المالية والمصرفية.', Term::First],
+        ['ai-law', 'second-year', 'AI & Law', 'الذكاء الاصطناعي والقانون', 'Law and emerging technologies.', 'القانون والتقنيات الحديثة.', Term::First],
+        ['legal-training', 'fourth-year', 'Legal Training', 'التدريب القانوني', 'Practical legal skills.', 'المهارات القانونية العملية.', Term::First],
+        ['economics', 'first-year', 'Economics', 'الاقتصاد', null, null, Term::Second],
+        ['criminology', 'first-year', 'Criminology', 'علم الإجرام', null, null, Term::Second],
+        ['legal-research', 'first-year', 'Legal Research', 'البحث القانوني', null, null, Term::Second],
+        ['contract-law', 'second-year', 'Contract Law', 'قانون العقود', null, null, Term::Second],
+        ['international-law-part-2', 'second-year', 'International Law (Part 2)', 'القانون الدولي (الجزء الثاني)', null, null, Term::Second],
+        ['legal-training-second-year', 'second-year', 'Legal Training', 'التدريب القانوني', null, null, Term::Second],
     ];
+
+    /** Courses of a subject that another year also has. */
+    private const SUBJECTS = ['legal-training-second-year' => 'legal-training'];
 
     private const FEATURED = ['anglo-american-law', 'international-law', 'legal-training'];
 
@@ -50,18 +59,18 @@ class ContentSeeder extends Seeder
             ]);
         }
 
-        foreach (self::COURSES as $index => [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr]) {
+        foreach (self::COURSES as $index => [$slug, $year, $en, $ar, $descriptionEn, $descriptionAr, $term]) {
             if (Course::where('slug', $slug)->exists()) {
                 continue;
             }
             $year = AcademicYear::where('slug', $year)->firstOrFail();
-            $subject = Subject::firstOrCreate(['slug' => $slug], ['name_en' => $en, 'name_ar' => $ar]);
+            $subject = Subject::firstOrCreate(['slug' => self::SUBJECTS[$slug] ?? $slug], ['name_en' => $en, 'name_ar' => $ar]);
             $subject->academicYears()->syncWithoutDetaching($year);
             Course::create([
                 'slug' => $slug,
                 'academic_year_id' => $year->id,
                 'subject_id' => $subject->id,
-                'term' => Term::First,
+                'term' => $term,
                 'title_en' => $en, 'title_ar' => $ar,
                 'description_en' => $descriptionEn, 'description_ar' => $descriptionAr,
                 'status' => CourseStatus::Published,

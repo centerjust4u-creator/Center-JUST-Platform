@@ -138,7 +138,7 @@ class InquiryResource extends Resource
             ->filters([
                 SelectFilter::make('topic')->label(__('About'))->options(InquiryTopic::class)->visible(! AdminMenu::isTeaching()),
                 SelectFilter::make('course_id')->label(__('Course'))
-                    ->relationship('course', 'title_en', fn (Builder $query) => $query->when(AdminMenu::isTeaching(), fn (Builder $query) => $query->taughtBy(auth()->user())))->getOptionLabelFromRecordUsing(fn ($record) => $record->text('title')),
+                    ->relationship('course', 'title_en', fn (Builder $query) => $query->with('academicYear')->when(AdminMenu::isTeaching(), fn (Builder $query) => $query->taughtBy(auth()->user())))->getOptionLabelFromRecordUsing(fn ($record) => $record->titleAndYear()),
             ])
             ->recordActions([ViewAction::make()])
             ->toolbarActions([

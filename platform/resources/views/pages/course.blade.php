@@ -6,8 +6,10 @@
         @unless ($course->isPublic())
           <p class="notice bad">{{ __('Only staff can see this page. The course is not published.') }}</p>
         @endunless
-        <h2>{{ __('About this course') }}</h2>
-        <p>{{ $course->text('description') }}</p>
+        @if ($course->text('description'))
+          <h2>{{ __('About this course') }}</h2>
+          <p>{{ $course->text('description') }}</p>
+        @endif
         <a class="text-link" href="{{ route('courses', ['year' => $course->academicYear->slug]) }}">{{ __('Other courses for this year') }}</a>
       </div>
       <div>
