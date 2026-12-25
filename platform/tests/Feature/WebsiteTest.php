@@ -146,6 +146,20 @@ class WebsiteTest extends TestCase
         $this->assertSame(14, $instructor->courses()->count());
     }
 
+    public function test_the_two_legal_training_courses_are_told_apart(): void
+    {
+        $migration = require database_path('migrations/2026_12_31_000001_tell_legal_training_courses_apart.php');
+        $migration->down();
+        $this->assertSame(2, Course::where(['title_en' => 'Legal Training', 'title_ar' => 'التدريب القانوني'])->count());
+        Course::firstWhere('slug', 'legal-training')->update(['title_ar' => 'Typed by the owner']);
+        $migration->up();
+        $this->assertSame('Typed by the owner', Course::firstWhere('slug', 'legal-training')->title_ar);
+        $this->get('/courses?year=second-year')->assertSee('Legal Training (2nd)')->assertDontSee('Subject:');
+        $this->get('/courses?year=fourth-year')->assertSee('Legal Training (4th)');
+        $this->get('/courses?year=second-year&lang=ar')->assertSee('التدريب القانوني (الفرقة الثانية)');
+        $this->assertSame('Legal Training', Course::firstWhere('slug', 'legal-training')->subject->name_en);
+    }
+
     public function test_visitors_see_the_contact_details(): void
     {
         $this->get('/contact')->assertSee('info@centerjust.com')->assertSee('+20 115 319 2007')
