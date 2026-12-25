@@ -8,12 +8,6 @@
             @if ($instructor->photo_path)<img class="photo" src="{{ $instructor->photoUrl() }}" width="600" height="600" loading="lazy" alt="{{ $instructor->text('name') }}">@endif
             <h2>{{ $instructor->text('name') }}</h2>
             <p>{{ $instructor->text('bio') }}</p>
-            @if ($instructor->courses->isNotEmpty())
-              <h3>{{ __('Courses taught by :name', ['name' => $instructor->text('name')]) }}</h3>
-              @foreach ($instructor->courses as $course)
-                <div><a class="text-link" href="{{ route('course', $course) }}"><x-course-title :course="$course"/></a>@if ($course->language === \App\Enums\CourseLanguage::Arabic) <small>({{ __('Taught in Arabic') }})</small>@endif</div>
-              @endforeach
-            @endif
           </article>
         @endforeach
       </div>
