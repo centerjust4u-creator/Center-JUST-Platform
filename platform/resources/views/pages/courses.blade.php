@@ -1,6 +1,8 @@
 @php($url = fn (array $change) => route('courses', array_filter(array_merge(['language' => $language === \App\Enums\CourseLanguage::English ? null : $language->value, 'year' => $chosen?->slug, 'term' => $term?->value], $change))))
 <x-layout :title="__('Courses')" :description="__('Law courses for each academic year of the English Section.')">
-  <x-banner photo="library" :title="__('Courses')" :text="__('Choose your year to see its subjects.')"/>
+  <x-banner photo="library" :title="__('Courses')" :text="__('Choose your year to see its subjects.')">
+    <p class="total">{{ __('Total courses') }}: <strong>{{ $total }}</strong></p>
+  </x-banner>
   <section class="band">
     <div class="wrap">
       <nav class="filters" aria-label="{{ __('Academic year') }}">

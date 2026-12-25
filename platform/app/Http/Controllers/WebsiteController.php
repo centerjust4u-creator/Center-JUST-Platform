@@ -44,6 +44,7 @@ class WebsiteController extends Controller
             'shown' => $shown,
             'term' => $term,
             'language' => $language,
+            'total' => Course::published()->count(),
             'hasTerms' => $term || Course::published()->whereNotNull('term')->exists(),
             'courses' => Course::published()->whereIn('academic_year_id', $shown->modelKeys())
                 ->with(self::CARD)->get()->groupBy('academic_year_id'),
