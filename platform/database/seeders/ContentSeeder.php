@@ -102,6 +102,21 @@ class ContentSeeder extends Seeder
         'civil-law-fourth-year-arabic' => ['civil-law-arabic', 'Civil Law', 'القانون المدني'],
     ];
 
+    /** A first wording. The owner changes it under "Rule for videos". */
+    private const VIDEO_RULE_EN = <<<'TEXT'
+        The lecture videos belong to CENTER JUST and are for your own study only.
+        You may not record, copy, download, share, sell or publish them, in whole or in part, and you may not let anyone else use your account.
+        Your name and phone number appear on every video.
+        If you break this rule, your account will be closed without a refund, and CENTER JUST may take legal action against you.
+        TEXT;
+
+    private const VIDEO_RULE_AR = <<<'TEXT'
+        محاضرات الفيديو ملك لـ CENTER JUST، وهي لمذاكرتك الشخصية فقط.
+        لا يجوز لك تسجيلها أو نسخها أو تنزيلها أو مشاركتها أو بيعها أو نشرها، كلها أو جزء منها، ولا أن تسمح لأي شخص آخر باستخدام حسابك.
+        يظهر اسمك ورقم هاتفك على كل فيديو.
+        إذا خالفت هذه القاعدة يُغلق حسابك دون رد أي مبالغ، ويحق لـ CENTER JUST اتخاذ الإجراءات القانونية ضدك.
+        TEXT;
+
     private const FEATURED = ['anglo-american-law', 'international-law', 'legal-training'];
 
     public function run(): void
@@ -110,6 +125,8 @@ class ContentSeeder extends Seeder
         Setting::firstOrCreate(['key' => 'whatsapp'], ['value' => '+20 115 319 2007']);
         Setting::firstOrCreate(['key' => 'slogan_en'], ['value' => 'The Center You Can Trust']);
         Setting::firstOrCreate(['key' => 'slogan_ar'], ['value' => 'المركز الجدير بثقتك']);
+        Setting::firstOrCreate(['key' => 'video_rule_en'], ['value' => self::VIDEO_RULE_EN]);
+        Setting::firstOrCreate(['key' => 'video_rule_ar'], ['value' => self::VIDEO_RULE_AR]);
 
         foreach (self::YEARS as $index => [$slug, $en, $ar, $summaryEn, $summaryAr]) {
             AcademicYear::firstOrCreate(['slug' => $slug], [
