@@ -11,6 +11,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VideoUploadController;
 use App\Http\Controllers\WebsiteController;
+use App\Http\Middleware\OwnYearOnly;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -21,7 +22,7 @@ Route::controller(WebsiteController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/programs', 'programs')->name('programs');
     Route::get('/courses', 'courses')->name('courses');
-    Route::get('/courses/{course}', 'course')->name('course');
+    Route::get('/courses/{course}', 'course')->middleware(OwnYearOnly::class)->name('course');
     Route::get('/instructors', 'instructors')->name('instructors');
 });
 Route::get('/instructors/{instructor}/photo', [LearningFileController::class, 'photo'])->name('instructor.photo');
@@ -68,8 +69,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::controller(PaymentController::class)->group(function () {
         Route::get('/learn/payments', 'index')->name('learn.payments');
-        Route::get('/learn/join/{course}', 'create')->name('learn.join');
-        Route::post('/learn/join/{course}', 'store')->middleware('throttle:10,1,payment')->name('learn.pay');
+        Route::get('/learn/join/{course}', 'create')->middleware(OwnYearOnly::class)->name('learn.join');
+        Route::post('/learn/join/{course}', 'store')->middleware([OwnYearOnly::class, 'throttle:10,1,payment'])->name('learn.pay');
     });
     Route::get('/payments/{payment}/receipt', [LearningFileController::class, 'receipt'])->name('payment.receipt');
     Route::controller(ExamController::class)->prefix('learn')->group(function () {

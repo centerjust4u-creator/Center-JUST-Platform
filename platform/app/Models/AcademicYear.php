@@ -28,6 +28,14 @@ class AcademicYear extends Model
         $query->where('is_active', true)->orderBy('position');
     }
 
+    /** A signed-in student sees only their own year, everyone else every year. */
+    public function scopeForYearOf(Builder $query, ?User $user): void
+    {
+        if ($user?->student) {
+            $query->whereKey($user->student->academic_year_id);
+        }
+    }
+
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'academic_year_subjects');

@@ -32,7 +32,8 @@ class AccountTest extends TestCase
     {
         Notification::fake();
         $this->get('/register?course=ai-law&lang=ar');
-        $this->post('/register', $this->form(['phone' => '٠١٠١٢٣٤٥٦٧٨']))->assertRedirect('/account');
+        $secondYear = AcademicYear::firstWhere('slug', 'second-year')->id;
+        $this->post('/register', $this->form(['phone' => '٠١٠١٢٣٤٥٦٧٨', 'academic_year_id' => $secondYear]))->assertRedirect('/account');
 
         $user = User::firstWhere('email', 'student@example.com');
         $this->assertTrue($user->hasExactRoles([Role::Student]));
@@ -145,8 +146,10 @@ class AccountTest extends TestCase
     {
         Notification::fake();
         $user = $this->student();
-        $year = AcademicYear::firstWhere('slug', 'third-year');
-        $details = ['name' => 'New Name', 'email' => $user->email, 'phone' => '+20 100 000 0001', 'academic_year_id' => $year->id];
+        $year = $user->student->academicYear;
+        // Only the center changes the year, so one that is sent anyway is ignored.
+        $details = ['name' => 'New Name', 'email' => $user->email, 'phone' => '+20 100 000 0001', 'academic_year_id' => AcademicYear::firstWhere('slug', 'third-year')->id];
+        $this->actingAs($user)->get('/account')->assertSee('Academic year: <strong>Second Year</strong>', false)->assertDontSee('name="academic_year_id"', false);
         $this->actingAs($user)->put('/user/profile-information', $details)->assertSessionHasNoErrors();
         $this->assertSame('New Name', $user->refresh()->name);
         $this->assertTrue($user->student->academicYear->is($year));

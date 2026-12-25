@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\InquiryTopic;
 use App\Enums\StudyMode;
-use App\Models\AcademicYear;
 use App\Models\Course;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +16,14 @@ class AccountController extends Controller
     public function show(Request $request): View|RedirectResponse
     {
         $user = $request->user()->load(['student.academicYear', 'roles']);
-        $courses = Course::published()->with('academicYear')->get();
+        $courses = Course::published()->forYearOf($user)->with('academicYear')->get();
         $wanted = $request->query('course', $request->session()->get('wanted_course'));
+        // Chosen before signing in, or before registering with another year.
+        if ($user->student && is_string($wanted) && Course::published()->where('slug', $wanted)->first()?->isFor($user) === false) {
+            $request->session()->forget('wanted_course');
+
+            return redirect()->route('courses')->with('status', 'other-year');
+        }
 
         if ($user->student && $courses->firstWhere('slug', $wanted)?->acceptsPayments()) {
             $request->session()->forget('wanted_course');
@@ -28,7 +33,6 @@ class AccountController extends Controller
 
         return view('account.show', [
             'user' => $user,
-            'years' => AcademicYear::active()->get(),
             // The others have a price and are paid for on their own page.
             'courses' => $courses->where('is_enrollment_open', true)->reject->acceptsPayments(),
             'wanted' => $wanted,
@@ -51,7 +55,7 @@ class AccountController extends Controller
         abort_unless((bool) $user->student, 403);
 
         $data = $request->validateWithBag('place', [
-            'course_id' => ['required', Rule::in(Course::published()->where('is_enrollment_open', true)->pluck('id'))],
+            'course_id' => ['required', Rule::in(Course::published()->forYearOf($user)->where('is_enrollment_open', true)->pluck('id'))],
             'study_mode' => ['nullable', Rule::enum(StudyMode::class)],
             'message' => ['nullable', 'string', 'max:5000'],
         ]);
