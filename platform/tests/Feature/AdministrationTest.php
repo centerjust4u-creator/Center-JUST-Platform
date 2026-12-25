@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\Term;
 use App\Filament\Pages\ContactDetails;
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
 use App\Filament\Resources\AcademicYears\Pages\ManageAcademicYears;
@@ -303,6 +304,19 @@ class AdministrationTest extends TestCase
         Livewire::test(EditCourse::class, ['record' => $course->slug])->set('data.subject_id', $other->id)->call('save')->assertHasFormErrors(['subject_id']);
         Livewire::test(EditCourse::class, ['record' => $course->slug])
             ->set('data.academic_year_id', AcademicYear::firstWhere('slug', 'fourth-year')->id)->assertFormSet(['subject_id' => null]);
+    }
+
+    public function test_the_owner_puts_courses_in_a_term(): void
+    {
+        $this->owner();
+        $course = Course::firstWhere('slug', 'ai-law');
+        Livewire::test(EditCourse::class, ['record' => $course->slug])->fillForm(['term' => Term::First])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(Term::First, $course->refresh()->term);
+
+        $others = Course::whereKeyNot($course->id)->get();
+        Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
+            ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
+        $this->assertSame(7, Course::where('term', Term::Second)->count());
     }
 
     public function test_bulk_changes_and_the_incomplete_filter(): void

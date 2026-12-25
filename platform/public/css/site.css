@@ -230,7 +230,14 @@ footer a:hover{color:var(--gold-light)}
 .filters a{display:inline-flex;align-items:center;min-height:44px;padding:6px 18px;background:#fff;border:1px solid #c9c3b2;border-radius:8px;font-weight:600}
 .filters a:hover{border-color:var(--navy)}
 .filters [aria-current]{background:var(--navy);border-color:var(--navy);color:#fff}
-.courses :is(h2,h3) a:hover{text-decoration:underline;text-underline-offset:4px}
+.courses :is(h2,h3,h4) a:hover{text-decoration:underline;text-underline-offset:4px}
+.courses h4{font-size:22px;margin:0}
+.filters+.filters{margin-top:-14px}
+.year-courses+.year-courses{margin-top:44px}
+.year-courses>h2{margin-bottom:16px}
+.year-courses .term{font-size:20px;color:var(--gold-deep);margin:26px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--gold)}
+.years .term{margin:16px 20px 0;font-size:15px;font-weight:700;color:var(--gold-deep)}
+.years .term+ul{padding-top:2px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin:24px 0}
 .facts dt{color:var(--muted)}.facts dd{margin:0;font-weight:600}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}

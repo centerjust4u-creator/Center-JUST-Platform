@@ -1,5 +1,5 @@
 <x-layout :title="$course->text('title')" :description="$course->text('description')" :private="! $course->isPublic()">
-  <x-banner photo="library" :title="$course->text('title')" :text="$course->academicYear->text('name')"/>
+  <x-banner photo="library" :title="$course->text('title')" :text="$course->yearAndTerm()"/>
   <section class="band">
     <div class="wrap split form-split">
       <div class="prose">
@@ -14,6 +14,7 @@
         <h2>{{ __('Course details') }}</h2>
         <dl class="facts">
           <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
+          @if ($course->term)<dt>{{ __('Term') }}</dt><dd>{{ $course->term->getLabel() }}</dd>@endif
           <dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) ?: __('On request') }}</dd>
           <dt>{{ __('Price') }}</dt><dd>{{ $course->price() ?? __('On request') }}</dd>
           <dt>{{ __('Start date') }}</dt><dd>{{ $course->starts_on?->translatedFormat('j F Y') ?? __('On request') }}</dd>

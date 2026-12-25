@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Courses;
 
 use App\Enums\CourseStatus;
+use App\Enums\Term;
 use App\Filament\Support\AdminMenu;
 use App\Filament\Support\Fields;
 use App\Models\AcademicYear;
@@ -87,6 +88,8 @@ class CourseResource extends Resource
                     ->options(fn (Get $get, ?Course $record) => self::subjects($get('academic_year_id'), $record))
                     ->placeholder(fn (Get $get) => blank($get('academic_year_id')) ? __('Choose the academic year first') : null)
                     ->helperText(__('Only subjects of the chosen year are listed. Add a missing one under "Subjects and chapters".')),
+                Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))->columnSpanFull()
+                    ->helperText(__('The website lists the courses of each year under First Term and Second Term.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Select::make('instructors')->label(__('Instructors'))->multiple()->preload()->columnSpanFull()
                     ->relationship('instructors', 'name_en', fn ($query) => $query->orderBy('position'))
@@ -139,7 +142,7 @@ class CourseResource extends Resource
             ->modifyQueryUsing(fn ($query) => $query->with(['academicYear', 'subject', 'instructors']))
             ->columns([
                 Fields::nameColumn(__('Course'), 'title')
-                    ->description(fn (Course $record) => $record->academicYear->text('name')),
+                    ->description(fn (Course $record) => $record->yearAndTerm()),
                 TextColumn::make('teachers')->label(__('Instructors'))->placeholder(__('Not chosen yet'))->wrap()->visibleFrom('xl')
                     ->state(fn (Course $record) => $record->instructors->map->text('name')->all()),
                 TextColumn::make('price_egp')->label(__('Price'))->sortable()->placeholder(__('Not set'))->visibleFrom('sm')
@@ -151,6 +154,7 @@ class CourseResource extends Resource
             ->filters([
                 SelectFilter::make('academic_year_id')->label(__('Academic year'))
                     ->options(fn () => AcademicYear::orderBy('position')->get()->mapWithKeys(fn ($year) => [$year->id => $year->text('name')])),
+                SelectFilter::make('term')->label(__('Term'))->options(Term::class),
                 SelectFilter::make('status')->label(__('Publication'))->options(CourseStatus::class),
                 TernaryFilter::make('is_enrollment_open')->label(__('Registration is open')),
                 Filter::make('incomplete')->label(__('Price, date or instructor missing'))
@@ -159,6 +163,8 @@ class CourseResource extends Resource
             ->recordActions([self::websiteAction()->iconButton()->tooltip(__('See its page')), EditAction::make()])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    self::bulk('firstTerm', __('Move to First Term'), Heroicon::OutlinedCalendar, ['term' => Term::First]),
+                    self::bulk('secondTerm', __('Move to Second Term'), Heroicon::OutlinedCalendarDays, ['term' => Term::Second]),
                     self::bulk('publish', __('Publish'), Heroicon::OutlinedEye, ['status' => CourseStatus::Published]),
                     self::bulk('archive', __('Archive'), Heroicon::OutlinedArchiveBox, ['status' => CourseStatus::Archived]),
                     self::bulk('openRegistration', __('Open registration'), Heroicon::OutlinedLockOpen, ['is_enrollment_open' => true]),

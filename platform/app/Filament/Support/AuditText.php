@@ -12,6 +12,7 @@ use App\Enums\Permission;
 use App\Enums\QuestionSelection;
 use App\Enums\QuestionType;
 use App\Enums\Role;
+use App\Enums\Term;
 use App\Enums\VideoStatus;
 use App\Models\AuditLog;
 use App\Models\Course;
@@ -100,7 +101,7 @@ class AuditText
             'bio_en' => __('About the instructor, in English'), 'bio_ar' => __('About the instructor, in Arabic'),
             'position' => __('Place in the list'), 'is_active' => __('In use'), 'is_published' => __('On the website'),
             'academic_year_id' => __('Academic year'), 'subject_id' => __('Subject'), 'user_id' => __('Sign-in account'),
-            'price_egp' => __('Price'), 'access_days' => __('Days of access after joining'),
+            'term' => __('Term'), 'price_egp' => __('Price'), 'access_days' => __('Days of access after joining'),
             'starts_on' => __('Start date'), 'ends_on' => __('End date'), 'status' => __('Publication'),
             'is_enrollment_open' => __('Registration is open'), 'is_featured' => __('Show on the home page'),
             'handled_at' => __('Answered on'), 'handled_by' => __('Answered by'), 'staff_note' => __('Our private note'),
@@ -169,6 +170,7 @@ class AuditText
             $field === 'size_bytes' => Number::fileSize((int) $value, 1),
             $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
             $field === 'status' => (CourseStatus::tryFrom((string) $value) ?? PaymentStatus::tryFrom((string) $value))?->getLabel() ?? (string) $value,
+            $field === 'term' => Term::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'type' => QuestionType::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'difficulty' => Difficulty::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'selection' => QuestionSelection::tryFrom((string) $value)?->getLabel() ?? (string) $value,

@@ -12,6 +12,7 @@
           <h2>@if ($enrollment->isOpen())<a href="{{ route('learn.course', $course) }}">{{ $course->text('title') }}</a>@else{{ $course->text('title') }}@endif</h2>
           <dl class="facts">
             <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
+            @if ($course->term)<dt>{{ __('Term') }}</dt><dd>{{ $course->term->getLabel() }}</dd>@endif
             @if ($course->instructors->isNotEmpty())<dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) }}</dd>@endif
             <dt>{{ __('Content') }}</dt><dd>{{ __(':lectures lectures, :materials study materials', ['lectures' => $enrollment->lectures_total, 'materials' => $enrollment->materials_total]) }}</dd>
             @if ($enrollment->state() === \App\Enums\AccessState::Upcoming)

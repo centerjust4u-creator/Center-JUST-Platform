@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
+use App\Enums\Term;
 use App\Models\Concerns\Bilingual;
 use App\Models\Concerns\HasPosition;
 use App\Models\Concerns\HasSlug;
@@ -28,6 +29,7 @@ class Course extends Model
     {
         return [
             'status' => CourseStatus::class,
+            'term' => Term::class,
             'price_egp' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
@@ -75,6 +77,12 @@ class Course extends Model
         return $this->access_days
             ? CarbonImmutable::parse(max($from->toDateString(), $this->starts_on?->toDateString()))->addDays($this->access_days - 1)
             : ($this->ends_on?->gte($from) ? $this->ends_on->toImmutable() : null);
+    }
+
+    /** First Year · First Term, or only the year while the term is not decided. */
+    public function yearAndTerm(): string
+    {
+        return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel()]));
     }
 
     public function price(): ?string
