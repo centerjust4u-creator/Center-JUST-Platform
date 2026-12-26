@@ -46,7 +46,7 @@ class SubjectResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return __('Subjects and chapters');
+        return __('Subjects');
     }
 
     public static function hasRecordTitle(): bool
