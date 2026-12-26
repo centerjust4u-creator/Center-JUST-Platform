@@ -26,6 +26,8 @@
   @endif
   <link rel="icon" type="image/png" href="{{ asset('assets/icon.png') }}">
   <link rel="apple-touch-icon" href="{{ asset('assets/icon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="CENTER JUST">
+  <link rel="manifest" href="{{ $file('manifest.json') }}">
   <script src="{{ $file('js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ $file('css/site.css') }}">
   {{ $head ?? '' }}

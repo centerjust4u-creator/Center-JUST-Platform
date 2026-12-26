@@ -39,6 +39,11 @@ Joining and paying (Phase 5), in English and Arabic:
 - Only an approval opens the course. A paid renewal follows after the present last day.
 - One transaction number can be approved once; the database itself refuses a second time.
 
+On the phone's home screen, in English and Arabic:
+- The website opens from its own icon, full screen like an app: `public/manifest.json`. The steps for students are at `/app`.
+- The icon leads to `/open`, which sends each person to their own pages.
+- Nothing is kept on the phone for use without internet, on purpose: videos and study files stay protected, and no page can be out of date.
+
 Announcements, messages and reports (Phase 6), in English and Arabic:
 - Announcements, at `/admin/announcements`: to all students, a year, a subject, a course, chosen students or the instructors; now or at a later time. Instructors write to the students of their own courses at `/teach`.
 - Students see them at `/learn/announcements`, and everything that concerns only them (course, payment, result, answer) at `/learn/notifications`.

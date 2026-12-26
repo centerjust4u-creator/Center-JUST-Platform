@@ -82,6 +82,7 @@
           <a href="{{ route('login') }}">{{ __('Student Login') }}</a>
           <a href="{{ route('register') }}">{{ __('Register Now') }}</a>
         @endguest
+        <a class="get-app" href="{{ route('app') }}">{{ __('CENTER JUST on your phone') }}</a>
       </div>
     </div>
     <x-social class="wrap"/>
