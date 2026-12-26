@@ -13,6 +13,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VideoUploadController;
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\OwnYearOnly;
+use App\Models\Visit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,13 @@ Route::get('/open', fn (Request $request) => redirect()->to($request->user()?->h
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:inquiries')->name('contact.store');
+
+// Sent once a day by each browser (public/js/site.js), for the number of visitors at /admin/visitors.
+Route::post('/visit', function (Request $request) {
+    Visit::record($request);
+
+    return response()->noContent();
+})->middleware('throttle:200,1,visit')->name('visit');
 
 // From the "Not allowed" page: leave this account and sign in with another one.
 Route::post('/switch-account', function (Request $request) {

@@ -7,6 +7,7 @@ use App\Http\Middleware\OneDeviceForStudents;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\Visit;
 use App\Policies\RolePolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
@@ -44,6 +45,12 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(function (Login $event) {
             if (! Auth::viaRemember()) {
                 OneDeviceForStudents::remember($event->user);
+            }
+        });
+
+        Event::listen(function (Login $event) {
+            if ($event->user->isStaff()) {
+                Visit::forgetStaff(request());
             }
         });
 

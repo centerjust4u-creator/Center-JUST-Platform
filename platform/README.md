@@ -72,6 +72,10 @@ Games and activities, in English and Arabic:
 - A game is a stranger's code. It runs in a closed frame without access to accounts, cookies, our pages or the internet, also when its address is opened by itself.
 - Best scores stay in the student's own browser. They are not in the reports.
 
+Number of visitors, in English and Arabic:
+- The Super Administrator sees it at `/admin/visitors`: today, 7 days, 30 days and since the beginning, with a chart by day or month. Today's number is also on the dashboard.
+- Each browser counts once, known only by a random text in a cookie. No name, address or page is kept. Staff and robots are left out.
+
 ## Run it on a computer
 Needs PHP 8.3 or newer, Composer and MySQL 8 or MariaDB (PostgreSQL also works).
 1. Copy `.env.example` to `.env` and fill in the `DB_` lines.
@@ -130,6 +134,7 @@ A test copy runs on the Hostinger VPS through its Docker Manager, from `test-ser
 - `app/Models/VideoAgreement.php`: the rule for videos and who accepted it.
 - `app/Backups/DatabaseCopy.php`: writing and reading a copy of the database, without any program outside PHP.
 - `app/Http/Controllers/GameController.php`: what a game may and may not do.
+- `app/Models/Visit.php`: who counts as a visitor of the website.
 - `app/Policies`: who may open and change each kind of record.
 - `lang/ar.json`: every Arabic text of the pages. A test fails if one is missing.
 - `database/seeders/ContentSeeder.php`: the starting years and courses.

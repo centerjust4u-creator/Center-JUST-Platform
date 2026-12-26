@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // A changed password signs out every other device.
         $middleware->authenticateSessions();
         $middleware->web(append: [SetLocale::class, BlockDeactivatedUsers::class, OneDeviceForStudents::class, ConvertArabicDigits::class]);
+        // It only adds one to the number of visitors, and must also work on a page that stayed open for hours.
+        $middleware->validateCsrfTokens(except: ['visit']);
         $middleware->redirectUsersTo('/account');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

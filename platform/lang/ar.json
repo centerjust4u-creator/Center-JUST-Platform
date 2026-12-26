@@ -1464,5 +1464,20 @@
     "Choose “Add to Home screen”": "اختر «إضافة إلى الشاشة الرئيسية» (Add to Home screen)",
     "Some phones call it “Install app”.": "في بعض الهواتف يكون اسمه «تثبيت التطبيق» (Install app).",
     "Press “Install” or “Add”": "اضغط «تثبيت» (Install) أو «إضافة» (Add)",
-    "The first time you open it, you may need to sign in again. Choose “Keep me signed in on this device” so that you do not have to do it every time.": "عند فتحه لأول مرة، قد تحتاج إلى تسجيل الدخول من جديد. اختر «أبقني مسجلاً على هذا الجهاز» حتى لا تكرر ذلك في كل مرة."
+    "The first time you open it, you may need to sign in again. Choose “Keep me signed in on this device” so that you do not have to do it every time.": "عند فتحه لأول مرة، قد تحتاج إلى تسجيل الدخول من جديد. اختر «أبقني مسجلاً على هذا الجهاز» حتى لا تكرر ذلك في كل مرة.",
+    "Website visitors": "زوار الموقع",
+    "Website visitors today": "زوار الموقع اليوم",
+    ":count in the last 30 days": ":count خلال آخر 30 يوماً",
+    "Counted since :date.": "بدأ العدّ في :date.",
+    "Nobody has been counted yet.": "لم يُحسب أي زائر بعد.",
+    "Each phone or computer counts once, however many pages it opens. Someone who uses both counts twice. Staff and search robots are not counted.": "يُحسب كل هاتف أو كمبيوتر مرة واحدة مهما كان عدد الصفحات التي يفتحها. ومن يستخدم الاثنين يُحسب مرتين. لا يُحسب فريق العمل ولا برامج البحث الآلية.",
+    "Today": "اليوم",
+    "Yesterday: :count": "أمس: :count",
+    "Last 7 days": "آخر 7 أيام",
+    "Last 30 days": "آخر 30 يوماً",
+    "Last 12 months": "آخر 12 شهراً",
+    "Since counting began": "منذ بدء العدّ",
+    "Visitors": "الزوار",
+    "Visitors each day": "الزوار كل يوم",
+    "Visitors each month": "الزوار كل شهر"
 }
