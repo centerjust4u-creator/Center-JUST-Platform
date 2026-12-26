@@ -84,6 +84,7 @@
         @endguest
       </div>
     </div>
+    <x-social class="wrap"/>
     <div class="wrap legal"><bdi>© {{ now(config('app.display_timezone'))->year }} CENTER JUST</bdi> <span>{{ __('All rights reserved.') }}</span></div>
   </footer>
 </x-page>
