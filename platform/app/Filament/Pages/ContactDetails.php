@@ -3,10 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Enums\Permission;
+use App\Enums\SocialNetwork;
 use App\Filament\Support\AdminMenu;
 use App\Models\Setting;
 use App\Rules\PhoneNumber;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -50,8 +52,9 @@ class ContactDetails extends Page
 
     public function mount(): void
     {
-        $saved = Setting::whereIn('key', self::KEYS)->pluck('value', 'key');
-        $this->form->fill(collect(self::KEYS)->mapWithKeys(fn (string $key) => [$key => $saved->get($key)])->all());
+        $keys = [...self::KEYS, ...SocialNetwork::keys()];
+        $saved = Setting::whereIn('key', $keys)->pluck('value', 'key');
+        $this->form->fill(collect($keys)->mapWithKeys(fn (string $key) => [$key => $saved->get($key)])->all());
     }
 
     public function form(Schema $schema): Schema
@@ -67,6 +70,9 @@ class ContactDetails extends Page
                     ->mutateStateForValidationUsing($digits)->dehydrateStateUsing($digits)
                     ->helperText(__('With the country code, for example +20 100 000 0000. Leave it empty to hide it.'))->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'tel']),
             ]),
+            Section::make(__('Social media links'))->columns(2)
+                ->description(__('Open your page, copy its link and paste it here. Leave a box empty and that network is not shown on the website.'))
+                ->components(array_map(self::linkField(...), SocialNetwork::cases())),
             Section::make(__('Slogan under the logo'))->columns(2)
                 ->description(__('Keep it short: it has little room on a phone. Leave both empty to hide it.'))
                 ->components([
@@ -74,6 +80,21 @@ class ContactDetails extends Page
                     TextInput::make('slogan_ar')->label(__('In Arabic'))->maxLength(45)->trim()->extraInputAttributes(['dir' => 'rtl']),
                 ]),
         ]);
+    }
+
+    private static function linkField(SocialNetwork $network): TextInput
+    {
+        // Filament passes the value by the name $state.
+        $tidy = fn (?string $state) => SocialNetwork::tidy($state);
+
+        return TextInput::make($network->value)->label($network->label())->placeholder($network->example())->maxLength(500)
+            ->mutateStateForValidationUsing($tidy)->dehydrateStateUsing($tidy)
+            ->rules([fn () => function (string $attribute, mixed $value, Closure $fail) use ($network) {
+                if (! $network->accepts((string) $value)) {
+                    $fail(__('This is not a link to your :name. It looks like :example', ['name' => $network->label(), 'example' => $network->example()]));
+                }
+            }])
+            ->extraInputAttributes(['dir' => 'ltr', 'inputmode' => 'url']);
     }
 
     public function content(Schema $schema): Schema

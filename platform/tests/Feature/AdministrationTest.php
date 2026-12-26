@@ -561,6 +561,39 @@ class AdministrationTest extends TestCase
         $this->get('/contact')->assertSee('new@example.com')->assertSee('https://wa.me/201012345678');
     }
 
+    public function test_social_media_links_appear_once_the_owner_adds_them(): void
+    {
+        $this->get('/')->assertDontSee('Follow us')->assertDontSee('facebook.com');
+        $this->owner();
+        $wrong = [
+            'facebook_page' => 'https://www.facebook.com/groups/centerjust',
+            'facebook_group' => 'https://www.facebook.com/centerjust',
+            'youtube' => 'https://www.youtube.com/',
+            'instagram' => 'https://instagram.com.example.com/centerjust',
+            'tiktok' => 'javascript:alert(1)//tiktok.com/x',
+            'telegram' => 'centerjust',
+        ];
+        Livewire::test(ContactDetails::class)->fillForm($wrong)->call('save')->assertHasFormErrors(array_keys($wrong));
+
+        Livewire::test(ContactDetails::class)->fillForm([
+            'facebook_page' => 'www.facebook.com/profile.php?id=1000&sk=about',
+            'facebook_group' => ' http://facebook.com/groups/قانون ',
+            'youtube' => 'https://youtube.com/@centerjust?si=abc',
+        ])->call('save')->assertHasNoFormErrors();
+        foreach (['/', '/contact'] as $page) {
+            Once::flush();
+            $this->get($page)->assertSeeInOrder(['Follow us', 'Facebook page', 'Facebook group', 'YouTube'])
+                ->assertSee('href="https://www.facebook.com/profile.php?id=1000&amp;sk=about"', false)
+                ->assertSee('href="https://facebook.com/groups/%D9%82%D8%A7%D9%86%D9%88%D9%86"', false)
+                ->assertSee('href="https://youtube.com/@centerjust?si=abc"', false)
+                ->assertDontSee('Instagram')->assertDontSee('Telegram');
+        }
+
+        Livewire::test(ContactDetails::class)->fillForm(['youtube' => ''])->call('save')->assertHasNoFormErrors();
+        Once::flush();
+        $this->get('/')->assertSee('Facebook page')->assertDontSee('YouTube');
+    }
+
     public function test_the_slogan_under_the_logo_can_be_changed_and_hidden(): void
     {
         $this->get('/')->assertSee('The Center You Can Trust');

@@ -13,6 +13,7 @@ use App\Enums\Permission;
 use App\Enums\QuestionSelection;
 use App\Enums\QuestionType;
 use App\Enums\Role;
+use App\Enums\SocialNetwork;
 use App\Enums\Term;
 use App\Enums\VideoStatus;
 use App\Models\AuditLog;
@@ -229,7 +230,7 @@ class AuditText
                     'instapay_phone' => __('Mobile number for InstaPay'),
                     'instapay_link' => __('InstaPay payment link'),
                     'payment_note_en', 'payment_note_ar' => __('Payment instructions'),
-                    default => $record->key,
+                    default => SocialNetwork::tryFrom($record->key)?->label() ?? $record->key,
                 },
                 default => $record->text('name'),
             };

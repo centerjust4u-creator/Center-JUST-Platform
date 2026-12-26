@@ -1436,5 +1436,15 @@
     "This kind of file is not accepted. Choose an HTML file.": "هذا النوع من الملفات غير مقبول. اختر ملف HTML.",
     "This game needs another file that is not inside it: :file. Use a game that is complete in one HTML file.": "تحتاج هذه اللعبة إلى ملف آخر غير موجود بداخلها: :file. استخدم لعبة كاملة في ملف HTML واحد.",
     "Games and activities: one HTML file for each game. Students play it inside the course.": "الألعاب والأنشطة: ملف HTML واحد لكل لعبة، يلعبها الطلاب داخل الكورس.",
-    "This is for practice. Its score does not count in your results.": "هذه اللعبة للتدريب، ولا تُحسب نتيجتها ضمن نتائجك."
+    "This is for practice. Its score does not count in your results.": "هذه اللعبة للتدريب، ولا تُحسب نتيجتها ضمن نتائجك.",
+    "Social media links": "روابط صفحات التواصل الاجتماعي",
+    "Open your page, copy its link and paste it here. Leave a box empty and that network is not shown on the website.": "افتح صفحتك وانسخ رابطها والصقه هنا. إذا تركت خانة فارغة فلن تظهر تلك الشبكة على الموقع.",
+    "This is not a link to your :name. It looks like :example": "هذا ليس رابط :name. يكون الرابط بهذا الشكل: :example",
+    "Follow us": "تابعنا",
+    "Facebook page": "صفحة فيسبوك",
+    "Facebook group": "مجموعة فيسبوك",
+    "YouTube": "يوتيوب",
+    "Instagram": "إنستجرام",
+    "TikTok": "تيك توك",
+    "Telegram": "تيليجرام"
 }
