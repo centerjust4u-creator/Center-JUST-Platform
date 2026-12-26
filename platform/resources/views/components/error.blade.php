@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ $title }} | CENTER JUST</title>
   <link rel="icon" type="image/png" href="{{ asset('assets/icon.png') }}">
+  <script src="{{ asset('js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ asset('css/site.css') }}">
 </head>
 <body>

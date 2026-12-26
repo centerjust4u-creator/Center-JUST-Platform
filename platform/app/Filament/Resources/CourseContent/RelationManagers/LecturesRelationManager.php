@@ -4,7 +4,6 @@ namespace App\Filament\Resources\CourseContent\RelationManagers;
 
 use App\Enums\CourseStatus;
 use App\Filament\Support\Fields;
-use App\Models\CourseSection;
 use App\Models\Lecture;
 use App\Models\VideoAsset;
 use Filament\Actions\Action;
@@ -12,12 +11,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\ViewField;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -35,17 +32,7 @@ class LecturesRelationManager extends ContentRelationManager
     public function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Select::make('course_section_id')->label(__('Section'))->required()->columnSpanFull()
-                ->options(fn () => $this->getOwnerRecord()->sections()->get()->mapWithKeys(fn (CourseSection $section) => [$section->id => $section->text('title')]))
-                ->createOptionForm(Fields::names('title', __('English title'), __('Arabic title')))
-                ->createOptionUsing(function (array $data) {
-                    abort_unless($this->mayChange(), 403);
-
-                    return $this->getOwnerRecord()->sections()->create($data)->getKey();
-                })
-                ->createOptionModalHeading(__('Add a section'))
-                ->helperText(__('Press + to add a section, such as "Week 1".')),
-            ...Fields::names('title', __('English title'), __('Arabic title')),
+            ...$this->titles(),
             ...Fields::texts('description', __('English description'), __('Arabic description')),
             Radio::make('status')->label(__('Publication'))->options(CourseStatus::class)->default(CourseStatus::Draft)->required()
                 ->descriptions([
@@ -63,11 +50,7 @@ class LecturesRelationManager extends ContentRelationManager
         return $table
             ->modelLabel(__('lecture'))->pluralModelLabel(__('lectures'))->heading(__('Lectures'))
             ->defaultSort('position')->reorderable('position')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['section', 'video', 'course'])->withCount(['materials', 'progress']))
-            ->defaultGroup(Group::make('course_section_id')->label(__('Section'))->titlePrefixedWithLabel(false)
-                ->getTitleFromRecordUsing(fn (Lecture $record) => $record->section->text('title'))
-                ->orderQueryUsing(fn (Builder $query) => $query->orderBy(CourseSection::select('position')->whereColumn('course_sections.id', 'lectures.course_section_id'))))
-            ->groupingSettingsHidden()
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['video', 'course'])->withCount(['materials', 'progress']))
             ->columns([
                 Fields::nameColumn(__('Lecture'), 'title')->sortable(false)
                     ->description(fn (Lecture $record) => $record->available_from?->isFuture()

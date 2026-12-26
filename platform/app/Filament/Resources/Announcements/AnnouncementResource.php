@@ -94,7 +94,7 @@ class AnnouncementResource extends Resource
                     ->default(self::audiences()[0]),
                 self::choice('years', Audience::Years, __('Academic years'), fn (Builder $query) => $query->orderBy('position'))
                     ->getOptionLabelFromRecordUsing(fn (AcademicYear $record) => $record->text('name'))->disabled($sent),
-                self::choice('subjects', Audience::Subjects, __('Subjects'), fn (Builder $query) => $query->orderBy('name_en'))
+                self::choice('subjects', Audience::Subjects, __('Subjects'), fn (Builder $query) => $query->orderByDesc('language')->orderBy('name_en'))
                     ->getOptionLabelFromRecordUsing(fn (Subject $record) => $record->text('name'))->disabled($sent),
                 self::choice('courses', Audience::Courses, __('Courses'), fn (Builder $query) => $query
                     ->when(AdminMenu::isTeaching(), fn (Builder $query) => $query->taughtBy(auth()->user()))->with('academicYear')->orderBy('position'))

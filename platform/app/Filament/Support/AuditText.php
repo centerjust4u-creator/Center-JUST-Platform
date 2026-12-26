@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Enums\AnnouncementKind;
 use App\Enums\AnswerReview;
 use App\Enums\Audience;
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Difficulty;
 use App\Enums\PaymentStatus;
@@ -12,6 +13,7 @@ use App\Enums\Permission;
 use App\Enums\QuestionSelection;
 use App\Enums\QuestionType;
 use App\Enums\Role;
+use App\Enums\SocialNetwork;
 use App\Enums\Term;
 use App\Enums\VideoStatus;
 use App\Models\AuditLog;
@@ -71,6 +73,7 @@ class AuditText
             'CourseSection' => __('Section'),
             'Lecture' => __('Lecture'),
             'Material' => __('Study material'),
+            'Game' => __('Game'),
             'VideoAsset' => __('Video'),
             'Enrollment' => __('Course access'),
             'Subscription' => __('Period of access'),
@@ -101,7 +104,7 @@ class AuditText
             'bio_en' => __('About the instructor, in English'), 'bio_ar' => __('About the instructor, in Arabic'),
             'position' => __('Place in the list'), 'is_active' => __('In use'), 'is_published' => __('On the website'),
             'academic_year_id' => __('Academic year'), 'subject_id' => __('Subject'), 'user_id' => __('Sign-in account'),
-            'term' => __('Term'), 'price_egp' => __('Price'), 'access_days' => __('Days of access after joining'),
+            'term' => __('Term'), 'language' => __('Language'), 'price_egp' => __('Price'), 'access_days' => __('Days of access after joining'),
             'starts_on' => __('Start date'), 'ends_on' => __('End date'), 'status' => __('Publication'),
             'is_enrollment_open' => __('Registration is open'), 'is_featured' => __('Show on the home page'),
             'handled_at' => __('Answered on'), 'handled_by' => __('Answered by'), 'staff_note' => __('Our private note'),
@@ -115,7 +118,7 @@ class AuditText
             'duration_minutes' => __('Duration in minutes'), 'attempts_allowed' => __('Attempts for each student'), 'pass_percent' => __('Passing score'),
             'opens_at' => __('Opens on'), 'closes_at' => __('Closes on'), 'selection' => __('How are the questions chosen?'),
             'draw_for_each' => __('Draw new questions for each attempt'), 'shuffle_questions' => __('Mix the order of the questions'), 'shuffle_options' => __('Mix the order of the choices'),
-            'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'),
+            'release_automatically' => __('Results appear by themselves'), 'review' => __('When do they see the correct answers?'), 'results_published_at' => __('Results published on'), 'is_quiz' => __('Quiz'),
             'received_egp' => __('Money received'), 'approved_reference' => __('Approved transaction number'), 'subscription_id' => __('Period of access'),
             'body_en' => __('Text in English'), 'body_ar' => __('Text in Arabic'), 'kind' => __('Kind'), 'audience' => __('Who receives it?'), 'send_email' => __('Also send it by email'),
             'publish_at' => __('Goes out on'), 'sent_at' => __('Sent on'), 'withdrawn_at' => __('Taken back on'), 'reminded_at' => __('Reminded on'), 'report' => __('Report'), 'format' => __('File'),
@@ -170,6 +173,7 @@ class AuditText
             $field === 'size_bytes' => Number::fileSize((int) $value, 1),
             $value === VideoStatus::Ready->value || $value === VideoStatus::Uploading->value => VideoStatus::from($value)->getLabel(),
             $field === 'status' => (CourseStatus::tryFrom((string) $value) ?? PaymentStatus::tryFrom((string) $value))?->getLabel() ?? (string) $value,
+            $field === 'language' => CourseLanguage::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'term' => Term::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'type' => QuestionType::tryFrom((string) $value)?->getLabel() ?? (string) $value,
             $field === 'difficulty' => Difficulty::tryFrom((string) $value)?->getLabel() ?? (string) $value,
@@ -207,7 +211,7 @@ class AuditText
                 $record instanceof RoleModel => Role::tryFrom($record->name)?->label(),
                 $record instanceof User => $record->name,
                 $record instanceof Student => User::find($record->user_id)?->name,
-                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material', 'Exam', 'Announcement'], true) => $record->text('title'),
+                in_array($type, ['Course', 'CourseSection', 'Lecture', 'Material', 'Game', 'Exam', 'Announcement'], true) => $record->text('title'),
                 $record instanceof Question => Str::limit((string) $record->wording(), 80),
                 $record instanceof ExamRule => self::nameOf('Exam', $record->exam_id),
                 $record instanceof ExamAttempt => self::nameOf('Student', $record->student_id).' - '.self::nameOf('Exam', $record->exam_id),
@@ -220,12 +224,13 @@ class AuditText
                     'contact_email' => __('Email address'),
                     'whatsapp' => __('WhatsApp'),
                     'slogan_en', 'slogan_ar' => __('Slogan under the logo'),
+                    'video_rule_en', 'video_rule_ar' => __('Rule for videos'),
                     'instapay_name' => __('Account name'),
                     'instapay_address' => __('InstaPay address'),
                     'instapay_phone' => __('Mobile number for InstaPay'),
                     'instapay_link' => __('InstaPay payment link'),
                     'payment_note_en', 'payment_note_ar' => __('Payment instructions'),
-                    default => $record->key,
+                    default => SocialNetwork::tryFrom($record->key)?->label() ?? $record->key,
                 },
                 default => $record->text('name'),
             };

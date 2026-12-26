@@ -16,7 +16,7 @@
         <div>
           <p>{{ __('Continue where you stopped') }}</p>
           <h2>{{ $continue->lecture->text('title') }}</h2>
-          <p>{{ $continue->lecture->course->text('title') }}</p>
+          <p><x-course-title :course="$continue->lecture->course"/></p>
         </div>
         <a class="button gold" href="{{ route('learn.lecture', $continue->lecture) }}">{{ __('Continue') }}</a>
       </section>
@@ -26,7 +26,7 @@
       <div class="cards">
         @foreach ($enrollments as $enrollment)
           <article class="panel">
-            <h3><a href="{{ route('learn.course', $enrollment->course) }}">{{ $enrollment->course->text('title') }}</a></h3>
+            <h3><a href="{{ route('learn.course', $enrollment->course) }}"><x-course-title :course="$enrollment->course"/></a></h3>
             <p>{{ $enrollment->course->instructors->map->text('name')->join(__(', ')) }}</p>
             <x-progress-bar :enrollment="$enrollment"/>
           </article>

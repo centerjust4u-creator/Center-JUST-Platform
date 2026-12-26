@@ -30,6 +30,7 @@ class Exam extends Model
     protected $attributes = [
         'attempts_allowed' => 1, 'pass_percent' => 50, 'selection' => 'manual', 'draw_for_each' => true, 'shuffle_questions' => true, 'shuffle_options' => true,
         'release_automatically' => false, 'review' => 'after-close', 'status' => 'draft', 'opens_at' => null, 'closes_at' => null, 'results_published_at' => null,
+        'is_quiz' => false,
     ];
 
     protected function casts(): array
@@ -38,6 +39,7 @@ class Exam extends Model
             'selection' => QuestionSelection::class, 'review' => AnswerReview::class, 'status' => CourseStatus::class,
             'opens_at' => 'datetime', 'closes_at' => 'datetime', 'results_published_at' => 'datetime',
             'draw_for_each' => 'boolean', 'shuffle_questions' => 'boolean', 'shuffle_options' => 'boolean', 'release_automatically' => 'boolean',
+            'is_quiz' => 'boolean',
         ];
     }
 

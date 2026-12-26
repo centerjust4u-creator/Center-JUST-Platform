@@ -36,6 +36,11 @@ class Student extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function videoAgreements(): HasMany
+    {
+        return $this->hasMany(VideoAgreement::class);
+    }
+
     /** The newest payment of each course that is being checked, or was not accepted in the last two weeks. */
     public function paymentNews(): Collection
     {

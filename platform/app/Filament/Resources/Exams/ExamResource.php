@@ -8,6 +8,7 @@ use App\Enums\QuestionSelection;
 use App\Filament\Resources\ExamResults\ExamResultResource;
 use App\Filament\Support\AdminMenu;
 use App\Filament\Support\Fields;
+use App\Models\Course;
 use App\Models\Exam;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -77,11 +78,11 @@ class ExamResource extends Resource
         $locked = fn (?Exam $record) => $record !== null && $record->status !== CourseStatus::Draft;
 
         return $schema->columns(1)->components([
-            Section::make(__('Exam details'))->columns(2)->components([
-                Select::make('course_id')->label(__('Course'))->required()->searchable()->columnSpanFull()
+            Section::make(fn (?Exam $record) => $record?->is_quiz ? __('Quiz details') : __('Exam details'))->columns(2)->components([
+                Select::make('course_id')->label(__('Course'))->required()->searchable()->live()->columnSpanFull()
                     ->options(fn () => Fields::courseChoices())->disabledOn('edit')
                     ->helperText(__('The subject and the academic year are those of the course.')),
-                ...Fields::names('title', __('English title'), __('Arabic title')),
+                ...Fields::titles(fn (Get $get) => Course::find($get('course_id'))?->language),
                 ...Fields::texts('instructions', __('Instructions in English'), __('Instructions in Arabic')),
             ]),
             Section::make(__('Time and attempts'))->columns(['sm' => 2, 'lg' => 3])->components([
@@ -92,8 +93,8 @@ class ExamResource extends Resource
                 DateTimePicker::make('closes_at')->label(__('Closes on'))->seconds(false)->after('opens_at')
                     ->required(fn (Get $get) => self::review($get) === AnswerReview::AfterClose)
                     ->validationMessages([
-                        'after' => __('The exam must close after it opens.'),
-                        'required' => __('Choose when the exam closes, because the correct answers appear after that. Or choose another moment for the correct answers below.'),
+                        'after' => __('The closing time must be after the opening time.'),
+                        'required' => __('Choose a closing time, because the correct answers appear after that. Or choose another moment for the correct answers below.'),
                     ])
                     ->helperText(__('Egypt time. At this moment every paper is handed in, also of students who started late.')),
             ]),
@@ -128,7 +129,8 @@ class ExamResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['course', 'questions', 'rules'])->withCount([
+            // Quizzes are on the page of their course.
+            ->modifyQueryUsing(fn (Builder $query) => $query->where('is_quiz', false)->with(['course', 'questions', 'rules'])->withCount([
                 'attempts as handed_in' => fn (Builder $query) => $query->counted()->whereNotNull('submitted_at'),
                 'attempts as waiting' => fn (Builder $query) => $query->waitingForMarks(),
                 'attempts as started',

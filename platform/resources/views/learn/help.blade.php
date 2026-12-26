@@ -25,7 +25,7 @@
         <li>
           <x-icon name="chat"/>
           <div>
-            <h3><a href="{{ route('learn.help.show', $inquiry) }}">{{ $inquiry->topic->label() }}@if ($inquiry->course): {{ $inquiry->course->text('title') }}@endif</a></h3>
+            <h3><a href="{{ route('learn.help.show', $inquiry) }}">{{ $inquiry->topic->label() }}@if ($inquiry->course): <x-course-title :course="$inquiry->course"/>@endif</a></h3>
             <p dir="auto">{{ \Illuminate\Support\Str::limit($inquiry->messages->last()?->body ?? $inquiry->message ?? '', 110) }}</p>
           </div>
           <span class="state">{{ $inquiry->handled_at ? __('Answered') : __('Waiting for our reply') }}</span>

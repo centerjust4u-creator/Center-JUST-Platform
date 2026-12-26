@@ -13,24 +13,24 @@
     </dl>
     @if ($exam->text('instructions'))<h2>{{ __('Instructions') }}</h2><p class="lines" dir="auto">{{ $exam->text('instructions') }}</p>@endif
     @if ($running)
-      <div class="buttons start"><a class="button gold" href="{{ route('learn.attempt', $running) }}">{{ __('Go on with the exam') }}</a></div>
+      <div class="buttons start"><a class="button gold" href="{{ route('learn.attempt', $running) }}">{{ $exam->is_quiz ? __('Go on with the quiz') : __('Go on with the exam') }}</a></div>
     @elseif ($exam->isOpen() && $canStudy && $left > 0)
       <h2>{{ __('Before you start') }}</h2>
       <ul class="rules">
         <li>{{ __('The clock starts when you press the button. It does not stop if you close the page.') }}</li>
-        @if ($exam->closes_at)<li>{{ __('Every paper is handed in when the exam closes, even if you started late.') }}</li>@endif
+        @if ($exam->closes_at)<li>{{ $exam->is_quiz ? __('Every paper is handed in when the quiz closes, even if you started late.') : __('Every paper is handed in when the exam closes, even if you started late.') }}</li>@endif
         <li>{{ __('Your answers are saved while you work. If the internet connection stops, keep the page open: they are sent when it comes back.') }}</li>
         <li>{{ __('When the time is over, your paper is handed in by itself.') }}</li>
       </ul>
-      <form class="bare start" method="post" action="{{ route('learn.exam.start', $exam) }}">@csrf<button class="button gold" type="submit">{{ __('Start the exam now') }}</button></form>
+      <form class="bare start" method="post" action="{{ route('learn.exam.start', $exam) }}">@csrf<button class="button gold" type="submit">{{ $exam->is_quiz ? __('Start the quiz now') : __('Start the exam now') }}</button></form>
     @elseif ($exam->opens_at?->isFuture())
-      <p class="empty">{{ __('The exam is not open yet.') }}</p>
+      <p class="empty">{{ $exam->is_quiz ? __('The quiz is not open yet.') : __('The exam is not open yet.') }}</p>
     @elseif ($exam->hasClosed())
-      <p class="empty">{{ __('This exam has closed.') }}</p>
+      <p class="empty">{{ $exam->is_quiz ? __('This quiz has closed.') : __('This exam has closed.') }}</p>
     @elseif ($left === 0)
       <p class="empty">{{ __('You have used all your attempts.') }}</p>
     @else
-      <p class="empty">{{ __('This exam is not open for you now.') }}</p>
+      <p class="empty">{{ $exam->is_quiz ? __('This quiz is not open for you now.') : __('This exam is not open for you now.') }}</p>
     @endif
   </section>
   @if ($attempts->isNotEmpty())

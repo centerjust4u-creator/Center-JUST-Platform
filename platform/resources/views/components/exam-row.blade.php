@@ -1,11 +1,11 @@
-@props(['exam'])
+@props(['exam', 'named' => true])
 {{-- One exam in a list. Needs its course and the student's own attempts loaded. --}}
 @php($day = fn ($date) => $date->timezone(config('app.display_timezone'))->translatedFormat('j F Y, g:i a'))
 <li>
   <x-icon name="check"/>
   <div>
-    <h3><a href="{{ route('learn.exam', $exam) }}">{{ $exam->text('title') }}</a></h3>
-    <p>{{ $exam->course->text('title') }} · {{ __(':count minutes', ['count' => $exam->duration_minutes]) }}</p>
+    <h3><a href="{{ route(auth()->user()->student ? 'learn.exam' : 'learn.exam.preview', $exam) }}">{{ $exam->text('title') }}</a></h3>
+    <p>@if ($named)@if ($exam->is_quiz){{ __('Quiz') }} · @endif<x-course-title :course="$exam->course"/> · @endif{{ __(':count minutes', ['count' => $exam->duration_minutes]) }}</p>
   </div>
   <span class="state">
     @if ($exam->attempts->contains->isRunning()){{ __('You have started it') }}

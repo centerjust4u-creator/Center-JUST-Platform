@@ -15,6 +15,21 @@ use Tests\TestCase;
 
 class AccountTest extends TestCase
 {
+    public function test_people_see_their_name_on_every_page_once_they_have_signed_in(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('my-name');
+
+        $this->actingAs($this->student(['name' => 'Mona Adel']));
+        foreach (['/', '/courses', '/account', '/learn', '/learn/courses'] as $page) {
+            $this->get($page)->assertOk()->assertSeeInOrder(['class="my-name login"', '<bdi>Mona Adel</bdi>', '<main'], false);
+        }
+
+        $admin = $this->staff(Role::SuperAdministrator);
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('cj-in-bar', false)->assertSee('<bdi>'.e($admin->name).'</bdi>', false);
+        $teacher = $this->instructor(Course::first());
+        $this->actingAs($teacher)->get('/teach')->assertOk()->assertSee('cj-in-bar', false)->assertSee('<bdi>'.e($teacher->name).'</bdi>', false);
+    }
+
     private function form(array $changes = []): array
     {
         return [
@@ -32,7 +47,8 @@ class AccountTest extends TestCase
     {
         Notification::fake();
         $this->get('/register?course=ai-law&lang=ar');
-        $this->post('/register', $this->form(['phone' => '٠١٠١٢٣٤٥٦٧٨']))->assertRedirect('/account');
+        $secondYear = AcademicYear::firstWhere('slug', 'second-year')->id;
+        $this->post('/register', $this->form(['phone' => '٠١٠١٢٣٤٥٦٧٨', 'academic_year_id' => $secondYear]))->assertRedirect('/account');
 
         $user = User::firstWhere('email', 'student@example.com');
         $this->assertTrue($user->hasExactRoles([Role::Student]));
@@ -112,6 +128,18 @@ class AccountTest extends TestCase
         $this->get('/account')->assertRedirect('/login');
     }
 
+    public function test_every_password_box_has_an_eye(): void
+    {
+        $eyes = fn (string $page) => substr_count($this->get($page)->assertOk()->getContent(), 'class="reveal"');
+        $this->assertSame(1, $eyes('/login'));
+        $this->assertSame(2, $eyes('/register'));
+        $this->assertSame(2, $eyes('/reset-password/some-token'));
+        $this->get('/login?lang=ar')->assertSee('إظهار كلمة المرور');
+        $this->actingAs($this->student());
+        $this->assertSame(4, $eyes('/account'));
+        $this->assertSame(1, $eyes('/user/confirm-password'));
+    }
+
     public function test_a_forgotten_password_can_be_replaced(): void
     {
         Notification::fake();
@@ -133,8 +161,10 @@ class AccountTest extends TestCase
     {
         Notification::fake();
         $user = $this->student();
-        $year = AcademicYear::firstWhere('slug', 'third-year');
-        $details = ['name' => 'New Name', 'email' => $user->email, 'phone' => '+20 100 000 0001', 'academic_year_id' => $year->id];
+        $year = $user->student->academicYear;
+        // Only the center changes the year, so one that is sent anyway is ignored.
+        $details = ['name' => 'New Name', 'email' => $user->email, 'phone' => '+20 100 000 0001', 'academic_year_id' => AcademicYear::firstWhere('slug', 'third-year')->id];
+        $this->actingAs($user)->get('/account')->assertSee('Academic year: <strong>Second Year</strong>', false)->assertDontSee('name="academic_year_id"', false);
         $this->actingAs($user)->put('/user/profile-information', $details)->assertSessionHasNoErrors();
         $this->assertSame('New Name', $user->refresh()->name);
         $this->assertTrue($user->student->academicYear->is($year));

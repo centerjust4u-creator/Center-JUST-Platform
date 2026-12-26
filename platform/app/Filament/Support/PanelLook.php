@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Http\Middleware\BlockDeactivatedUsers;
 use Filament\Actions\Action;
+use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -34,7 +35,7 @@ class PanelLook
             ->brandLogo(fn () => view('admin.logo'))
             ->brandLogoHeight('2.75rem')
             ->favicon(fn () => asset('assets/icon.png'))
-            ->darkMode(false)
+            ->defaultThemeMode(ThemeMode::Light)
             ->globalSearch(false)
             ->defaultAvatarProvider(InitialsAvatar::class)
             ->userMenuItems([
@@ -42,6 +43,8 @@ class PanelLook
                 Action::make('website')->label(fn () => __('View the website'))->icon(Heroicon::OutlinedGlobeAlt)->url(fn () => route('home'), shouldOpenInNewTab: true),
             ])
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('admin.language'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('admin.my-name', ['place' => 'cj-in-bar']))
+            ->renderHook(PanelsRenderHook::TOPBAR_AFTER, fn () => view('admin.my-name', ['place' => 'cj-under-bar']))
             ->renderHook(PanelsRenderHook::SCRIPTS_BEFORE, fn () => view('admin.scripts'))
             ->databaseTransactions()
             ->unsavedChangesAlerts()

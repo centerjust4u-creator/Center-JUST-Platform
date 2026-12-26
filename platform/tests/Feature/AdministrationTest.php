@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Role;
@@ -34,6 +35,7 @@ use App\Filament\Resources\Students\Pages\ViewStudent;
 use App\Filament\Resources\Students\StudentResource;
 use App\Filament\Resources\Subjects\Pages\CreateSubject;
 use App\Filament\Resources\Subjects\Pages\EditSubject;
+use App\Filament\Resources\Subjects\Pages\ListSubjects;
 use App\Filament\Resources\Subjects\RelationManagers\ChaptersRelationManager;
 use App\Filament\Resources\Subjects\SubjectResource;
 use App\Filament\Resources\VideoAssets\VideoAssetResource;
@@ -82,6 +84,20 @@ class AdministrationTest extends TestCase
             'name' => $student->name, 'email' => $student->email, 'phone' => $student->phone,
             'message' => "First line\n<b>Second</b>", 'locale' => 'en',
         ]);
+    }
+
+    public function test_the_subjects_and_courses_pages_begin_with_the_total_of_all_courses(): void
+    {
+        $this->owner();
+        Course::first()->update(['status' => CourseStatus::Archived]);
+        $total = Course::count();
+
+        foreach ([SubjectResource::getUrl(), CourseResource::getUrl()] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSeeInOrder(['Total courses', '<strong>'.$total.'</strong>', 'fi-ta-table'], false);
+        }
+        Course::first()->delete();
+        $this->get(SubjectResource::getUrl())->assertSee('<strong>'.($total - 1).'</strong>', false);
     }
 
     /** @return array<string, string> */
@@ -249,6 +265,26 @@ class AdministrationTest extends TestCase
         $this->assertSame($order, AcademicYear::orderBy('position')->pluck('id')->all());
     }
 
+    public function test_arabic_subjects_keep_their_arabic_name_in_the_english_administration(): void
+    {
+        $this->owner();
+        $this->assertSame([22, 26], [Subject::where('language', CourseLanguage::English)->count(), Subject::where('language', CourseLanguage::Arabic)->count()]);
+        $labour = Subject::firstWhere('slug', 'labour-law-arabic');
+        Livewire::test(ListSubjects::class)->filterTable('language', CourseLanguage::Arabic->value)
+            ->assertSee('قانون العمل')->assertDontSee('Labour Law')->searchTable('Labour')->assertCanSeeTableRecords([$labour]);
+        Livewire::test(ListSubjects::class)->filterTable('language', CourseLanguage::English->value)->assertSee('Maritime Law')->assertDontSee('قانون العمل');
+        Livewire::test(EditSubject::class, ['record' => $labour->getKey()])->assertFormSet(['language' => CourseLanguage::Arabic, 'name_en' => 'Labour Law'])->assertSee('Edit قانون العمل');
+        $this->get(CourseResource::getUrl('edit', ['record' => Course::firstWhere('slug', 'labour-law-arabic')]))->assertSee('قانون العمل');
+        $this->assertSame('Labour Law', $labour->name_en);
+
+        // The subject follows its courses.
+        $subject = Subject::firstWhere('slug', 'economics');
+        Course::firstWhere('slug', 'economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->assertSame('الاقتصاد', $subject->refresh()->text('name'));
+        Course::firstWhere('slug', 'economics')->update(['language' => CourseLanguage::English]);
+        $this->assertSame('Economics', $subject->refresh()->text('name'));
+    }
+
     public function test_subjects_chapters_and_topics(): void
     {
         $this->owner();
@@ -281,13 +317,14 @@ class AdministrationTest extends TestCase
         $subject = Subject::firstWhere('slug', 'ai-law');
         $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي']);
         $form = [
-            'title_en' => 'AI & Law: revision', 'title_ar' => 'مراجعة', 'academic_year_id' => $subject->academicYears->first()->id,
+            'title_en' => 'AI & Law: revision', 'academic_year_id' => $subject->academicYears->first()->id,
             'subject_id' => $subject->id, 'instructors' => [$instructor->id], 'price_egp' => 1200,
             'starts_on' => '2027-02-01', 'ends_on' => '2027-01-01', 'status' => CourseStatus::Draft, 'is_enrollment_open' => true,
         ];
         Livewire::test(CreateCourse::class)->fillForm($form)->call('create')->assertHasFormErrors(['ends_on']);
         Livewire::test(CreateCourse::class)->fillForm([...$form, 'ends_on' => '2027-05-01'])->call('create')->assertHasNoFormErrors();
-        $course = Course::firstWhere('title_ar', 'مراجعة');
+        $course = Course::firstWhere('title_en', 'AI & Law: revision');
+        $this->assertNull($course->title_ar);
         $this->assertSame('ai-law-revision', $course->slug);
         $this->assertSame('2027-02-01', $course->starts_on->toDateString());
         $this->assertDatabaseHas(AuditLog::class, ['action' => 'instructor-assigned', 'subject_id' => $course->id]);
@@ -295,6 +332,62 @@ class AdministrationTest extends TestCase
 
         Livewire::test(EditCourse::class, ['record' => $course->slug])->fillForm(['status' => CourseStatus::Published])->call('save')->assertHasNoFormErrors();
         $this->get('/courses/ai-law-revision')->assertSee('1,200 EGP')->assertSee('Test Instructor')->assertSee('1 February 2027');
+    }
+
+    public function test_an_instructor_needs_no_arabic_name(): void
+    {
+        $this->owner();
+        Livewire::test(CreateInstructor::class)->fillForm(['name_en' => 'English Only', 'is_published' => true])->call('create')->assertHasNoFormErrors();
+        $this->assertNull(Instructor::firstWhere('name_en', 'English Only')->name_ar);
+        $this->get('/instructors?lang=ar')->assertOk()->assertSee('English Only');
+    }
+
+    public function test_only_a_subject_taught_in_arabic_needs_arabic_names(): void
+    {
+        $this->owner();
+        $form = ['name_en' => 'Space Law', 'academicYears' => [AcademicYear::firstWhere('slug', 'fourth-year')->id]];
+        Livewire::test(CreateSubject::class)->fillForm([...$form, 'language' => CourseLanguage::Arabic])->call('create')->assertHasFormErrors(['name_ar' => 'required']);
+        Livewire::test(CreateSubject::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+        $subject = Subject::firstWhere('slug', 'space-law');
+        $this->assertNull($subject->name_ar);
+
+        $chapter = ['name_en' => 'Orbits', 'topics' => [['name_en' => 'Satellites']]];
+        $add = fn (Subject $subject) => Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])
+            ->callAction(TestAction::make(CreateAction::class)->table(), $chapter);
+        $add($subject)->assertHasNoFormErrors();
+        $this->assertSame([null, null], [$subject->chapters()->sole()->name_ar, $subject->topics()->sole()->name_ar]);
+        $add(Subject::firstWhere('slug', 'labour-law-arabic'))->assertHasFormErrors(['name_ar' => 'required']);
+
+        app()->setLocale('ar');
+        $this->assertSame('Space Law', $subject->text('name'));
+        Livewire::test(ChaptersRelationManager::class, ['ownerRecord' => $subject, 'pageClass' => EditSubject::class])->assertSee('Orbits')->assertSee('Satellites');
+    }
+
+    public function test_only_a_course_taught_in_arabic_needs_an_arabic_title(): void
+    {
+        $this->owner();
+        $subject = Subject::firstWhere('slug', 'ai-law');
+        $form = ['title_en' => 'Revision', 'academic_year_id' => $subject->academicYears->first()->id, 'subject_id' => $subject->id];
+        Livewire::test(CreateCourse::class)->assertFormFieldHidden('title_ar')
+            ->fillForm([...$form, 'language' => CourseLanguage::Arabic])->assertFormFieldVisible('title_ar')
+            ->call('create')->assertHasFormErrors(['title_ar' => 'required'])
+            ->fillForm(['title_ar' => 'مراجعة'])->call('create')->assertHasNoFormErrors();
+        $this->assertSame('مراجعة', Course::firstWhere('slug', 'revision')->title_ar);
+        Livewire::test(CreateCourse::class)->fillForm($form)->call('create')->assertHasNoFormErrors();
+        $course = Course::firstWhere('slug', 'revision-2');
+        Livewire::test(EditCourse::class, ['record' => $course->slug])->assertFormFieldHidden('title_ar');
+
+        // An Arabic title saved earlier stays, and can be emptied.
+        $saved = $this->course();
+        $old = $saved->title_ar;
+        $edit = fn () => Livewire::test(EditCourse::class, ['record' => $saved->slug])->assertFormFieldVisible('title_ar');
+        $edit()->fillForm(['price_egp' => 900])->call('save')->assertHasNoFormErrors();
+        $this->assertSame($old, $saved->refresh()->title_ar);
+        $edit()->fillForm(['title_ar' => ''])->call('save')->assertHasNoFormErrors();
+        $this->assertNull($saved->refresh()->title_ar);
+
+        $course->update(['status' => CourseStatus::Published]);
+        $this->withSession(['locale' => 'ar'])->get('/courses/revision-2')->assertOk()->assertSee('Revision');
     }
 
     public function test_a_course_cannot_have_a_subject_of_another_year(): void
@@ -314,10 +407,24 @@ class AdministrationTest extends TestCase
         Livewire::test(EditCourse::class, ['record' => $course->slug])->fillForm(['term' => Term::First])->call('save')->assertHasNoFormErrors();
         $this->assertSame(Term::First, $course->refresh()->term);
 
-        $others = Course::whereKeyNot($course->id)->get();
+        $others = Course::whereKeyNot($course->id)->where('language', CourseLanguage::English)->get();
         Livewire::test(ListCourses::class)->callTableBulkAction('secondTerm', $others)
             ->filterTable('term', Term::Second->value)->assertCanSeeTableRecords($others)->assertCanNotSeeTableRecords([$course]);
-        $this->assertSame(22, Course::where('term', Term::Second)->count());
+        $this->assertSame(22, Course::where(['term' => Term::Second, 'language' => CourseLanguage::English])->count());
+    }
+
+    public function test_the_owner_chooses_the_language_of_a_course(): void
+    {
+        $this->owner();
+        $course = $this->course();
+        Livewire::test(EditCourse::class, ['record' => $course->slug])->assertFormSet(['language' => CourseLanguage::English])
+            ->fillForm(['language' => CourseLanguage::Arabic])->call('save')->assertHasNoFormErrors();
+        $this->assertSame(CourseLanguage::Arabic, $course->refresh()->language);
+
+        $others = Course::where('language', CourseLanguage::English)->get();
+        Livewire::test(ListCourses::class)->filterTable('language', CourseLanguage::Arabic->value)->assertCanSeeTableRecords([$course])->assertCanNotSeeTableRecords($others);
+        Livewire::test(ListCourses::class)->callTableBulkAction('englishCourses', [$course]);
+        $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
     }
 
     public function test_bulk_changes_and_the_incomplete_filter(): void
@@ -452,6 +559,39 @@ class AdministrationTest extends TestCase
         Livewire::test(ContactDetails::class)->fillForm(['contact_email' => 'new@example.com', 'whatsapp' => '+٢٠ 101 234 5678'])
             ->call('save')->assertHasNoFormErrors();
         $this->get('/contact')->assertSee('new@example.com')->assertSee('https://wa.me/201012345678');
+    }
+
+    public function test_social_media_links_appear_once_the_owner_adds_them(): void
+    {
+        $this->get('/')->assertDontSee('Follow us')->assertDontSee('facebook.com');
+        $this->owner();
+        $wrong = [
+            'facebook_page' => 'https://www.facebook.com/groups/centerjust',
+            'facebook_group' => 'https://www.facebook.com/centerjust',
+            'youtube' => 'https://www.youtube.com/',
+            'instagram' => 'https://instagram.com.example.com/centerjust',
+            'tiktok' => 'javascript:alert(1)//tiktok.com/x',
+            'telegram' => 'centerjust',
+        ];
+        Livewire::test(ContactDetails::class)->fillForm($wrong)->call('save')->assertHasFormErrors(array_keys($wrong));
+
+        Livewire::test(ContactDetails::class)->fillForm([
+            'facebook_page' => 'www.facebook.com/profile.php?id=1000&sk=about',
+            'facebook_group' => ' http://facebook.com/groups/قانون ',
+            'youtube' => 'https://youtube.com/@centerjust?si=abc',
+        ])->call('save')->assertHasNoFormErrors();
+        foreach (['/', '/contact'] as $page) {
+            Once::flush();
+            $this->get($page)->assertSeeInOrder(['Follow us', 'Facebook page', 'Facebook group', 'YouTube'])
+                ->assertSee('href="https://www.facebook.com/profile.php?id=1000&amp;sk=about"', false)
+                ->assertSee('href="https://facebook.com/groups/%D9%82%D8%A7%D9%86%D9%88%D9%86"', false)
+                ->assertSee('href="https://youtube.com/@centerjust?si=abc"', false)
+                ->assertDontSee('Instagram')->assertDontSee('Telegram');
+        }
+
+        Livewire::test(ContactDetails::class)->fillForm(['youtube' => ''])->call('save')->assertHasNoFormErrors();
+        Once::flush();
+        $this->get('/')->assertSee('Facebook page')->assertDontSee('YouTube');
     }
 
     public function test_the_slogan_under_the_logo_can_be_changed_and_hidden(): void

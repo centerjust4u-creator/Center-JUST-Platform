@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\HelpController;
 use App\Http\Controllers\LearnController;
 use App\Http\Controllers\LearningFileController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VideoUploadController;
 use App\Http\Controllers\WebsiteController;
+use App\Http\Middleware\OwnYearOnly;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -21,12 +23,15 @@ Route::controller(WebsiteController::class)->group(function () {
     Route::get('/', 'home')->name('home');
     Route::get('/programs', 'programs')->name('programs');
     Route::get('/courses', 'courses')->name('courses');
-    Route::get('/courses/{course}', 'course')->name('course');
+    Route::get('/courses/{course}', 'course')->middleware(OwnYearOnly::class)->name('course');
     Route::get('/instructors', 'instructors')->name('instructors');
 });
 Route::get('/instructors/{instructor}/photo', [LearningFileController::class, 'photo'])->name('instructor.photo');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/student-success', 'pages.student-success')->name('student-success');
+Route::view('/app', 'pages.app')->name('app');
+// Where the icon on a phone's home screen leads (public/manifest.json): to the person's own pages, or to the website.
+Route::get('/open', fn (Request $request) => redirect()->to($request->user()?->homeUrl() ?? route('home')))->name('open');
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:inquiries')->name('contact.store');
@@ -48,6 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/lectures', 'lectures')->name('learn.lectures');
         Route::get('/lectures/{lecture}', 'lecture')->name('learn.lecture');
         Route::post('/lectures/{lecture}/progress', 'saveProgress')->middleware('throttle:60,1')->name('learn.progress.save');
+        Route::post('/lectures/{lecture}/video-rule', 'acceptVideoRule')->name('learn.video-rule');
         Route::post('/lectures/{lecture}/complete', 'complete')->name('learn.complete');
         Route::get('/materials', 'materials')->name('learn.materials');
         Route::get('/progress', 'progress')->name('learn.progress');
@@ -67,8 +73,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     Route::controller(PaymentController::class)->group(function () {
         Route::get('/learn/payments', 'index')->name('learn.payments');
-        Route::get('/learn/join/{course}', 'create')->name('learn.join');
-        Route::post('/learn/join/{course}', 'store')->middleware('throttle:10,1,payment')->name('learn.pay');
+        Route::get('/learn/join/{course}', 'create')->middleware(OwnYearOnly::class)->name('learn.join');
+        Route::post('/learn/join/{course}', 'store')->middleware([OwnYearOnly::class, 'throttle:10,1,payment'])->name('learn.pay');
     });
     Route::get('/payments/{payment}/receipt', [LearningFileController::class, 'receipt'])->name('payment.receipt');
     Route::controller(ExamController::class)->prefix('learn')->group(function () {
@@ -86,6 +92,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/learn/materials/{material}', 'view')->name('learn.material');
         Route::get('/learn/materials/{material}/download', 'download')->name('learn.material.download');
     });
+    Route::get('/learn/games/{game}', [GameController::class, 'show'])->name('learn.game');
     Route::controller(VideoUploadController::class)->group(function () {
         Route::post('/video-uploads/{lecture}', 'start')->middleware('throttle:60,1')->name('video-uploads.start');
         Route::put('/video-uploads/{video}', 'piece')->name('video-uploads.piece');
@@ -97,6 +104,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/account/course-requests', [AccountController::class, 'requestPlace'])
         ->middleware('throttle:inquiries')->name('course-requests.store');
 });
+
+// The game inside its closed frame, which has no cookies. Without the web group a stranger's code can never touch a session.
+Route::get('/learn/games/{game}/file', [GameController::class, 'file'])->withoutMiddleware('web')->middleware('signed:relative')->name('learn.game.file');
 
 // Addresses of the earlier static website keep working.
 Route::get('/{page}.html', function (Request $request, string $page) {

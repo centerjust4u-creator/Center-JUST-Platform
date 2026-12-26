@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\Role;
+use App\Http\Middleware\OneDeviceForStudents;
 use App\Models\AuditLog;
 use App\Models\Setting;
 use App\Models\User;
@@ -11,6 +12,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -37,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(RoleModel::class, RolePolicy::class);
 
         $this->recordAccountEvents();
+
+        // "Keep me signed in" also signs in again by itself, and must not take the place of the student's newer device.
+        Event::listen(function (Login $event) {
+            if (! Auth::viaRemember()) {
+                OneDeviceForStudents::remember($event->user);
+            }
+        });
 
         // The link was sent to this address, so using it confirms the address.
         Event::listen(function (PasswordReset $event) {

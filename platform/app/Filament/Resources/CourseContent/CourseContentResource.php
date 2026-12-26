@@ -93,9 +93,10 @@ class CourseContentResource extends Resource
             Section::make(__('How it works'))->compact()->collapsible()->components([
                 TextEntry::make('help')->hiddenLabel()
                     ->state([
-                        __('Sections: divide the course, for example into weeks or chapters.'),
-                        __('Lectures: add each lecture to a section, then press "Video" beside it.'),
+                        __('Lectures: add each lecture, then press "Video" beside it. Drag them into the order students should follow.'),
                         __('Study materials: PDF, Word, PowerPoint, Excel or pictures, for one lecture or the whole course.'),
+                        __('Quizzes: add a quiz, choose its questions from the question bank, then publish it.'),
+                        __('Games and activities: one HTML file for each game. Students play it inside the course.'),
                     ])->bulleted(),
             ]),
         ]);
@@ -132,7 +133,8 @@ class CourseContentResource extends Resource
         return [
             RelationManagers\LecturesRelationManager::class,
             RelationManagers\MaterialsRelationManager::class,
-            RelationManagers\SectionsRelationManager::class,
+            RelationManagers\QuizzesRelationManager::class,
+            RelationManagers\GamesRelationManager::class,
         ];
     }
 

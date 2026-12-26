@@ -45,11 +45,6 @@ class Lecture extends Model
         return $this->belongsTo(Course::class);
     }
 
-    public function section(): BelongsTo
-    {
-        return $this->belongsTo(CourseSection::class, 'course_section_id');
-    }
-
     public function video(): BelongsTo
     {
         return $this->belongsTo(VideoAsset::class, 'video_asset_id');

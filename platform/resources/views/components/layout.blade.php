@@ -18,7 +18,7 @@
   <a class="skip" href="#main">{{ __('Skip to content') }}</a>
 
   <header class="site-header">
-    <div class="wrap bar">
+    <div @class(['wrap', 'bar', 'signed-in' => auth()->check()])>
       <a class="brand" href="{{ route('home') }}">
         <img class="brand-emblem" src="{{ asset('assets/logo-emblem.webp') }}" width="300" height="189" alt="">
         <span class="brand-text">
@@ -38,12 +38,14 @@
           <a class="menu-only" href="{{ route('login') }}">{{ __('Student Login') }}</a>
           <a class="menu-only" href="{{ route('register') }}">{{ __('Register Now') }}</a>
         @endauth
+        <x-theme class="menu-only"/>
       </nav>
       <div class="actions">
+        <x-theme/>
         <a class="lang" href="{{ $switchUrl }}" lang="{{ $other }}">{{ $other === 'ar' ? 'العربية' : 'English' }}</a>
         @auth
           @if ($isStudent)<a class="login" href="{{ route('learn') }}"><x-icon name="play"/><span>{{ __('My Learning') }}</span></a>@endif
-          <a class="login" href="{{ route('account') }}" @if (request()->routeIs('account')) aria-current="page" @endif><x-icon name="user"/><span>{{ __('My Account') }}</span></a>
+          <x-my-name class="login"/>
           <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
         @else
           <a class="login" href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif><x-icon name="user"/><span>{{ __('Student Login') }}</span></a>
@@ -53,6 +55,7 @@
       </div>
     </div>
   </header>
+  @auth<x-my-name class="my-name-line"/>@endauth
 
   <main id="main">
     {{ $slot }}
@@ -79,8 +82,10 @@
           <a href="{{ route('login') }}">{{ __('Student Login') }}</a>
           <a href="{{ route('register') }}">{{ __('Register Now') }}</a>
         @endguest
+        <a class="get-app" href="{{ route('app') }}">{{ __('CENTER JUST on your phone') }}</a>
       </div>
     </div>
+    <x-social class="wrap"/>
     <div class="wrap legal"><bdi>© {{ now(config('app.display_timezone'))->year }} CENTER JUST</bdi> <span>{{ __('All rights reserved.') }}</span></div>
   </footer>
 </x-page>

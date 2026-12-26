@@ -13,6 +13,7 @@ use App\Models\Lecture;
 use App\Models\Question;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Models\VideoAgreement;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -31,6 +32,18 @@ abstract class TestCase extends BaseTestCase
         $this->app['session']->save();
 
         return parent::actingAs($user, $guard);
+    }
+
+    /** Keeps the cookie that tells devices apart, as a browser does. */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $response = parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
+        if ($device = $response->getCookie('device')) {
+            $this->withCredentials()->withCookie('device', $device->getValue());
+        }
+        $this->app['cookie']->flushQueuedCookies(); // Each request sends only its own.
+
+        return $response;
     }
 
     protected function student(array $details = []): User
@@ -58,16 +71,17 @@ abstract class TestCase extends BaseTestCase
     protected function lecture(array $details = [], ?Course $course = null): Lecture
     {
         $course ??= $this->course();
-        $section = $course->sections()->first() ?? $course->sections()->create(['title_en' => 'Week 1', 'title_ar' => 'الأسبوع الأول']);
 
-        return $section->lectures()->create(['course_id' => $course->id, 'title_en' => 'First lecture', 'title_ar' => 'المحاضرة الأولى', 'status' => 'published', ...$details]);
+        return $course->lectures()->create(['title_en' => 'First lecture', 'title_ar' => 'المحاضرة الأولى', 'status' => 'published', ...$details]);
     }
 
-    /** A student with an open course. */
+    /** A student with an open course who has accepted the rule for videos. */
     protected function enrolled(?Course $course = null, ?CarbonImmutable $until = null): User
     {
         $user = $this->student();
         Enrollment::give($user->student, $course ?? $this->course(), Subscription::today()->subDays(30), $until, $user);
+
+        VideoAgreement::accept($user->student);
 
         return $user;
     }

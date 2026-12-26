@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
+use App\Enums\Role;
 use App\Enums\Term;
 use App\Models\AcademicYear;
 use App\Models\Course;
@@ -16,7 +18,7 @@ class WebsiteTest extends TestCase
 {
     public static function pages(): array
     {
-        return collect(['/', '/about', '/programs', '/courses', '/courses/ai-law', '/instructors', '/student-success', '/contact', '/register', '/login', '/forgot-password'])
+        return collect(['/', '/about', '/programs', '/courses', '/courses/ai-law', '/instructors', '/student-success', '/app', '/contact', '/register', '/login', '/forgot-password'])
             ->mapWithKeys(fn ($page) => [$page => [$page]])->all();
     }
 
@@ -54,6 +56,23 @@ class WebsiteTest extends TestCase
         $this->get('/anything-else.html')->assertNotFound();
     }
 
+    public function test_the_website_can_be_opened_from_an_icon_on_the_phone(): void
+    {
+        $this->get('/')->assertSee('rel="manifest" href="'.asset('manifest.json'), false)->assertSee('href="'.route('app').'"', false);
+        $manifest = json_decode(file_get_contents(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('standalone', $manifest['display']);
+        foreach ($manifest['icons'] as $icon) {
+            [$width, $height] = getimagesize(public_path($icon['src']));
+            $this->assertSame($icon['sizes'], "{$width}x{$height}");
+        }
+
+        // The icon leads everyone to their own pages.
+        $this->get($manifest['start_url'])->assertRedirect('/');
+        $this->actingAs($this->student())->get($manifest['start_url'])->assertRedirect('/learn');
+        $this->get('/learn')->assertSee('href="'.route('app').'"', false);
+        $this->actingAs($this->staff(Role::SuperAdministrator))->get($manifest['start_url'])->assertRedirect('/admin');
+    }
+
     public function test_courses_can_be_filtered_by_year(): void
     {
         $this->get('/courses?year=first-year')->assertSee('Anglo-American Law')->assertDontSee('Legal Training');
@@ -62,6 +81,8 @@ class WebsiteTest extends TestCase
 
     public function test_courses_are_divided_by_term_once_they_have_one(): void
     {
+        // The tab with the courses in Arabic, all of the second term, has a test of its own.
+        Course::where('language', CourseLanguage::Arabic)->delete();
         // Every year has courses in the second term; the first term of the third year is still empty.
         $this->get('/courses?year=first-year')->assertSeeInOrder(['First Term', 'Political Systems', 'Second Term', 'Economics', 'Criminology', 'Legal Research'])
             ->assertDontSee('The courses of this term will be listed here.')->assertDontSee('Term not announced yet');
@@ -82,6 +103,105 @@ class WebsiteTest extends TestCase
         $this->get('/courses?term[]=first')->assertOk();
         $this->get('/courses/anglo-american-law')->assertSee('First Year · Second Term');
         $this->get('/courses?lang=ar')->assertSee('الفصل الدراسي الأول');
+    }
+
+    public function test_courses_taught_in_arabic_have_their_own_tab(): void
+    {
+        $this->assertSame(23, Course::where('language', CourseLanguage::English)->count());
+        // A year that has no course in Arabic yet says so in its tab.
+        Course::where('language', CourseLanguage::Arabic)->delete();
+        $page = $this->get('/courses')->assertSeeInOrder(['All years', 'First Year', 'English Courses', 'Arabic Courses', 'Political Systems', 'New courses will be listed here.', 'Second Year', 'English Courses', 'Arabic Courses']);
+        $this->assertSame(4, substr_count($page->content(), 'class="course-tabs"'));
+        $page->assertSee('name="first-year" value="english" checked', false)->assertDontSee('value="arabic" checked', false);
+
+        $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->get('/courses?year=first-year')->assertSeeInOrder(['taught-in-english', 'Criminology', 'taught-in-arabic', 'Second Term', 'الاقتصاد'], false)
+            ->assertDontSee('New courses will be listed here.');
+        $this->get('/courses?language=arabic&year=first-year')->assertSee('name="first-year" value="arabic" checked', false)
+            ->assertSee('/courses?language=arabic&amp;year=first-year&amp;term=second', false);
+        $this->get('/courses/economics')->assertSee('First Year · Second Term · Taught in Arabic')->assertSee('/courses?language=arabic&amp;year=first-year', false);
+        foreach (['/programs', '/'] as $page) {
+            $this->get($page)->assertSeeInOrder(['First Year', 'English Courses (5)', 'Arabic Courses (1)', 'Criminology', 'taught-in-arabic', 'الاقتصاد', '/courses?language=arabic&amp;year=first-year', 'Second Year', 'Arabic Courses (0)'], false);
+        }
+        $this->get('/courses?year=first-year&term=first')->assertSeeInOrder(['English Courses (3)', 'Arabic Courses (0)']);
+        $this->get('/courses?language=nonsense')->assertOk()->assertSee('Criminology');
+        $this->get('/courses?language[]=arabic')->assertOk();
+        $this->get('/courses?lang=ar')->assertSee('كورسات بالعربية');
+    }
+
+    public function test_the_arabic_courses_the_owner_named_are_in_their_years(): void
+    {
+        $courses = [
+            // year => first term, second term
+            'first-year' => [
+                ['مدخل العلوم القانونية', 'تاريخ النظم القانونية (تاريخ القانون)'],
+                ['قانون دستوري', 'أحوال شخصية لغير المسلمين', 'الشريعة الإسلامية (الفرقة الأولى)', 'التفكير النقدي'],
+            ],
+            'second-year' => [
+                ['قانون الإثبات', 'القانون المدني (مصادر الالتزام)', 'الشريعة الإسلامية (الفرقة الثانية)', 'القانون الإداري (الفصل الأول)', 'قانون العقوبات'],
+                ['القانون المدني (الفرقة الثانية)', 'القانون الإداري (الفصل الثاني)', 'القانون الجنائي (الفرقة الثانية)'],
+            ],
+            'third-year' => [
+                ['قانون العمل', 'القانون التجاري (الشركات التجارية)', 'القضاء الإداري (الفصل الأول)', 'قانون المرافعات (1)', 'الجنسية ومركز الأجانب', 'القانون المدني (الفرقة الثالثة)', 'التشريعات الجنائية الخاصة'],
+                ['القضاء الإداري (الفصل الثاني)', 'قانون المرافعات', 'القانون الجنائي (الفرقة الثالثة)'],
+            ],
+            'fourth-year' => [
+                ['التشريع الضريبي', 'القانون المدني (الفرقة الرابعة)', 'التشريعات الاجتماعية', 'أصول الفقه'],
+                ['الإجراءات الجنائية', 'التنفيذ الجبري'],
+            ],
+        ];
+        foreach ($courses as $year => $titles) {
+            $arabic = Course::where('language', CourseLanguage::Arabic)->whereRelation('academicYear', 'slug', $year)->orderBy('position');
+            $this->assertSame($titles, [
+                $arabic->clone()->where('term', Term::First)->pluck('title_ar')->all(),
+                $arabic->clone()->where('term', Term::Second)->pluck('title_ar')->all(),
+            ]);
+            $this->get("/courses?year=$year&lang=ar")->assertSeeInOrder(['class="taught-in-arabic"', ...$titles[0], ...$titles[1]], false);
+        }
+        // No two courses in Arabic share a name.
+        $names = Course::where('language', CourseLanguage::Arabic)->pluck('title_ar');
+        $this->assertSame([30, 30], [$names->count(), $names->unique()->count()]);
+        foreach (array_keys($courses) as $year) {
+            $this->get("/courses?year=$year&lang=en")->assertDontSee('Subject:');
+        }
+    }
+
+    public function test_courses_taught_in_arabic_keep_their_arabic_name_on_the_english_pages(): void
+    {
+        foreach (['/courses', '/programs', '/', '/instructors', '/contact'] as $page) {
+            $this->get($page)->assertSee('lang="en"', false)->assertSee('القانون الجنائي (الفرقة الثانية)')->assertDontSee('Criminal Law')->assertDontSee('Critical Thinking');
+        }
+        $this->get('/courses/criminal-law-third-year-arabic')->assertSee('<h1>القانون الجنائي (الفرقة الثالثة)</h1>', false)
+            ->assertSee('<dd>القانون الجنائي</dd>', false)->assertDontSee('Criminal Law');
+        // The English course of the same subject keeps its English name, and its Arabic one on the Arabic pages.
+        $this->get('/courses/administrative-judiciary')->assertSee('<h1>Administrative Judiciary</h1>', false);
+        $this->get('/courses/administrative-judiciary?lang=ar')->assertSee('<h1>القضاء الإداري</h1>', false);
+
+        // A course the owner adds or moves later follows its language.
+        $this->course('economics')->update(['language' => CourseLanguage::Arabic]);
+        $this->get('/courses/economics?lang=en')->assertSee('<h1>الاقتصاد</h1>', false)->assertSee('<dd>الاقتصاد</dd>', false);
+    }
+
+    public function test_repeated_arabic_courses_are_told_apart_but_a_name_the_owner_typed_is_kept(): void
+    {
+        $migration = require database_path('migrations/2027_01_02_000001_tell_repeated_arabic_courses_apart.php');
+        $migration->down();
+        $this->assertSame('القانون المدني', $this->course('civil-law-arabic')->title_ar);
+        $this->course('islamic-sharia-arabic')->update(['title_ar' => 'Typed by the owner']);
+        $migration->up();
+        $this->assertSame('Typed by the owner', $this->course('islamic-sharia-arabic')->title_ar);
+        $this->assertSame('القانون المدني (الفرقة الثانية)', $this->course('civil-law-arabic')->title_ar);
+        $this->assertSame('القانون الإداري (الفصل الثاني)', $this->course('administrative-law-arabic')->subject->name_ar);
+    }
+
+    public function test_arabic_and_english_questions_of_one_subject_stay_apart(): void
+    {
+        $this->assertNotSame($this->course('administrative-judiciary')->subject_id, $this->course('administrative-judiciary-arabic')->subject_id);
+        // Two courses of one year would share their questions, so each has its own subject.
+        foreach (['administrative-law' => 'administrative-law-first-term', 'administrative-judiciary' => 'administrative-judiciary-first-term', 'civil-law' => 'civil-law-sources-of-obligation'] as $second => $first) {
+            $this->assertNotSame($this->course("$second-arabic")->subject_id, $this->course("$first-arabic")->subject_id);
+        }
+        $this->assertSame($this->course('criminal-law-second-year-arabic')->subject_id, $this->course('criminal-law-third-year-arabic')->subject_id);
     }
 
     public function test_unknown_price_is_never_shown_as_zero(): void
@@ -105,6 +225,24 @@ class WebsiteTest extends TestCase
         $this->get('/courses')->assertDontSee('Second Year');
     }
 
+    public function test_the_courses_page_begins_with_the_total_of_published_courses(): void
+    {
+        $total = Course::count();
+        $see = fn (string $address, int $number, string $words = 'Total courses') => $this->get($address)
+            ->assertSeeInOrder([$words.': <strong>'.$number.'</strong>', 'class="filters"'], false);
+
+        $see('/courses', $total);
+        $see('/courses?year=first-year&term=first&language=arabic', $total);
+        $see('/courses?lang=ar', $total, 'إجمالي الكورسات');
+        $this->get('/programs?lang=en')->assertDontSee('Total courses');
+
+        $this->course('ai-law')->update(['status' => CourseStatus::Draft]);
+        $see('/courses', $total - 1);
+        $year = AcademicYear::firstWhere('slug', 'first-year');
+        $year->update(['is_active' => false]);
+        $see('/courses', $total - 1 - $year->courses()->count());
+    }
+
     public function test_only_published_instructors_are_shown(): void
     {
         $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي']);
@@ -114,13 +252,12 @@ class WebsiteTest extends TestCase
         $this->get('/instructors?lang=ar')->assertSee('محاضر تجريبي');
     }
 
-    public function test_an_instructors_courses_have_a_title_with_their_name(): void
+    public function test_instructor_profiles_do_not_list_courses(): void
     {
         $instructor = Instructor::create(['name_en' => 'Test Instructor', 'name_ar' => 'محاضر تجريبي', 'is_published' => true]);
-        $this->get('/instructors')->assertDontSee('Courses taught by');
-        $instructor->courses()->attach(Course::firstWhere('slug', 'ai-law'));
-        $this->get('/instructors')->assertSee('Courses taught by Test Instructor');
-        $this->get('/instructors?lang=ar')->assertSee('كورسات محاضر تجريبي');
+        $instructor->courses()->attach($course = Course::firstWhere('slug', 'ai-law'));
+        $this->get('/instructors')->assertSee('Test Instructor')->assertDontSee(route('course', $course));
+        $this->get('/instructors?lang=ar')->assertSee('محاضر تجريبي')->assertDontSee(route('course', $course));
     }
 
     public function test_seeding_again_keeps_the_owners_changes(): void
@@ -128,7 +265,7 @@ class WebsiteTest extends TestCase
         Course::firstWhere('slug', 'ai-law')->update(['title_en' => 'Changed by the owner']);
         $this->seed();
         $this->assertSame('Changed by the owner', Course::firstWhere('slug', 'ai-law')->title_en);
-        $this->assertSame(23, Course::count());
+        $this->assertSame(53, Course::count());
     }
 
     public function test_new_second_term_courses_get_the_instructor_the_owner_named(): void
@@ -138,12 +275,28 @@ class WebsiteTest extends TestCase
         $this->seed();
         $this->assertSame(15, $instructor->courses()->where('term', Term::Second)->count());
         $this->assertSame(15, $instructor->courses()->count());
-        $this->get('/courses?term=second')->assertSee('Dr. Farag')->assertDontSee('Instructor, price and dates on request.');
+        $this->get('/courses?term=second')->assertSee('Dr. Farag');
+        // Nobody has said who teaches the courses in Arabic, so the website does not either.
+        $this->assertSame(0, Course::where('language', CourseLanguage::Arabic)->has('instructors')->count());
 
         // An instructor the owner takes off a course is not put back.
         Course::firstWhere('slug', 'economics')->instructors()->detach();
         $this->seed();
         $this->assertSame(14, $instructor->courses()->count());
+    }
+
+    public function test_the_two_legal_training_courses_are_told_apart(): void
+    {
+        $migration = require database_path('migrations/2026_12_31_000001_tell_legal_training_courses_apart.php');
+        $migration->down();
+        $this->assertSame(2, Course::where(['title_en' => 'Legal Training', 'title_ar' => 'التدريب القانوني'])->count());
+        Course::firstWhere('slug', 'legal-training')->update(['title_ar' => 'Typed by the owner']);
+        $migration->up();
+        $this->assertSame('Typed by the owner', Course::firstWhere('slug', 'legal-training')->title_ar);
+        $this->get('/courses?year=second-year')->assertSee('Legal Training (2nd)')->assertDontSee('Subject:');
+        $this->get('/courses?year=fourth-year')->assertSee('Legal Training (4th)');
+        $this->get('/courses?year=second-year&lang=ar')->assertSee('التدريب القانوني (الفرقة الثانية)');
+        $this->assertSame('Legal Training', Course::firstWhere('slug', 'legal-training')->subject->name_en);
     }
 
     public function test_visitors_see_the_contact_details(): void
@@ -194,5 +347,15 @@ class WebsiteTest extends TestCase
         config(['app.debug' => false]);
         $response = $this->get('/')->assertHeader('X-Frame-Options', 'DENY')->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->assertStringContainsString("default-src 'self'", $response->headers->get('Content-Security-Policy'));
+    }
+
+    public function test_dark_mode_has_a_button_everywhere_and_is_chosen_before_anything_is_drawn(): void
+    {
+        foreach (['/', '/login'] as $page) {
+            $this->get($page)->assertSeeInOrder(['js/theme.js', 'css/site.css', 'class="theme', 'Dark mode'], false);
+        }
+        $this->actingAs($this->enrolled())->get('/learn')->assertSeeInOrder(['js/theme.js', 'css/site.css', 'class="theme'], false);
+        $this->actingAs($this->staff(Role::SuperAdministrator))->get('/admin')->assertSee('class="theme', false)->assertSee('js/theme.js', false);
+        $this->actingAs($this->instructor($this->course()))->get('/teach')->assertSee('class="theme', false)->assertSee('js/theme.js', false);
     }
 }

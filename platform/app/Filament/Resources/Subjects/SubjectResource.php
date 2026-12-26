@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Subjects;
 
+use App\Enums\CourseLanguage;
 use App\Filament\Support\AdminMenu;
 use App\Filament\Support\Fields;
 use App\Models\AcademicYear;
@@ -9,9 +10,11 @@ use App\Models\Subject;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -60,11 +63,13 @@ class SubjectResource extends Resource
     {
         return $schema->columns(1)->components([
             Section::make(__('Subject details'))->columns(2)->components([
-                ...Fields::names('name', __('English name'), __('Arabic name')),
+                ...Fields::names('name', __('English name'), __('Arabic name'), fn (Get $get) => CourseLanguage::Arabic->is($get('language'))),
                 CheckboxList::make('academicYears')->label(__('Academic years that study it'))->required()
                     ->relationship('academicYears', 'name_en', fn ($query) => $query->orderBy('position'))
                     ->getOptionLabelFromRecordUsing(fn (AcademicYear $record) => $record->text('name'))
                     ->columns(['default' => 1, 'sm' => 2, 'lg' => 4])->columnSpanFull(),
+                Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)->live()
+                    ->helperText(__('A subject taught in Arabic shows its Arabic name on the English pages too. When you add a course, its subject follows the language of its courses.')),
                 ...Fields::texts('description', __('English description'), __('Arabic description')),
                 Toggle::make('is_active')->label(__('In use'))->default(true)->columnSpanFull()
                     ->helperText(__('Turn this off to archive the subject. It can no longer be chosen for a new course, and nothing is deleted.')),
@@ -75,7 +80,7 @@ class SubjectResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('name_en')
+            ->defaultSort(fn ($query) => $query->byName())
             ->modifyQueryUsing(fn ($query) => $query->with('academicYears')->withCount(['chapters', 'topics', 'courses']))
             ->columns([
                 Fields::nameColumn(__('Subject')),
@@ -90,6 +95,7 @@ class SubjectResource extends Resource
                 SelectFilter::make('academicYears')->label(__('Academic year'))
                     ->relationship('academicYears', 'name_en', fn ($query) => $query->orderBy('position'))
                     ->getOptionLabelFromRecordUsing(fn (AcademicYear $record) => $record->text('name'))->preload(),
+                SelectFilter::make('language')->label(__('Language'))->options(CourseLanguage::class),
                 TernaryFilter::make('is_active')->label(__('In use')),
             ])
             ->recordActions([EditAction::make()]);

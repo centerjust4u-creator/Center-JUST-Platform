@@ -8,10 +8,10 @@
 @endphp
 <article>
   <p class="tag">{{ $course->yearAndTerm() }}</p>
-  <{{ $level }}><a href="{{ route('course', $course) }}">{{ $course->text('title') }}</a></{{ $level }}>
-  @if ($course->subject->text('name') !== $course->text('title'))
-    <p>{{ __('Subject') }}: {{ $course->subject->text('name') }}</p>
-  @endif
+  <{{ $level }}><a href="{{ route('course', $course) }}"><x-course-title :course="$course"/></a></{{ $level }}>
+  @unless (str_starts_with($course->text('title'), $course->subjectName()) || str_starts_with($course->subjectName(), $course->text('title')))
+    <p>{{ __('Subject') }}: {{ $course->subjectName() }}</p>
+  @endunless
   <p class="terms">{{ $terms ? implode(' · ', $terms) : __('Instructor, price and dates on request.') }}</p>
   <div class="card-links">
     @if ($course->is_enrollment_open)

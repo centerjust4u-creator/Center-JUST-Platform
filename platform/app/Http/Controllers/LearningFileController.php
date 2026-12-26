@@ -7,6 +7,7 @@ use App\Models\Lecture;
 use App\Models\Material;
 use App\Models\Payment;
 use App\Models\PaymentProof;
+use App\Models\VideoAgreement;
 use App\Models\VideoAsset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +28,9 @@ class LearningFileController extends Controller
     {
         Gate::authorize('view', $lecture);
         abort_unless((bool) $lecture->video?->isReady(), 404);
+        // Opened by itself, outside our player, the video would show no name and could be saved from the browser's menu.
+        abort_if(in_array($request->headers->get('Sec-Fetch-Dest'), ['document', 'iframe'], true), 403);
+        abort_if(Gate::denies('manageContent', $lecture->course) && VideoAgreement::isMissingFor($request->user()->student), 403);
 
         if (preg_match('/^bytes=(\d+)-(\d*)$/', (string) $request->headers->get('Range'), $range)) {
             $last = $range[1] + self::VIDEO_PART - 1;

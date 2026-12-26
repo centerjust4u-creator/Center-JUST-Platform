@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CourseLanguage;
 use App\Enums\CourseStatus;
 use App\Enums\Permission;
 use App\Enums\Term;
@@ -21,21 +22,48 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    use Bilingual, HasPosition, HasSlug, HasUuids, RecordsChanges;
+    use Bilingual {
+        text as private bilingualText;
+    }
+    use HasPosition, HasSlug, HasUuids, RecordsChanges;
 
     protected $guarded = [];
+
+    protected $attributes = ['language' => 'english'];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $course) {
+            if ($course->wasRecentlyCreated || $course->wasChanged(['language', 'subject_id'])) {
+                $course->subject()->first()?->followCourses();
+            }
+        });
+    }
 
     protected function casts(): array
     {
         return [
             'status' => CourseStatus::class,
             'term' => Term::class,
+            'language' => CourseLanguage::class,
             'price_egp' => 'decimal:2',
             'starts_on' => 'date',
             'ends_on' => 'date',
             'is_enrollment_open' => 'boolean',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /** A course taught in Arabic keeps its Arabic name on the English pages too, as the owner asked. */
+    public function text(string $field): ?string
+    {
+        return $field === 'title' && $this->language === CourseLanguage::Arabic && $this->title_ar ? $this->title_ar : $this->bilingualText($field);
+    }
+
+    /** The name of its subject, in Arabic wherever the name of the course is. */
+    public function subjectName(): string
+    {
+        return $this->language === CourseLanguage::Arabic && $this->subject->name_ar ? $this->subject->name_ar : $this->subject->text('name');
     }
 
     public function getRouteKeyName(): string
@@ -49,6 +77,21 @@ class Course extends Model
         $query->where('status', CourseStatus::Published)
             ->whereRelation('academicYear', 'is_active', true)
             ->orderBy('position');
+    }
+
+    /** What this person may choose from: a signed-in student only the courses of their own year, everyone else every year. */
+    public function scopeForYearOf(Builder $query, ?User $user): void
+    {
+        if ($user?->student) {
+            $query->where('academic_year_id', $user->student->academic_year_id);
+        }
+    }
+
+    /** The same for one course. A student also keeps every course the center has opened for them, whatever its year. */
+    public function isFor(?User $user): bool
+    {
+        return ! $user?->student || $this->academic_year_id === $user->student->academic_year_id
+            || $user->student->enrollments()->where('course_id', $this->getKey())->exists();
     }
 
     /** Courses still missing something a student needs to know before joining. */
@@ -79,10 +122,11 @@ class Course extends Model
             : ($this->ends_on?->gte($from) ? $this->ends_on->toImmutable() : null);
     }
 
-    /** First Year · First Term, or only the year while the term is not decided. */
+    /** First Year · First Term, or only the year while the term is not decided. A course taught in Arabic says so, as it can share its name with an English one. */
     public function yearAndTerm(): string
     {
-        return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel()]));
+        return implode(' · ', array_filter([$this->academicYear->text('name'), $this->term?->getLabel(),
+            $this->language === CourseLanguage::Arabic ? __('Taught in Arabic') : null]));
     }
 
     /** For lists of choices: two years can have a course of the same name. */
@@ -125,19 +169,19 @@ class Course extends Model
         $query->whereHas('instructors', fn (Builder $query) => $query->where('user_id', $user->getKey()));
     }
 
-    public function sections(): HasMany
-    {
-        return $this->hasMany(CourseSection::class)->orderBy('position');
-    }
-
     public function lectures(): HasMany
     {
-        return $this->hasMany(Lecture::class);
+        return $this->hasMany(Lecture::class)->orderBy('position');
     }
 
     public function materials(): HasMany
     {
         return $this->hasMany(Material::class)->orderBy('position');
+    }
+
+    public function games(): HasMany
+    {
+        return $this->hasMany(Game::class)->orderBy('position');
     }
 
     public function payments(): HasMany
@@ -153,6 +197,12 @@ class Course extends Model
     public function exams(): HasMany
     {
         return $this->hasMany(Exam::class);
+    }
+
+    /** The short exams that belong on the page of the course, in the order they were made. */
+    public function quizzes(): HasMany
+    {
+        return $this->exams()->where('is_quiz', true)->orderBy('created_at')->orderBy('id');
     }
 
     public function instructors(): BelongsToMany

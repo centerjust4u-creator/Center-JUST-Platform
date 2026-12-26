@@ -22,7 +22,7 @@
         <p class="score-number">{{ $course->price() }}</p>
       </div>
       <dl class="facts">
-        <dt>{{ __('Subject') }}</dt><dd>{{ $course->subject->text('name') }}</dd>
+        <dt>{{ __('Subject') }}</dt><dd>{{ $course->subjectName() }}</dd>
         @if ($course->instructors->isNotEmpty())<dt>{{ __('Instructor') }}</dt><dd>{{ $course->instructors->map->text('name')->join(__(', ')) }}</dd>@endif
         @if ($course->starts_on)<dt>{{ __('Start date') }}</dt><dd>{{ $day($course->starts_on) }}</dd>@endif
         @if ($course->access_days)<dt>{{ __('Access') }}</dt><dd>{{ __(':count days', ['count' => $course->access_days]) }}</dd>

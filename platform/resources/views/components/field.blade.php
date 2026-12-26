@@ -14,7 +14,13 @@
   @elseif ($type === 'textarea')
     <textarea id="{{ $id }}" name="{{ $name }}" {{ $attributes }} @if ($error) aria-invalid="true" @endif @if ($about) aria-describedby="{{ $about }}" @endif>{{ $kept }}</textarea>
   @else
+    @if ($type === 'password')<div class="password">@endif
     <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" value="{{ $kept }}" {{ $attributes }} @if ($error) aria-invalid="true" @endif @if ($about) aria-describedby="{{ $about }}" @endif>
+    @if ($type === 'password')
+      {{-- site.js brings this button to life; without JavaScript it stays hidden. --}}
+      <button class="reveal" type="button" aria-controls="{{ $id }}" aria-pressed="false" aria-label="{{ __('Show password') }}" title="{{ __('Show password') }}" data-hide="{{ __('Hide password') }}" hidden><x-icon name="eye"/><x-icon name="eye-off"/></button>
+    </div>
+    @endif
   @endif
   @if ($hint)<p class="hint" id="{{ $id }}-hint">{{ $hint }}</p>@endif
   @if ($error)<p class="error" id="{{ $id }}-error">{{ $error }}</p>@endif
