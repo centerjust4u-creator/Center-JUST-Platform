@@ -1,4 +1,4 @@
-/* The mobile menu, the chosen language of the courses, and the eye that shows a password. Everything else on the site works without JavaScript. */
+/* The mobile menu, the chosen language of the courses, the eye that shows a password, and the number of visitors. Everything else on the site works without JavaScript. */
 (() => {
   const nav = document.getElementById("nav");
   const menu = document.getElementById("menu");
@@ -52,3 +52,19 @@ document.querySelectorAll(".reveal").forEach((eye) => {
   eye.addEventListener("click", () => set(box.type === "password"));
   box.form.addEventListener("submit", () => set(false));
 });
+
+/* Tells the server once a day that this browser opened the website, for the owner's number of visitors. Nothing about the person is sent.
+   A browser that cannot remember that it was counted is not counted, because it would count again on every page. */
+(() => {
+  const count = async () => {
+    try {
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+      if (navigator.webdriver || localStorage.getItem("counted") === today) return;
+      const answer = await fetch("/visit", { method: "POST", keepalive: true });
+      if (answer.ok) localStorage.setItem("counted", today);
+    } catch { /* No connection or no storage: the next page tries again. */ }
+  };
+  // Some browsers prepare a page before anybody asks to see it.
+  if (document.prerendering) document.addEventListener("prerenderingchange", count, { once: true });
+  else count();
+})();

@@ -6,6 +6,7 @@ use App\Enums\AttemptState;
 use App\Enums\CourseStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\Permission;
+use App\Filament\Pages\Visitors;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\ExamResults\ExamResultResource;
@@ -19,9 +20,11 @@ use App\Models\Inquiry;
 use App\Models\Instructor;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\Visit;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Number;
 
 /** Real numbers from the database, each one only for people allowed to open its page. */
 class Overview extends StatsOverviewWidget
@@ -54,6 +57,11 @@ class Overview extends StatsOverviewWidget
             $stats[] = Stat::make(__('Money received this month'), Course::pounds((string) $approved->sum('received_egp')))
                 ->description(__(':count approved payments', ['count' => $approved->count()]))
                 ->icon(Heroicon::OutlinedCheckBadge)->url(PaymentResource::getUrl('index', ['tab' => 'approved']));
+        }
+        if (Visitors::canAccess()) {
+            $stats[] = Stat::make(__('Website visitors today'), Number::format(Visit::visitors(Visit::today())))
+                ->description(__(':count in the last 30 days', ['count' => Number::format(Visit::visitors(Visit::today()->subDays(29)))]))
+                ->icon(Heroicon::OutlinedGlobeAlt)->url(Visitors::getUrl());
         }
         if (StudentResource::canViewAny()) {
             $stats[] = Stat::make(__('Students'), Student::count())

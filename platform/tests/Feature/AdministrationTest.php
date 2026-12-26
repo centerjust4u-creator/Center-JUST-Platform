@@ -8,6 +8,7 @@ use App\Enums\Permission;
 use App\Enums\Role;
 use App\Enums\Term;
 use App\Filament\Pages\ContactDetails;
+use App\Filament\Pages\Visitors;
 use App\Filament\Resources\AcademicYears\AcademicYearResource;
 use App\Filament\Resources\AcademicYears\Pages\ManageAcademicYears;
 use App\Filament\Resources\AuditLogs\AuditLogResource;
@@ -136,6 +137,7 @@ class AdministrationTest extends TestCase
             'change role' => RoleResource::getUrl('edit', ['record' => RoleModel::findByName(Role::Instructor->value)]),
             'contact details' => ContactDetails::getUrl(),
             'activity' => AuditLogResource::getUrl(),
+            'visitors' => Visitors::getUrl(),
         ];
     }
 
