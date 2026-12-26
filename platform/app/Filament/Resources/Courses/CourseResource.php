@@ -88,7 +88,7 @@ class CourseResource extends Resource
                 Select::make('subject_id')->label(__('Subject'))->required()->searchable()
                     ->options(fn (Get $get, ?Course $record) => self::subjects($get('academic_year_id'), $record))
                     ->placeholder(fn (Get $get) => blank($get('academic_year_id')) ? __('Choose the academic year first') : null)
-                    ->helperText(__('Only subjects of the chosen year are listed. Add a missing one under "Subjects and chapters".')),
+                    ->helperText(__('Only subjects of the chosen year are listed. Add a missing one under "Subjects".')),
                 Select::make('term')->label(__('Term'))->options(Term::class)->placeholder(__('Not decided yet'))
                     ->helperText(__('The website lists the courses of each year under First Term and Second Term.')),
                 Select::make('language')->label(__('Language'))->options(CourseLanguage::class)->default(CourseLanguage::English)->required()->selectablePlaceholder(false)->live()
