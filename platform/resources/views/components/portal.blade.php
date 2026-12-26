@@ -56,6 +56,7 @@
         @foreach ($links as [$route, $icon, $label, $active])
           <a href="{{ route($route) }}" @if ($active && request()->routeIs($active)) aria-current="page" @endif><x-icon :name="$icon"/>{{ $label }}@if ($route === 'learn.notifications' && $unread)<span class="count">{{ $unread }}</span>@endif</a>
         @endforeach
+        <a class="get-app" href="{{ route('app') }}"><x-icon name="mobile"/>{{ __('CENTER JUST on your phone') }}</a>
         <x-theme/>
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">{{ __('Sign out') }}</button></form>
       </nav>

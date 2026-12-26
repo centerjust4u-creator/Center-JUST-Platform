@@ -376,3 +376,10 @@ footer .social p{color:#fff}
   .bar.signed-in{width:min(1326px,100% - 40px);gap:16px}
   .signed-in nav{gap:12px}
 }
+
+/* The page about the icon on the phone's home screen. Whoever opened the site from that icon needs no link to it. */
+.app-intro{display:flex;align-items:center;gap:22px;margin-bottom:26px;font-size:18px}
+.app-intro img{flex:none;border-radius:22px}
+.app-intro .button{margin-top:14px}
+.get-app-page .lead{margin-top:36px}
+@media(display-mode:standalone){.get-app{display:none!important}}

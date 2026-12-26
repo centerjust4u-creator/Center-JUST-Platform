@@ -29,6 +29,9 @@ Route::controller(WebsiteController::class)->group(function () {
 Route::get('/instructors/{instructor}/photo', [LearningFileController::class, 'photo'])->name('instructor.photo');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/student-success', 'pages.student-success')->name('student-success');
+Route::view('/app', 'pages.app')->name('app');
+// Where the icon on a phone's home screen leads (public/manifest.json): to the person's own pages, or to the website.
+Route::get('/open', fn (Request $request) => redirect()->to($request->user()?->homeUrl() ?? route('home')))->name('open');
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:inquiries')->name('contact.store');

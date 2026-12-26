@@ -18,7 +18,7 @@ class WebsiteTest extends TestCase
 {
     public static function pages(): array
     {
-        return collect(['/', '/about', '/programs', '/courses', '/courses/ai-law', '/instructors', '/student-success', '/contact', '/register', '/login', '/forgot-password'])
+        return collect(['/', '/about', '/programs', '/courses', '/courses/ai-law', '/instructors', '/student-success', '/app', '/contact', '/register', '/login', '/forgot-password'])
             ->mapWithKeys(fn ($page) => [$page => [$page]])->all();
     }
 
@@ -54,6 +54,23 @@ class WebsiteTest extends TestCase
         $this->get('/register.html?course=ai-law')->assertRedirect('/register?course=ai-law');
         $this->get('/student-login.html')->assertRedirect('/login');
         $this->get('/anything-else.html')->assertNotFound();
+    }
+
+    public function test_the_website_can_be_opened_from_an_icon_on_the_phone(): void
+    {
+        $this->get('/')->assertSee('rel="manifest" href="'.asset('manifest.json'), false)->assertSee('href="'.route('app').'"', false);
+        $manifest = json_decode(file_get_contents(public_path('manifest.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('standalone', $manifest['display']);
+        foreach ($manifest['icons'] as $icon) {
+            [$width, $height] = getimagesize(public_path($icon['src']));
+            $this->assertSame($icon['sizes'], "{$width}x{$height}");
+        }
+
+        // The icon leads everyone to their own pages.
+        $this->get($manifest['start_url'])->assertRedirect('/');
+        $this->actingAs($this->student())->get($manifest['start_url'])->assertRedirect('/learn');
+        $this->get('/learn')->assertSee('href="'.route('app').'"', false);
+        $this->actingAs($this->staff(Role::SuperAdministrator))->get($manifest['start_url'])->assertRedirect('/admin');
     }
 
     public function test_courses_can_be_filtered_by_year(): void
